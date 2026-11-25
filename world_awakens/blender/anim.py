@@ -378,7 +378,7 @@ def build_titles(coll):
         for o in [root] + objs:
             o.hide_render = True; o.keyframe_insert("hide_render", frame=1)
             o.hide_render = False; o.keyframe_insert("hide_render", frame=max(1, T(t_in) - 2))
-            o.hide_render = True; o.keyframe_insert("hide_render", frame=T(t_out) + 14)
+            o.hide_render = True; o.keyframe_insert("hide_render", frame=T(t_out + 0.3))  # alpha is 0 here; avoids transparent-bounce black when text passes the lens
         made.append(root)
     return made
 
