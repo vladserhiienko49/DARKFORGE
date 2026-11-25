@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 teaser/assets/
+world_awakens/blender/blendcache_*/
+world_awakens/blender/*.blend1
+world_awakens/blender/dbg_*.py
