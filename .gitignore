@@ -5,3 +5,8 @@ world_awakens/blender/blendcache_*/
 world_awakens/blender/*.blend1
 world_awakens/blender/dbg_*.py
 world_awakens/output/DARKFORGE_THE_WORLD_AWAKENS.mp4
+embers/work/
+embers/out/silent.mp4
+embers/out/qc.jpg
+embers/audio/music_raw.wav
+embers/audio/vo/*.wav
