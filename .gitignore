@@ -18,3 +18,11 @@ embers2/stills/test*.png
 embers2/stills/*.jpg
 embers2/mage_src.png
 embers2/audio/mix.wav
+embers3/parts/
+embers3/vo/*.wav
+embers3/stills/*.jpg
+embers3/stills/*.log
+embers3/stills/site_*.png
+embers3/stills/*_test.png
+embers3/audio/mix.wav
+embers3/audio/music_raw.wav

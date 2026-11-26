@@ -1,0 +1,14 @@
+W_A --cam wide --mouth 0
+W_B --cam wide --mouth 0.5
+W_C --cam wide --mouth 1
+W_D --cam wide --blink 1
+W_L --cam wide --gaze 15,-3
+W_R --cam wide --gaze -15,-3
+W_T --cam wide --gaze 0,13
+M_A --cam medium --mouth 0
+M_B --cam medium --mouth 0.5
+M_C --cam medium --mouth 1
+M_D --cam medium --blink 1
+M_L --cam medium --gaze 15,-3
+M_R --cam medium --gaze -15,-3
+M_T --cam medium --gaze 0,13
