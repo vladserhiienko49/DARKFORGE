@@ -1,0 +1,69 @@
+file inputs: ["image/*,.jpeg,.jpg,.png,.webp,video/*,.mp4,.mov,.webm","audio/*,.mp3,.wav,.m4a,.webm"]
+n inputs 2
+audio set on 1
+FreeLipSync
+Home
+Free Tools
+Pricing
+FAQ
+Tutorial
+English
+Log In
+Create free account
+Free AI Lip Sync Generator Online
+
+Start instantly and generate for free. Make photos and videos speak or sing with realistic AI lip sync — the best-value tool for creators.
+
+Recent Generations
+
+You don't have videos yet. Start now. It's free & easy.
+Save to library
+My uploads
+More avatars
+▶
+▶
+▶
+▶
+▶
+▶
+Input Text
+Upload Audio
+Record Audio
+Upload Audio
+
+Upload the audio you want the face to speak
+
+My audios
+
+line_00.wav
+
+Duration: 3 seconds / limit 20 seconds
+
+Select model (only for image input):
+
+Fast, especially for video input. Best for normal speaking videos.
+Slower, but with richer facial expressions and gestures.
+Best for singing photos and music-driven lip sync.
+Generate Free
+Generate Pro / HD
+Powered by FreeLipSync proprietary engine
+Upgrade to HD & Longer Videos
+How to Use
+1
+Upload a face photo or 
+gen enabled: true
+VIDEO_URL https://freelipsync-uploads.40fa36f358b0981b8f17809fc195d715.r2.cloudflarestorage.com/uploads/64dd298a-be05-4099-9289-719d32fdbc8f/bf9910e4-599c-4043-b998-c0def9de9ceb.mp4?X-Amz-Algorithm=AWS4-HMAC-SH
+tick 0 ready false
+tick 1 ready false
+tick 2 ready false
+tick 3 ready false
+tick 4 ready false
+tick 5 ready false
+tick 6 ready false
+tick 7 ready false
+tick 8 ready true
+VIDS [{"s":"https://files.freelipsync.com/outputs-video-preview/99234a87-d555-457e-8d5a-2da0be40d3e9/freelipsync-preview-v1.mp4","d":null},{"s":"https://files.freelipsync.com/outputs-video-preview/99234a87-d555-457e-8d5a-2da0be40d3e9/freelipsync-preview-v1.mp4","d":null},{"s":"blob:https://freelipsync.com/913ed391-e8a8-461c-b7a8-07393ae610c6#t=0.001","d":8},{"s":"https://files.freelipsync.com/public/samples/web-20261015/tutorial.mp4","d":null},{"s":"https://files.freelipsync.com/public/samples/homepage-brand-videos/20261015/en.mp4","d":null}]
+saved cand blob:https://freelipsync.com/913ed391-e8a8-461c-b7a8-07393ae 22081356
+ERR Failed to fetch
+ERR Failed to fetch
+done true

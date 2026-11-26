@@ -1,0 +1,71 @@
+file inputs: ["image/*,.jpeg,.jpg,.png,.webp,video/*,.mp4,.mov,.webm","audio/*,.mp3,.wav,.m4a,.webm"]
+n inputs 2
+audio set on 1
+FreeLipSync
+Home
+Free Tools
+Pricing
+FAQ
+Tutorial
+English
+Log In
+Create free account
+Free AI Lip Sync Generator Online
+
+Start instantly and generate for free. Make photos and videos speak or sing with realistic AI lip sync — the best-value tool for creators.
+
+Recent Generations
+
+You don't have videos yet. Start now. It's free & easy.
+Save to library
+My uploads
+More avatars
+▶
+▶
+▶
+▶
+▶
+▶
+Input Text
+Upload Audio
+Record Audio
+Upload Audio
+
+Upload the audio you want the face to speak
+
+My audios
+
+line_00.wav
+
+Duration: 3 seconds / limit 20 seconds
+
+Select model (only for image input):
+
+Fast, especially for video input. Best for normal speaking videos.
+Slower, but with richer facial expressions and gestures.
+Best for singing photos and music-driven lip sync.
+Generate Free
+Generate Pro / HD
+Powered by FreeLipSync proprietary engine
+Upgrade to HD & Longer Videos
+How to Use
+1
+Upload a face photo or 
+gen enabled: true
+VIDEO_URL https://freelipsync-uploads.40fa36f358b0981b8f17809fc195d715.r2.cloudflarestorage.com/uploads/c35bee77-a255-4239-9a02-9b0d4959e176/005be67f-90f2-40fc-843a-b13573d09715.mp4?X-Amz-Algorithm=AWS4-HMAC-SH
+tick 0 prog 9 videos 4 true
+tick 1 prog 15 videos 4 false
+RESULT https://files.freelipsync.com/public/samples/homepage-brand-videos/20261015/en.mp4
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Failed to fetch
+    at eval (eval at evaluate (:311:30), <anonymous>:1:32)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at /home/user/DARKFORGE/final/fls/run2.js:26:28 {
+  log: []
+}
+
+Node.js v22.23.5

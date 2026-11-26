@@ -1,0 +1,71 @@
+file inputs: ["image/*,.jpeg,.jpg,.png,.webp,video/*,.mp4,.mov,.webm","audio/*,.mp3,.wav,.m4a,.webm"]
+n inputs 2
+audio set on 1
+FreeLipSync
+Home
+Free Tools
+Pricing
+FAQ
+Tutorial
+English
+Log In
+Create free account
+Free AI Lip Sync Generator Online
+
+Start instantly and generate for free. Make photos and videos speak or sing with realistic AI lip sync — the best-value tool for creators.
+
+Recent Generations
+
+You don't have videos yet. Start now. It's free & easy.
+Save to library
+My uploads
+More avatars
+▶
+▶
+▶
+▶
+▶
+▶
+Input Text
+Upload Audio
+Record Audio
+Upload Audio
+
+Upload the audio you want the face to speak
+
+My audios
+
+line_00.wav
+
+Duration: 3 seconds / limit 20 seconds
+
+Select model (only for image input):
+
+Fast, especially for video input. Best for normal speaking videos.
+Slower, but with richer facial expressions and gestures.
+Best for singing photos and music-driven lip sync.
+Generate Free
+Generate Pro / HD
+Powered by FreeLipSync proprietary engine
+Upgrade to HD & Longer Videos
+How to Use
+1
+Upload a face photo or 
+gen enabled: true
+VIDEO_URL https://freelipsync-uploads.40fa36f358b0981b8f17809fc195d715.r2.cloudflarestorage.com/uploads/78a22a75-4098-4db8-b72f-5255f1ec0bf0/18a5dddd-bcf8-4459-8b5f-593d2493c53e.mp4?X-Amz-Algorithm=AWS4-HMAC-SH
+tick 0 ready false
+tick 1 ready false
+tick 2 ready false
+tick 3 ready false
+tick 4 ready false
+tick 5 ready false
+VIDEO_URL https://files.freelipsync.com/outputs-video-preview/6fb8f724-fe0d-4300-a8e0-042f4cacf610/freelipsync-preview-v1.mp4
+VIDEO_URL https://files.freelipsync.com/outputs-video-preview/6fb8f724-fe0d-4300-a8e0-042f4cacf610/freelipsync-preview-v1.mp4
+VIDEO_URL https://files.freelipsync.com/outputs-video-preview/6fb8f724-fe0d-4300-a8e0-042f4cacf610/freelipsync-preview-v1.mp4
+tick 6 ready true
+VIDS [{"s":"https://files.freelipsync.com/outputs-video-preview/6fb8f724-fe0d-4300-a8e0-042f4cacf610/freelipsync-preview-v1.mp4","d":2.52},{"s":"https://files.freelipsync.com/outputs-video-preview/6fb8f724-fe0d-4300-a8e0-042f4cacf610/freelipsync-preview-v1.mp4","d":2.52},{"s":"blob:https://freelipsync.com/20880d32-4a66-4492-a14a-83b24e9a4ad2#t=0.001","d":8},{"s":"https://files.freelipsync.com/public/samples/web-20261015/tutorial.mp4","d":109.55},{"s":"https://files.freelipsync.com/public/samples/homepage-brand-videos/20261015/en.mp4","d":9.077007}]
+OUT ["https://files.freelipsync.com/outputs-video-preview/6fb8f724-fe0d-4300-a8e0-042f4cacf610/freelipsync-preview-v1.mp4"]
+dl err apiRequestContext.get: getaddrinfo ENOTFOUND files.freelipsync.com
+Call log:
+[2m  - → GET https://files.freelipsync.com
+done true
