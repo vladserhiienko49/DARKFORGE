@@ -10,3 +10,11 @@ embers/out/silent.mp4
 embers/out/qc.jpg
 embers/audio/music_raw.wav
 embers/audio/vo/*.wav
+embers2/out_silent.mp4
+embers2/vo/
+embers2/vo3/*.wav
+embers2/stills/*.log
+embers2/stills/test*.png
+embers2/stills/*.jpg
+embers2/mage_src.png
+embers2/audio/mix.wav
