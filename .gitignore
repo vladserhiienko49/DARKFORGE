@@ -34,3 +34,4 @@ final/chk*.jpg
 final/vo/*.wav
 final/audio/mix.wav
 final/parts2/
+final/*_export.mp4
