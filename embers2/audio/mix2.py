@@ -10,7 +10,7 @@ starts, t = [], 0.25
 for i, l in enumerate(lines):
     starts.append(t); t += l["dur"] - 0.1 + (GAP[i] if i < len(GAP) else 0)
 vo_end = starts[-1] + lines[-1]["dur"]
-TOTAL = round(vo_end + 3.0, 2); n = int(TOTAL * SR); mt = np.arange(n) / SR
+MAGE_END = round(vo_end + 3.4, 2); TOTAL = round(MAGE_END + 5.2, 2); n = int(TOTAL * SR); mt = np.arange(n) / SR
 vo = np.zeros(n, np.float32)
 for s, l in zip(starts, lines):
     x, _ = sf.read(os.path.join(VO, f"l_{V}_{l['i']:02d}.wav")); i0 = int(s * SR); x = x.astype(np.float32)
@@ -21,7 +21,8 @@ if m.ndim == 1: m = np.stack([m, m], 1)
 m = m[:n]; m = np.pad(m, ((0, n - len(m)), (0, 0))) if len(m) < n else m
 env = np.abs(vo); env = ss.sosfiltfilt(ss.butter(2, 3.0, "low", fs=SR, output="sos"), env); env = np.clip(env / 0.10, 0, 1)
 swell = 0.6 + 0.4 * np.clip((mt - 30) / 20, 0, 1)
-m = m * ((1 - 0.6 * env) * swell * np.clip(mt / 2.5, 0, 1) * np.clip((TOTAL - mt) / 3.0, 0, 1) * 0.55)[:, None]
+sm_ = np.clip((mt - vo_end) / (MAGE_END + 1.0 - vo_end), 0, 1); sm_ = sm_ * sm_ * (3 - 2 * sm_)
+m = m * ((1 - 0.6 * env) * swell * (1 - 0.82 * sm_) * np.clip(mt / 2.5, 0, 1) * np.clip((TOTAL - mt) / 2.6, 0, 1) * 0.55)[:, None]
 # bells
 def bell(f0, dur=6.0, amp=0.12):
     tt = np.arange(int(dur * SR)) / SR; y = np.zeros_like(tt)
@@ -29,7 +30,7 @@ def bell(f0, dur=6.0, amp=0.12):
         y += a_ * np.sin(2 * np.pi * f0 * r * tt + 0.3 * r) * np.exp(-tt / d)
     y *= np.minimum(1, tt / 0.004); return (y / np.abs(y).max() * amp).astype(np.float32)
 bells = np.zeros((n, 2), np.float32)
-for tb, f in ((0.0, 220), (starts[3] - 0.2, 261.6), (starts[7] - 0.3, 196), (vo_end + 0.5, 110)):
+for tb, f in ((0.0, 220), (starts[3] - 0.2, 261.6), (starts[7] - 0.3, 196), (MAGE_END + 0.1, 110)):
     b = bell(f, 7.0, 0.16 if tb > 40 else 0.09); i0 = max(0, int(tb * SR)); L = min(len(b), n - i0)
     bells[i0:i0 + L, 0] += b[:L]; bells[i0:i0 + L, 1] += np.roll(b, 700)[:L]
 # campfire crackle + wind
@@ -84,7 +85,7 @@ wins = [("village",) + seg(1, 0.0, 1.0),
         ("knight",) + seg(6, 0.1, 1.0),
         ("mountain",) + seg(7, 0.0, 1.15),
         ("fort",) + seg(8, 0.1, 1.0), ("river",) + seg(9, 0.15, 1.0)]
-json.dump({"total": TOTAL, "fps": FPS, "starts": [round(x, 2) for x in starts], "mouth": [round(float(x), 3) for x in mouth],
+json.dump({"total": TOTAL, "mage_end": MAGE_END, "fps": FPS, "starts": [round(x, 2) for x in starts], "mouth": [round(float(x), 3) for x in mouth],
            "subs": subs, "wins": [{"img": a, "t0": b, "t1": c} for a, b, c in wins]},
           open(os.path.join(H, "timeline.json"), "w"), ensure_ascii=False)
 print("total", TOTAL, "starts", [round(x, 1) for x in starts])

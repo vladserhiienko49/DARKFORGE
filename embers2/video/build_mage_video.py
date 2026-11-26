@@ -11,7 +11,8 @@ ST = os.path.join(HERE, "..", "stills")
 IMG = os.environ.get("EMBERS_IMG", "/home/user/vladserhiienko49/embers-of-the-spire/docs/img")
 W, H, FPS = 1080, 1920, 30
 tl = json.load(open(sys.argv[1])); TOTAL = tl["total"]; NF = int(round(TOTAL * FPS))
-mouth = np.array(tl["mouth"] + [0] * 10, np.float32)
+mouth = np.array(tl["mouth"] + [0] * 400, np.float32)
+MAGE_END = tl.get('mage_end', TOTAL)
 rng = np.random.default_rng(8)
 
 def load(n): return cv2.imread(os.path.join(ST, n)).astype(np.float32)
@@ -65,6 +66,10 @@ def mage_frame(f):
     out = cv2.remap(img, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     return out
 
+LOGS = cv2.imread(os.path.join(ST, 'fire_logs.png'), cv2.IMREAD_UNCHANGED)
+LOGS_RGB = (LOGS[..., :3].astype(np.float32) / (257.0 if LOGS.dtype == np.uint16 else 1.0)); LOGS_A = LOGS[..., 3:4].astype(np.float32) / (65535.0 if LOGS.dtype == np.uint16 else 255.0)
+LW = 600; LH = int(LW * LOGS.shape[0] / LOGS.shape[1])
+LOGS_RGB = cv2.resize(LOGS_RGB, (LW, LH), interpolation=cv2.INTER_AREA); LOGS_A = cv2.resize(LOGS_A, (LW, LH), interpolation=cv2.INTER_AREA)[..., None]
 # ---------------- procedural fire (low-res field) + sparks + mist
 FW, FH = 270, 110
 fy, fx = np.mgrid[0:FH, 0:FW].astype(np.float32)
@@ -112,6 +117,18 @@ def draw_sparks(img, t, base_xy):
         cv2.circle(ov, (int(x), int(y)), rr + 2, tuple(c * 0.25 * life for c in col), -1)
         cv2.circle(ov, (int(x), int(y)), rr, tuple(c * life * 1.4 / 255 * 255 / 255 * 255 / 255 for c in col), -1)
     return ov
+def smoke(t):
+    ov = np.zeros((H, W, 3), np.float32)
+    for i in range(7):
+        per = 4.5; tt = (t + i * per / 7) % per; k = tt / per
+        x = FIRE_X + 30 * math.sin(tt * 1.3 + i) + 90 * k * math.sin(i * 1.7 + 0.6)
+        y = H - 250 - 520 * k
+        r = int(24 + 75 * k); al = math.sin(math.pi * k) ** 1.2 * 0.10
+        c = np.zeros((2 * r + 1, 2 * r + 1), np.float32); cv2.circle(c, (r, r), r, 1.0, -1); c = cv2.GaussianBlur(c, (0, 0), r * 0.55) * al
+        x0, y0 = int(x - r), int(y - r)
+        if 0 <= x0 and x0 + 2 * r + 1 < W and 0 <= y0 and y0 + 2 * r + 1 < H:
+            ov[y0:y0 + 2 * r + 1, x0:x0 + 2 * r + 1] += c[..., None] * np.array([105, 112, 125], np.float32) * 0.9
+    return ov
 mist_n = np.random.default_rng(2).random((60, 34)).astype(np.float32)
 def mist(t):
     m = cv2.resize(mist_n, (W, H), interpolation=cv2.INTER_CUBIC)
@@ -134,7 +151,7 @@ def apply_subs(fr, t):
             if i not in sub_cache: sub_cache[i] = sub_layer(s["text"])
             a, sh = sub_cache[i]
             fd = float(np.clip(min((t - s["t0"] + 0.05) / 0.22, (s["t1"] + 0.12 - t) / 0.22), 0, 1))
-            y0 = 1395; reg = fr[y0:y0 + 300]
+            y0 = 1360; reg = fr[y0:y0 + 300]
             reg *= (1 - sh * 0.8 * fd)[..., None]; reg += (a * fd)[..., None] * np.array([205, 232, 245], np.float32)
             break
     return fr
@@ -186,11 +203,51 @@ def draw_window(fr, t):
             return fr
     return fr
 
+# ---------------- final title card (Embers of the Spire / DarkForge)
+FD = os.path.join(HERE, "..", "..", "world_awakens", "assets", "fonts")
+def spaced(draw, text, font, cx, y, tracking, fill):
+    ws = [draw.textlength(c, font=font) for c in text]; tot = sum(ws) + tracking * (len(text) - 1); x = cx - tot / 2
+    for c, w_ in zip(text, ws):
+        draw.text((x, y), c, font=font, fill=fill); x += w_ + tracking
+TC = {}
+def title_layers():
+    if TC: return TC
+    L = Image.new("L", (W, H), 0); d = ImageDraw.Draw(L)
+    f1 = ImageFont.truetype(os.path.join(FD, "Cinzel-Black.ttf"), 150); f2 = ImageFont.truetype(os.path.join(FD, "Cinzel-Bold.ttf"), 74)
+    f3 = ImageFont.truetype(os.path.join(FD, "Cinzel-Regular.ttf"), 46)
+    spaced(d, "EMBERS", f1, W / 2, 760, 20, 255); spaced(d, "OF THE SPIRE", f2, W / 2, 940, 16, 255)
+    # divider with diamond
+    d.line([(W / 2 - 250, 1060), (W / 2 - 24, 1060)], fill=200, width=2); d.line([(W / 2 + 24, 1060), (W / 2 + 250, 1060)], fill=200, width=2)
+    d.polygon([(W / 2, 1044), (W / 2 + 14, 1060), (W / 2, 1076), (W / 2 - 14, 1060)], fill=255)
+    L2 = Image.new("L", (W, H), 0); d2 = ImageDraw.Draw(L2); spaced(d2, "DARKFORGE", f3, W / 2, 1120, 26, 255)
+    TC["a"] = np.asarray(L, np.float32) / 255; TC["b"] = np.asarray(L2, np.float32) / 255
+    return TC
+def title_frame(tt, f):
+    T = title_layers(); fr = np.zeros((H, W, 3), np.float32)
+    g = np.exp(-(((xx2 - W / 2) / 520) ** 2 + ((yy2 - 980) / 420) ** 2))[..., None]
+    fr += g * np.array([16, 22, 40], np.float32) * 1.0
+    fr += g * np.array([8, 24, 52], np.float32) * (0.6 + 0.4 * math.sin(tt * 1.7))
+    fr += mist(tt + 5)[..., None] * np.array([40, 32, 28], np.float32) * 0.7
+    fr += draw_sparks(fr, tt + 3.0, (W / 2, H - 200)) * 0.8
+    k = float(np.clip((tt - 0.5) / 1.8, 0, 1)); k = k * k * (3 - 2 * k)
+    k2 = float(np.clip((tt - 1.7) / 1.5, 0, 1)); k2 = k2 * k2 * (3 - 2 * k2)
+    zoom = 1.035 - 0.035 * float(np.clip(tt / 5.0, 0, 1))
+    M = np.float32([[zoom, 0, W / 2 * (1 - zoom)], [0, zoom, 980 * (1 - zoom)]])
+    A_ = cv2.warpAffine(T["a"], M, (W, H)); B_ = cv2.warpAffine(T["b"], M, (W, H))
+    vgrad = np.clip(1.0 - (yy2 - 760) / 340, 0, 1)[..., None]
+    col = np.array([205, 232, 245], np.float32) * (1 - vgrad) + np.array([95, 170, 225], np.float32) * vgrad       # ivory -> ember gold (BGR)
+    glow = cv2.GaussianBlur(A_, (0, 0), 22)[..., None] * np.array([35, 100, 190], np.float32) * 1.3 * k
+    fr += glow + A_[..., None] * col * k * (0.92 + 0.08 * math.sin(tt * 6))
+    fr += B_[..., None] * np.array([150, 185, 205], np.float32) * k2 + cv2.GaussianBlur(B_, (0, 0), 10)[..., None] * np.array([30, 70, 120], np.float32) * k2
+    fr = fr * VIG
+    fo = float(np.clip((TOTAL - t_abs(tt)) / 1.4, 0, 1)); fi = float(np.clip(tt / 0.6, 0, 1))
+    return fr * fo * fi + cv2.resize(grn_rng.normal(0, 1, (H // 2, W // 2)).astype(np.float32), (W, H))[..., None] * 2.0
+def t_abs(tt): return MAGE_END + tt
 # ---------------- main loop
 yy2, xx2 = np.mgrid[0:H, 0:W].astype(np.float32)
 r2 = ((xx2 - W / 2) / (W / 2)) ** 2 + ((yy2 - H / 2) / (H / 2)) ** 2
 VIG = (1 - 0.5 * np.clip(r2 - 0.2, 0, None) ** 1.05)[..., None]
-FIRE_X, FIRE_Y = 0.46 * W, 1.0 * H                      # fire base (bottom centre)
+FIRE_X, FIRE_Y = 0.48 * W, 1.0 * H                      # fire base (bottom centre)
 ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                        "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2",
                        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", sys.argv[2]], stdin=subprocess.PIPE)
@@ -204,15 +261,22 @@ for f in range(F0, F1):
     fl = 1.0 + 0.10 * math.sin(t * 13.1) * math.sin(t * 5.3 + 1) + 0.06 * math.sin(t * 31)
     wgt = np.clip(1.1 - (yy2 / H) * 0.9, 0.15, 1.0)[..., None]
     fr = fr * (1 + (fl - 1) * wgt * 1.6) * np.array([0.97, 1.0, 1.04], np.float32)
-    # fire
+    # fire: small flames between the logs, then the 3D log pile in front
     rgb, al = fire_layer(t)
-    fw_, fh_ = int(W * 0.95), int(H * 0.17)
-    rgb = cv2.resize(rgb, (fw_, fh_), interpolation=cv2.INTER_CUBIC) * 255; al = cv2.GaussianBlur(cv2.resize(al, (fw_, fh_), interpolation=cv2.INTER_CUBIC), (0, 0), 2.2)[..., None]; rgb = cv2.GaussianBlur(rgb, (0, 0), 2.2)
-    x0 = int(FIRE_X - fw_ / 2); y0 = H - fh_
-    reg = fr[y0:H, max(0, x0):x0 + fw_]; rr = rgb[:, max(0, -x0):][:, :reg.shape[1]]; aa = al[:, max(0, -x0):][:, :reg.shape[1]]
-    reg[:] = reg * (1 - aa * 0.85) + rr * aa * 1.15
+    fw_, fh_ = 330, 250
+    rgb = cv2.resize(rgb, (fw_, fh_), interpolation=cv2.INTER_CUBIC) * 255; al = cv2.GaussianBlur(cv2.resize(al, (fw_, fh_), interpolation=cv2.INTER_CUBIC), (0, 0), 1.6)[..., None]
+    rgb = cv2.GaussianBlur(rgb, (0, 0), 1.6)
+    cx_ = int(FIRE_X); fb_ = H - 86
+    reg = fr[fb_ - fh_:fb_, cx_ - fw_ // 2: cx_ + fw_ // 2]
+    reg[:] = reg * (1 - al * 0.9) + rgb * al * 1.2
+    # warm glow on the ground / robe
+    gl = np.exp(-(((xx2 - FIRE_X) / 330) ** 2 + ((yy2 - (H - 150)) / 260) ** 2))[..., None] * np.array([20, 70, 150], np.float32) * (0.8 + 0.2 * math.sin(t * 19))
+    fr += gl * 0.7
+    ly0 = H - LH - 6; lx0 = cx_ - LW // 2
+    reg2 = fr[ly0:ly0 + LH, lx0:lx0 + LW]
+    reg2[:] = reg2 * (1 - LOGS_A) + LOGS_RGB * LOGS_A * 1.15
     # sparks
-    fr = fr + draw_sparks(fr, t, (FIRE_X, H - 120))
+    fr = fr + draw_sparks(fr, t, (FIRE_X, H - 200)) + smoke(t)
     # mist
     fr += mist(t)[..., None] * np.array([55, 40, 30], np.float32) * 0.5 * (0.4 + 0.6 * (yy2 / H))[..., None]
     # memory window
@@ -220,11 +284,12 @@ for f in range(F0, F1):
     # bloom
     br = np.clip(fr - 190, 0, None); fr += cv2.GaussianBlur(br, (0, 0), 14) * 0.6
     # grade
-    x = np.clip(fr * 1.12 / 255.0, 0, 1) ** 0.92
+    x = np.clip(fr * 0.98 / 255.0, 0, 1) ** 0.95
     x = np.clip((x - 0.5) * 1.08 + 0.5, 0, 1) * VIG
     fr = x * 255 + (cv2.resize(grn_rng.normal(0, 1, (H // 2, W // 2)).astype(np.float32), (W, H))[..., None]) * 2.8
     fr = apply_subs(fr, t)
-    fo = float(np.clip((TOTAL - t) / 2.2, 0, 1)); fi = 0.5 + 0.5 * float(np.clip(t / 0.5, 0, 1))
+    fo = float(np.clip((MAGE_END - t) / 1.1, 0, 1)); fi = 0.5 + 0.5 * float(np.clip(t / 0.5, 0, 1))
     fr *= fo * fi
+    if t >= MAGE_END: fr = title_frame(t - MAGE_END, f)
     ff.stdin.write(np.clip(fr, 0, 255).astype(np.uint8).tobytes())
 ff.stdin.close(); ff.wait(); print("video ok", NF)
