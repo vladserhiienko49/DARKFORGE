@@ -1,0 +1,11 @@
+inputs 2
+Magic Hour | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | AI-POWERED LIP SYNC | Free AI Lip Sync Video Generator | Upload a face video and audio to generate synchronized lip movement—free, no sign up. | Talking Photo | Lip Sync | AI Avatar | Video | Audio | Sync Lips | You have 3 generations left | 4.9/5 on Product Hunt | | | 40M+ AI videos generated | | | 1M+ people use Magic Hour every month | Use Lip Sync API: | Fast, easy,
+btn enabled true
+tick 0 Your video is generating. | This should take about 45s | Faster generations | Shorter waits on future jobs in  | vids ["blob:https://magichour.ai/1e7052b5-c740-4f45-a103-2fa0355184e5"]
+tick 1 Your video is generating. | This should take about 45s | Faster generations | Shorter waits on future jobs in  | vids ["blob:https://magichour.ai/1e7052b5-c740-4f45-a103-2fa0355184e5"]
+tick 2 Your video is generating. | This should take about 45s | Faster generations | Shorter waits on future jobs in  | vids ["blob:https://magichour.ai/1e7052b5-c740-4f45-a103-2fa0355184e5"]
+tick 3 Your video is generating. | This should take about 45s | Faster generations | Shorter waits on future jobs in  | vids ["blob:https://magichour.ai/1e7052b5-c740-4f45-a103-2fa0355184e5","https://videos.magichour.ai/generated/lip-sync/c051c2e7-c65e-4351-9f97-55eb492ee4b2/output","https://videos.magichour.ai/generated/lip-sync/c051c2e7-c65e-4351-9f97-55eb492ee4b2/output"]
+DOWNLOAD BUTTON
+saved 196569
+fails t.magichour.ai,www.googletagmanager.com,cdn.jsdelivr.net,bzrcdn.openai.com,www.redditstatic.com,magichour.ai,widget.intercom.io,videos.magichour.ai
+done

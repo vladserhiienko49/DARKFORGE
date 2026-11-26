@@ -1,0 +1,12 @@
+inputs 2
+Magic Hour | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | AI-POWERED LIP SYNC | Free AI Lip Sync Video Generator | Upload a face video and audio to generate synchronized lip movement—free, no sign up. | Talking Photo | Lip Sync | AI Avatar | Video | Audio | Sync Lips | You have 3 generations left | 4.9/5 on Product Hunt | | | 40M+ AI videos generated | | | 1M+ people use Magic Hour every month | Use Lip Sync API: | Fast, easy,
+btn enabled true
+tick 0 9 GATE:r | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | Your vi vids 9
+tick 1 9 GATE:r | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | Your vi vids 9
+tick 2 9 GATE:r | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | Your vi vids 9
+tick 3 9 GATE:r | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | Your vi vids 9
+tick 4 9 GATE:r | AI Video | AI Image | AI Audio | Pricing | Developers | Log In | Sign Up | - It's Free | Home | Tools | Lip Sync | Your vi vids 9
+CAND []
+URLS ["https://d28dkohlqf5vwj.cloudfront.net/products/ai-talking-photo/demo-video.webm"]
+fails t.magichour.ai,cdn.jsdelivr.net,www.googletagmanager.com,www.redditstatic.com,bzrcdn.openai.com,magichour.ai,widget.intercom.io
+done
