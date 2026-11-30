@@ -57,3 +57,8 @@ series/ep01/chunks3/
 series/ep01/vo2/
 series/ep01/video_pass*.mp4
 series/ep01/*_FINAL*.mp4
+series/ep01/video_en.mp4
+series/ep01/chunks_en/
+series/ep01/*EN_FINAL*.mp4
+series/ep01/mixEN*.wav
+series/ep01/stemEN_*.wav

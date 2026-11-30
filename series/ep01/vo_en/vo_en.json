@@ -1,0 +1,154 @@
+[
+ {
+  "key": "n01",
+  "spk": "N",
+  "start": 3.5,
+  "end": 5.79,
+  "dur": 2.29,
+  "text": "But everything began somewhere else."
+ },
+ {
+  "key": "n02",
+  "spk": "N",
+  "start": 7.2,
+  "end": 9.37,
+  "dur": 2.17,
+  "text": "Cold stone beneath your back."
+ },
+ {
+  "key": "n03",
+  "spk": "N",
+  "start": 12.9,
+  "end": 16.02,
+  "dur": 3.12,
+  "text": "You don't remember how you ended up in the Dungeons."
+ },
+ {
+  "key": "n04",
+  "spk": "N",
+  "start": 17.4,
+  "end": 18.95,
+  "dur": 1.55,
+  "text": "Find the Oathstone."
+ },
+ {
+  "key": "n05",
+  "spk": "N",
+  "start": 19.9,
+  "end": 21.81,
+  "dur": 1.91,
+  "text": "It will show you the way out."
+ },
+ {
+  "key": "n06",
+  "spk": "N",
+  "start": 22.3,
+  "end": 23.91,
+  "dur": 1.61,
+  "text": "To the Principality."
+ },
+ {
+  "key": "n07",
+  "spk": "N",
+  "start": 24.36,
+  "end": 26.39,
+  "dur": 2.02,
+  "text": "Or to the Black Mountain."
+ },
+ {
+  "key": "n08",
+  "spk": "N",
+  "start": 27.2,
+  "end": 29.23,
+  "dur": 2.03,
+  "text": "You choose the Black Mountain."
+ },
+ {
+  "key": "n09",
+  "spk": "N",
+  "start": 37.6,
+  "end": 41.04,
+  "dur": 3.44,
+  "text": "Outside, a lamplighter named Orest was already waiting."
+ },
+ {
+  "key": "o10",
+  "spk": "O",
+  "start": 42.3,
+  "end": 44.8,
+  "dur": 2.5,
+  "text": "See those lights along the road?"
+ },
+ {
+  "key": "o11",
+  "spk": "O",
+  "start": 45.6,
+  "end": 49.22,
+  "dur": 3.62,
+  "text": "I've been lighting them every night since the Crown fell."
+ },
+ {
+  "key": "o12",
+  "spk": "O",
+  "start": 50.8,
+  "end": 52.45,
+  "dur": 1.65,
+  "text": "Now they're going out."
+ },
+ {
+  "key": "o13",
+  "spk": "O",
+  "start": 53.3,
+  "end": 58.12,
+  "dur": 4.82,
+  "text": "Bring me some oil... and drive those dead things away."
+ },
+ {
+  "key": "o14",
+  "spk": "O",
+  "start": 58.57,
+  "end": 61.24,
+  "dur": 2.67,
+  "text": "Then I'll give you my old lantern."
+ },
+ {
+  "key": "n16",
+  "spk": "N",
+  "start": 62.2,
+  "end": 65.64,
+  "dur": 3.44,
+  "text": "Oil. At the Forgotten Cemetery."
+ },
+ {
+  "key": "n17",
+  "spk": "N",
+  "start": 68.6,
+  "end": 70.35,
+  "dur": 1.75,
+  "text": "You see the sky again."
+ },
+ {
+  "key": "n18",
+  "spk": "N",
+  "start": 70.9,
+  "end": 73.73,
+  "dur": 2.83,
+  "text": "The Black Mountain rises in the northwest."
+ },
+ {
+  "key": "n19",
+  "spk": "N",
+  "start": 75.6,
+  "end": 77.73,
+  "dur": 2.13,
+  "text": "Its Eye pulses faintly."
+ },
+ {
+  "key": "n20",
+  "spk": "N",
+  "start": 80.8,
+  "end": 83.91,
+  "dur": 3.11,
+  "text": "The guards among the graves have already spotted you."
+ }
+]
