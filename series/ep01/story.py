@@ -9,8 +9,9 @@ from gfx import F, hexc
 
 IMG = '/home/user/vladserhiienko49/embers-of-the-spire/docs/img'
 FPS = 30; TOTAL = 90.0
-VO = {d['key']: d for d in json.load(open('/home/user/DARKFORGE/series/ep01/vo/vo.json'))}
-VO_START = dict(v1=3.4, v2=6.6, v3=16.0, v4=21.0, v5=26.2, v6=37.5, o1=42.6, o2=52.2, v7=60.0, v8=67.0, v9=79.8)
+VO = {d['key']: d for d in json.load(open('/home/user/DARKFORGE/series/ep01/vo2/vo2.json'))}
+VO_START = dict(n01=3.5, n02=7.2, n04=12.9, n05=17.4, n06=19.9, n07=22.3, n08=24.1, n09=27.2, n10=37.6,
+                o01=42.3, o02=45.6, o03=50.8, o04=53.3, o05=57.6, k01=60.95, n11=62.2, n13=68.6, n14=70.9, n15=75.6, n16=80.8)
 FONT = '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
 FONT_I = '/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'
 CINZEL = '/home/user/DARKFORGE/world_awakens/assets/fonts/Cinzel-Bold.ttf'
@@ -63,19 +64,18 @@ def chunks(text, maxc=46):
 
 def build_subs():
     subs = []
-    for key, d in VO.items():
-        t0 = VO_START[key]; text = d['text']; orest = key.startswith('o')
-        ch = chunks(text); tot = sum(len(c) for c in ch); t = t0 + 0.05
-        for c in ch:
-            dur = d['dur'] * len(c) / tot
-            subs.append(dict(t0=t, t1=t + dur, text=(('«' + c + '»') if orest else c), orest=orest)); t += dur
+    for key, t0 in VO_START.items():
+        d = VO[key]; kind = key[0]
+        txt = d['text']
+        if kind in 'ok': txt = '«' + txt + '»'
+        subs.append(dict(t0=t0, t1=t0 + d['dur'] + 0.1, text=txt, orest=(kind == 'o'), kind=kind))
     return subs
 
 _sub_cache = {}
 def sub_overlay(sb):
     key = sb['text']
     if key in _sub_cache: return _sub_cache[key]
-    f = ImageFont.truetype(FONT_I if sb['orest'] else FONT, 58)
+    f = ImageFont.truetype(FONT_I if sb['kind'] in 'ok' else FONT, 58)
     tmp = Image.new('L', (W, 300), 0); d = ImageDraw.Draw(tmp)
     lines = wrap(d, sb['text'], f, 900)
     mask = Image.new('L', (W, 300), 0); dm = ImageDraw.Draw(mask)
@@ -84,7 +84,7 @@ def sub_overlay(sb):
         w_ = dm.textlength(ln, font=f); dm.text(((W - w_) / 2, y), ln, font=f, fill=255); y += 80
     a = np.asarray(mask, F) / 255
     sh = cv2.GaussianBlur(a, (0, 0), 7) * 2.2
-    col = np.array([150, 205, 255], F) if sb['orest'] else np.array([240, 240, 240], F)
+    col = np.array([150, 205, 255], F) if sb['kind'] == 'o' else (np.array([245, 225, 195], F) if sb['kind'] == 'k' else np.array([240, 240, 240], F))
     _sub_cache[key] = (a, np.clip(sh, 0, 1), col)
     return _sub_cache[key]
 
@@ -418,7 +418,7 @@ def frame_at(T):
         txt = 'К А З Е М А Т И'
         d.text(((W - d.textlength(txt, font=ft)) / 2, 30), txt, font=ft, fill=255)
         m = np.asarray(im, F) / 255
-        reg = f[1480:1600]; reg += m[..., None] * np.array([190, 210, 235], F) * 0.9 * a
+        reg = f[1230:1350]; reg += m[..., None] * np.array([190, 210, 235], F) * 0.9 * a
     # quest toast
     q = panel_overlay('НОВЕ ЗАВДАННЯ', 'Погаслі ліхтарі', T, 58.9, 62.6, y=140)
     if q is not None: blend_rgba(f, *q)
