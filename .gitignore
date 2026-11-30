@@ -41,3 +41,13 @@ tiktok1/d100.wav
 tiktok1/wind.wav
 world_awakens/output/*_tiktok_music.mp4
 tiktok1/*_music.mp4
+series/ep01/chunks/
+series/ep01/chunks2/
+series/ep01/*.mp4
+series/ep01/mix_raw.wav
+series/ep01/mix.wav
+series/ep01/stem_vo.wav
+series/ep01/_*.png
+series/engine/_cache_*.pkl
+series/engine/_t*.png
+series/refs/_contact.jpg
