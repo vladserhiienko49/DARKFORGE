@@ -9,9 +9,8 @@ from gfx import F, hexc
 
 IMG = '/home/user/vladserhiienko49/embers-of-the-spire/docs/img'
 FPS = 30; TOTAL = 90.0
-VO = {d['key']: d for d in json.load(open('/home/user/DARKFORGE/series/ep01/vo2/vo2.json'))}
-VO_START = dict(n01=3.5, n02=7.2, n04=12.9, n05=17.4, n06=19.9, n07=22.3, n08=24.1, n09=27.2, n10=37.6,
-                o01=42.3, o02=45.6, o03=50.8, o04=53.3, o05=57.6, k01=60.95, n11=62.2, n13=68.6, n14=70.9, n15=75.6, n16=80.8)
+VO = {d['key']: d for d in json.load(open('/home/user/DARKFORGE/series/ep01/vo3/vo3.json'))}
+VO_START = {k: d['start'] for k, d in VO.items()}
 FONT = '/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf'
 FONT_I = '/usr/share/fonts/truetype/freefont/FreeSerifBoldItalic.ttf'
 CINZEL = '/home/user/DARKFORGE/world_awakens/assets/fonts/Cinzel-Bold.ttf'
