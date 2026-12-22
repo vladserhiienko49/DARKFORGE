@@ -83,6 +83,24 @@ function ring3(t, front, cy) {
     else if (k === 3) plane(x, y, s * 1.5, Math.cos(a) * .3, [RED, JADE, GOLD][i % 3]); else if (k === 4) ship(x, y, s * 1.3, t, i); else if (k === 5) thing('factory', x, y, s * 1.4, t, i); else marsPlanet(x, y, 130 * s, t);
   }
 }
+// великі події всесвіту, щоб кожні дві секунди було щось нове; обличчя не закривають
+const TINT3 = [[136.45, '255,70,130'], [138.36, '40,210,190'], [140.27, '255,110,40']];
+function uniBack(t) {
+  for (let i = TINT3.length - 1; i >= 0; i--) if (t >= TINT3[i][0]) { glow(540, 700, 1350, TINT3[i][1], .5 * seg(t, TINT3[i][0], TINT3[i][0] + .2)); break; }
+  const z = seg(t, 136.45, 138.6);   // гігантський дирижабль із танками на тросах
+  if (z > 0 && z < 1) { const x = lerp(1600, -500, z); zeppelin(x, 250, 1.7, t); for (const d of [-150, 150]) { line(`M${x + d},300 L${x + d},${440 + Math.sin(t * 5 + d) * 20}`, 6); gag('walkTank', x + d, 500 + Math.sin(t * 5 + d) * 20, .55, t, 3); } }
+  const c = seg(t, 138.36, 139.25);   // дві планети стикаються лоб у лоб
+  if (t >= 138.36 && t < 139.25) { marsPlanet(lerp(-260, 130, ein(c)), 360, 170, t, { rot: t * 2 }); earth(lerp(1340, 420, ein(c)), 360, 160, t * 2); }
+  if (t >= 139.25) { boom(270, 360, t, 139.25, { kind: 'mix', n: 40, v: 1100, s: 1.2, dur: 1.5 }); const u = t - 139.25; if (u < .9) for (let i = 0; i < 9; i++) { const a = i * .698; at(270 + Math.cos(a) * u * 700, 360 + Math.sin(a) * u * 700, 1, u * 7 + i, () => path('M-60,-30 L20,-55 L65,10 L-10,50Z', i % 2 ? '#3d8fd0' : '#c8602c', 8)); } }
+}
+function uniFront(t) {
+  const a = seg(t, 133.7, 135.7);   // свиня-реактивка тягне за собою чиновників
+  if (a > 0 && a < 1) { const x = lerp(-500, 1650, a), y = 1530 - 90 * Math.sin(a * Math.PI); line(`M${x - 150},${y} Q${x - 330},${y + 110} ${x - 480},${y + 60}`, 9); gag('jetPig', x, y, 1.6, t, 1, -.1); gag('chuteMan', x - 470, y + 80, .85, t, 2, -.6); }
+  const b = seg(t, 139.5, 141.6);   // танк-велетень крокує через передній план
+  if (b > 0 && b < 1) at(lerp(1500, -450, b), 1620 - 40 * Math.abs(Math.sin(t * 9)), 2.1, Math.sin(t * 9) * .05, () => { ctx.scale(-1, 1); GAG3.walkTank(t, 1); });
+  const d = seg(t, 141.3, 143.6);   // грошовий дракон
+  if (d > 0 && d < 1) gag('billDragon', lerp(-350, 1700, d), 1430 + 90 * Math.sin(d * 9), 1.25, t, 0, .1 * Math.cos(d * 9));
+}
 function uni3(t) {
   const [cx, cy, z, rot] = shots(t, [[131.0, 540, 900, 1.3, -.1, .0], [132.55, 540, 960, .9, .06], [134.55, 420, 760, 1.14, -.08], [136.45, 640, 1060, 1.16, .1], [138.36, 540, 900, .86, -.04], [140.27, 540, 760, 1.3, .05], [141.21, 540, 940, .96, -.07], [143.12, 540, 640, 1.34, .03]], .42);
   const k = kick(t), crack = seg(t, 141.21, 144.3), scared = t > 142.15;
@@ -91,6 +109,7 @@ function uni3(t) {
     farSwarm(t, 40, 3, .75);
     gags(t, { seed: 2, n: 14, s: .52, kinds: ['jetPig', 'chuteMan', 'walkTank', 'deskFly', 'jetPig', 'chuteMan', 'coinBath', 'upHouse', 'ratUfo', 'billDragon'], y0: -250, y1: 1900 });
     for (let i = 0; i < 3; i++) zeppelin(wrapR(t * (60 + i * 26) + i * 620, -300, 1400), 170 + i * 210, .42, t + i);
+    uniBack(t);
     ring3(t, false, 930);
     const hands = [0, 1, 2, 3].map(n => grab3(t, n));
     const c = { x: 540 + Math.sin(t * 1.7) * 14, y: 800 - 10 * pulse(t), s: .66 };
@@ -101,6 +120,7 @@ function uni3(t) {
     if (t > 142.15) for (let i = 0; i < 8; i++) { const q = frac(t * 1.3 + i / 8), sd = i % 2 ? 1 : -1; const [x, y] = CP(c, sd * (210 + q * 60), -150 + q * 190); path(`M${x},${y - 20} q14,22 0,30 q-14,-8 0,-30Z`, '#9fdcea', 4); }
     ring3(t, true, 1060);
     gags(t, { seed: 9, n: 5, s: .6, kinds: ['jetPig', 'walkTank', 'island', 'paperPilot'], y0: 1250, y1: 2100, top: 1500 });
+    uniFront(t);
   });
 }
 function a1(t) {
