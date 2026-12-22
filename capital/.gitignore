@@ -2,3 +2,5 @@ audio/
 renders/
 final/
 *.svg
+tiktok/**/*.mp4
+tiktok/**/*.png
