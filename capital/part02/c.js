@@ -300,7 +300,8 @@ function p9(t) {
     if (D) mo.look = t > 108.2 ? [0, 1] : [1, -.7];
     if (F) { const k = seg(t, 112.6, 112.9); mx = lerp(180, 200, k); mo.look = [1, -.5]; }
     const feline = t >= CAT_ON;                    // після погладжування Маркс лишається котом
-    if (feline) { const m = cat.on; if (t >= CAT_OFF) ms = .64; mx = lerp(mx, kx, m); my = lerp(my, ky, m); ms = lerp(ms, ks, m); }
+    if (feline) { const m = cat.on; if (t >= CAT_OFF) { ms = .64; mx = lerp(340, 230, eio(seg(t, 112.8, 113.2))); }   // камера тут наближена — не даємо краю його обрізати
+       mx = lerp(mx, kx, m); my = lerp(my, ky, m); ms = lerp(ms, ks, m); }
     if (feline) {
       const k = t >= CAT_OFF ? { ...cat, happy: 0, purr: 0, surprise: 0 } : cat;
       if (cat.on > 0) { mo.look = [1, -.8]; mo.talk = 0; mo.joy = .5 * cat.surprise; }
@@ -324,13 +325,13 @@ function p9(t) {
     else if (E && !feline) { for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 130 + (sd > 0 ? 60 : 0), my + 10 + Math.sin(t * 13 + sd) * 40, 'pinch', t); }
     else if (F && t < 113.32 && t >= 112.6) { const beg = Math.sin(t * 11) * 8; const ry = my + (feline ? 140 : 40); if (t > 112.6) { line(`M${mx - 190},${ry} q190,${90 + beg} 390,-30 q-200,160 -350,60 q140,-160 330,-120`, 20); line(`M${mx - 190},${ry} q190,${90 + beg} 390,-30 q-200,160 -350,60 q140,-160 330,-120`, 9, '#5a4e80'); }
       if (!feline) for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 46, my + 60 + beg, 'open', t); if (t > 111.3) at(mx + 20, my - 250 * ms - 40, 1, .3, () => path('M-80,-10 L70,-44 L50,30 L-60,34Z', RED, 7)); }
-    else if (F && t >= 113.32) marxArm(mx, my, ms, 1, 405, lerp(1270, 1420, eio(seg(t, 113.32, 113.55))), 'grip', t);
+    else if (F && t >= 113.32) marxArm(mx, my, ms, 1, 545, lerp(1330, 1420, eio(seg(t, 113.32, 113.55))), 'grip', t);
     if (t < 103.07) crew(t);
     if (t >= 106.76 && t < 110.69) { ctx.save(); ctx.translate(0, 170 * cat.on); paparazzi(t); ctx.restore(); }
     if (t >= 103.07 && t < 106.76) { for (const sd of [-1, 1]) line(`M${mx + sd * 150},${my + 250} V-300`, 6); rect(mx - 180, my + 236, 360, 34, '#8a5a30', 8, 8); }
     // софіти падають, рубильник
     if (t > 112.6 && F) for (const [x, i] of [[300, 0], [860, 1]]) { const k = ein(seg(t, 112.6 + i * .2, 113.2 + i * .2)); at(x + i * 40, lerp(-200, 1500 - i * 60, k), 1, k * (i ? 2.6 : -2.2), () => { line('M0,0 V-200', 14, STEELD); path('M-70,-20 H70 L100,90 H-100Z', '#2b2233', 9); ell(0, 92, 98, 24, '#fffbe6', 6); }); boom(x + i * 40, 1500 - i * 60, t, 113.2 + i * .2, { kind: 'conf', n: 12, v: 420 }); }
-    if (F) { const pull = eio(seg(t, 113.32, 113.55)); at(430 + 260 * cat.on, 1470, 1, 0, () => { rect(-60, 0, 120, 70, STEELD, 9, 12); at(0, 10, 1, lerp(-.6, .7, pull), () => { line('M0,0 V-170', 22); line('M0,0 V-170', 10, STEEL); ell(0, -180, 32, 32, RED, 8); }); }); }
+    if (F) { const pull = eio(seg(t, 113.32, 113.55)); at(640, 1470, 1, 0, () => { rect(-60, 0, 120, 70, STEELD, 9, 12); at(0, 10, 1, lerp(-.6, .7, pull), () => { line('M0,0 V-170', 22); line('M0,0 V-170', 10, STEEL); ell(0, -180, 32, 32, RED, 8); }); }); }
     // стіна білбордів, що складається в гігантську голову
     if (t > 113.32) { const rise = eout(seg(t, 113.32, 113.55)), fold = ein(seg(t, 113.56, 113.74));
       for (let i = 0; i < 12; i++) { const gx = 180 + (i % 3) * 360, gy = 250 + Math.floor(i / 3) * 440; poster(lerp(gx, 540, fold), lerp(gy + (1 - rise) * 2000, 820, fold), 320 * (1 - .55 * fold), 400 * (1 - .55 * fold), t, i); } }
