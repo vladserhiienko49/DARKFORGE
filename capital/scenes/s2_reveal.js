@@ -8,16 +8,16 @@ function s2(t, t0, t1) {
   const z = lerp(lerp(3.3, 1.65, k1), .94, k2) * (1 + .025 * barPulse(t));
   const cy = lerp(lerp(826, 700, k1), 930, k2), cx = lerp(600, 540, k1);
   const drift = eio(seg(t, barT(3), t1)), orb = Math.sin(seg(t, barT(2), t1) * Math.PI * 2);   // обліт: фон і герой рухаються назустріч
-  const splat = t0 + .48, blow = barT(1), chim = barT(2), steam = chim + BEAT * 2, lever = barT(3), launch = lever + BEAT * 2;
+  const splat = t0 + .48, blow = barT(1), lever = barT(3), launch = lever + BEAT;
   const w = keys(t, [
-    [t0, 1250, 300, 0], [splat, 592, 822, Math.PI * 4, 260], [splat + .75, 600, 965, Math.PI * 4 + .15], [blow, 600, 975, Math.PI * 4],
-    [blow + BEAT, 170, 420, -3, 220], [chim, 415, 545, -Math.PI * 2, 250], [steam, 415, 530, -Math.PI * 2], [steam + BEAT * 1.5, 250, 250, 0, 180],
-    [lever, 705, 1130, Math.PI * 2, 260], [lever + .3, 720, 1300, Math.PI * 2 + .3], [launch, 725, 1310, Math.PI * 2 + .3], [launch + BEAT * 1.6, 960, 420, Math.PI * 6, 300], [t1, 1350, 250, Math.PI * 8, 200]]);
+    [t0, 1250, 300, 0], [splat, 592, 822, Math.PI * 4, 260], [splat + .75, 600, 965, Math.PI * 4 + .15], [blow, 600, 975, Math.PI * 4], [blow + BEAT * 1.5, -340, 300, -3, 220],
+    [lever - BEAT * 1.5, 1300, 700, 0], [lever, 705, 1130, Math.PI * 2, 260], [lever + .3, 720, 1300, Math.PI * 2 + .3], [launch, 725, 1310, Math.PI * 2 + .3], [launch + BEAT * 1.6, 1420, 300, Math.PI * 6, 300]]);
   const flat = t > splat && t < splat + .18 ? 1 - (t - splat) / .18 : 0;
   const blowing = hit(t, blow, 5);
   cam(cx + drift * 30, cy - drift * 30, z * (1 + drift * .05), lerp(-.07, 0, k1) + .02 * drift + .025 * orb, () => {
     ctx.save(); ctx.translate(-orb * 110, 0); world2(t);
     for (let i = 0; i < 6; i++) cloud(((rand(i) * 1500 + t * (30 + i * 9)) % 1500) - 200, 300 + rand(i + 8) * 900, .55 + rand(i + 2) * .5);
+    circus(t, { seed: 0, n: 7, y0: 140, y1: 1250, s: .46, speed: 1.6 });
     skyline(1650, t, (t - t0) * 40, 3, '#7a4a68', '#8d5a70', 200, 520);
     ctx.restore();
     const pa = (t - t0) * 2.6;
@@ -26,9 +26,11 @@ function s2(t, t0, t1) {
     const rise = eout(seg(t, barT(2) - BEAT, barT(2) + BEAT));
     if (rise > 0) pig(590, lerp(2500, 1665, rise), .86, t, { walk: t * 6, rot: .05 * Math.sin((t - lever) * 18) * hit(t, lever + .3, 3) });
     const open = seg(t, t0 + BEAT * .4, t0 + BEAT);
+    // жести: тицяє пальцем у глядача, потім великий палець догори
+    const point = t > barT(2) + BEAT * 2 && t < barT(3), thumb = t > barT(3) + BEAT * 1.5;
     capital({
-      t, x: 540 + orb * 36, y: 850 + 26 * hit(t, splat, 6) * Math.sin((t - splat) * 30), s: .74,
-      lid: lerp(1, .24, eout(open)) * (1 - hit(t, splat, 2)), mood: t > splat && t < blow ? 'angry' : b > 6 && b < 7 ? 'greed' : 'smug', brow: 26 * hit(t, splat, 2) + 6 * pulse(t),
+      t, x: 540 + orb * 36, hl: point ? { x: -440 - 30 * pulse(t), y: 210, pose: 'point', rot: -.35, s: 1.35 } : thumb ? { x: -440, y: 230 - 50 * pulse(t), pose: 'thumb', rot: -.2, s: 1.35, flip: -1 } : null, y: 850 + 26 * hit(t, splat, 6) * Math.sin((t - splat) * 30), s: .74,
+      lid: t > barT(2) + BEAT * 3 && t < barT(2) + BEAT * 3.6 ? .9 : lerp(1, .24, eout(open)) * (1 - hit(t, splat, 2)), vis: blowing > .25 ? { o: blowing * .7, w: .7, r: 1 } : t > lever + .3 && t < launch + .9 ? { o: .75, w: 1.15 } : null, mood: t > splat && t < blow ? 'angry' : b > 6 && b < 7 ? 'greed' : 'smug', brow: 26 * hit(t, splat, 2) + 6 * pulse(t),
       spread: -176 * (1 - back(seg(t, t0 + BEAT * 3, t0 + BEAT * 4.4))) + 30 * hit(t, lever + .3, 3) * Math.sin((t - lever) * 16),
       build: clamp((b - 3.2) / 1.0, 0, 4),
       arms: clamp((t - barT(2)) / BEAT * 1.5, 0, 4),
@@ -38,18 +40,18 @@ function s2(t, t0, t1) {
     });
     if (t > barT(1)) orbiters(true);
     // Робітник: влітає в монокль, здувається, стрибає по короні й важелю
-    if (t < t1 - .05) {
-      const sq = flat * .5, air = w.i !== 3 && w.i !== 7 && w.i !== 11;
-      at(w.x, w.y, 1, w.rot, () => worker({ t, x: 0, y: 0, s: .2, squash: sq, mouth: 'o', open: .7, brow: 40, worry: 1, hat: t > steam && t < lever ? 130 : 20 * pulse(t), legs: air ? t * 20 : 0,
+    if (t < blow + BEAT * 1.4 || (t > lever - BEAT * 1.4 && t < launch + BEAT * 1.5)) {
+      const sq = flat * .5, air = w.i !== 3 && w.i !== 8;
+      at(w.x, w.y, 1, w.rot, () => worker({ t, x: 0, y: 0, s: .2, squash: sq, mouth: 'o', open: .7, brow: 40, worry: 1, hat: 190 * w.air + 20 * pulse(t), legs: air ? t * 20 : 0,
         look: [Math.sin(t * 7), 0], arms: t > splat && t < blow ? [{ h: [-440, 150], pose: 'open' }, { h: [440, 150], pose: 'open' }]
           : t > lever && t < launch ? [{ h: [-330, 620], pose: 'grip' }, { h: [330, 620], pose: 'grip' }]
           : [{ h: [-400 - 40 * Math.sin(t * 17), -60 + 120 * Math.sin(t * 13)], pose: 'open' }, { h: [400 + 40 * Math.sin(t * 15), -60 - 120 * Math.sin(t * 13)], pose: 'open' }] }));
       if (t > splat + .05 && t < blow) dizzy(w.x, w.y - 75, t, 62);
     }
-    if (t > steam - .3 && t < steam + .8) for (let i = 0; i < 5; i++) smoke(415 + i * 8, 610, t * 3 + i * .2, 1.2, CREAM, 4);
     boom(590, 830, t, splat, { kind: 'conf', n: 16, v: 420, s: .5 });
     boom(540, 1265, t, lever + .3, { kind: 'coin', n: 44, v: 1100, s: 1.1, dur: 1.5 });
-    skyRocket(t, chim + BEAT, 450, 520, 170, 180, 1); skyRocket(t, lever + BEAT, 640, 520, 920, 190, 4);
+    skyRocket(t, barT(2) + BEAT, 450, 520, 170, 180, 1);
+    flyBy(t, barT(1) + BEAT * 2, 'boot', 1620, 1, 1.1, 1.7); flyBy(t, barT(2) + BEAT * 2.5, 'fork', 170, -1, 1.0, 1.5); skyRocket(t, lever + BEAT, 640, 520, 920, 190, 4);
     for (let i = 0; i < 14; i++) { const k = ((t * .3 + rand(i)) % 1); bill(rand(i + 3) * 1200 - 60 + Math.sin(t + i) * 60, -200 + k * 2300, .45 + rand(i + 6) * .25, t + i, t * 4 + i); }
   });
   // назва на стрічці

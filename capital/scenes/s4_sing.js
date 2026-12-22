@@ -3,6 +3,7 @@ function ship(x, y, s, t, i) { at(x, y + Math.sin(t * 2.4 + i) * 9, s, Math.sin(
 function harbor(t, u) {
   skyBg('#14586a', '#3fa89a', '#f6cf7a', '#f39a52'); burst(540, 700, t * .06); halftone(-500, -400, 2100, 2700);
   for (let i = 0; i < 6; i++) cloud(((rand(i) * 1600 + u * (18 + i * 5)) % 1600) - 260, 130 + rand(i + 4) * 620, .6 + rand(i) * .5);
+  circus(t, { seed: 6, n: 7, y0: 130, y1: 1150, s: .44, speed: 1.2 });
   plane(((u * 230) % 1800) - 300, 250, .7, .1); plane(1400 - ((u * 170) % 1900), 520, .5, -.07, JADE); zeppelin(170 + u * 24, 640, .5, t);
   skyline(1330, t, u * 16, 23, '#8a4a68', '#7a4a78', 260, 640, 108);
   // статуя зі скарбничкою

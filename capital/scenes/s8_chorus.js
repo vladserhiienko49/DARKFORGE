@@ -22,6 +22,7 @@ function s8(t, t0, t1) {
   cam(540, cy, z * (1 + .022 * pulse(t)), rot, () => {
     skyBg('#1c1648', '#7a2a6a', '#e8578a', '#f6b25a'); burst(540, 900, t * .16, 'rgba(255,220,140,.22)', 30); halftone(-500, -500, 2100, 2900);
     for (let i = 0; i < 40; i++) star(rand(i) * 1300 - 110, rand(i + 50) * 800 - 100, 7 + 7 * Math.abs(Math.sin(t * 3 + i)), CREAM, t + i, 4);
+    circus(t, { seed: 1, n: 8, y0: 120, y1: 1300, s: .46, speed: 1.4, tumble: true });
     for (let i = 0; i < 6; i++) firework(t, t0 + i * BEAT * 3, 140 + rand(i + 20) * 800, 200 + rand(i + 31) * 560, i);
     plane(((u * 320) % 1900) - 400, 420, .75, .1); plane(1450 - ((u * 250) % 1900), 250, .55, -.12, JADE); zeppelin(890 - u * 26, 560, .55, t);
     skyline(1560, t, u * 20, 31, '#4a2a5a', '#5d3a6a', 220, 620, 112);
@@ -53,6 +54,7 @@ function s9(t, t0, t1) {
     skyBg('#123a6a', '#2b8a9a', '#f6c06a', '#f08a8a'); burst(540, 640, -t * .13, 'rgba(255,240,190,.24)', 30); halftone(-500, -500, 2100, 2900);
     ell(540, 640, 300, 300, rg(540, 640, 30, 310, '#fff6cc', GOLD), 9); ell(540, 640, 338, 338, null, 7); for (let i = 0; i < 20; i++) { const a = t * .5 + i * .314; coin(540 + Math.cos(a) * 390, 640 + Math.sin(a) * 390, 28, 0, t * 4 + i); }
     for (let i = 0; i < 9; i++) cloud(((rand(i) * 1500 - u * (30 + i * 9)) % 1500 + 1500) % 1500 - 210, 250 + rand(i + 4) * 1200, .55 + rand(i) * .6);
+    circus(t, { seed: 5, n: 7, y0: 150, y1: 1500, s: .42, speed: 1.5, tumble: true });
     // далекі рої
     for (let i = 0; i < 16; i++) { const q = (u * (.07 + rand(i) * .05) + rand(i + 3)) % 1; wpig(rand(i + 6) * 1200 - 60 + Math.sin(u * 2 + i) * 50, 2100 - q * 2400, .3 + rand(i + 1) * .2, t, i, Math.sin(u + i) * .2); }
     for (let i = 0; i < 4; i++) { const a = u * .7 + i * 1.571; koi(540 + Math.cos(a) * 460, 900 + Math.sin(a) * 620, .72, t, i, a + Math.PI / 2); }

@@ -5,7 +5,9 @@ function tvScreen(t, on) {
   ctx.fillStyle = lg(0, -240, 0, 240, '#10474f', '#2b938a', '#f3b765'); ctx.fillRect(-260, -240, 520, 480);
   burst(0, 20, t * .25); ell(0, 40, 150, 150, 'rgba(255,214,110,.75)', 0);
   for (let i = 0; i < 9; i++) { const h = (90 + rand(i + 5) * 130) * eout(seg(t, 3.2 + i * .12, 4.4 + i * .12)); rect(-270 + i * 62, 240 - h, 54, h + 10, i % 2 ? '#7a4a68' : '#8d5a70', 4); ctx.fillStyle = GOLD; for (let y = 254 - h; y < 230; y += 30) ctx.fillRect(-254 + i * 62, y, 10, 14); }
-  wpig(0, -20 + Math.sin(t * 3) * 14, .9 * back(seg(t, 3.4, 4.0)), t);
+  absurdAt(0, -360 + ((t * 120) % 760), -150, .34, t); absurdAt(2, 330 - ((t * 90) % 700), -90, .3, t, 0, -1);
+  const pop = back(seg(t, 3.35, 3.9)), bn = Math.abs(Math.sin(t * Math.PI / BEAT));
+  if (pop > 0) capital({ t, x: 0, y: 95 - bn * 14, s: .4 * pop, body: false, mood: (t % 1.9) > 1.5 ? 'greed' : 'smug', brow: 30 * bn, lid: t > 4.5 && t < 4.75 ? .9 : .22, tilt: .14 * Math.sin(t * 4), nod: 16 * bn, look: [Math.sin(t * 2.5), 0], vis: { o: .42 * seg(t, 4.3, 4.6), w: 1.15 } });
   for (let i = 0; i < 10; i++) coin(Math.cos(t * 1.3 + i * .628) * 190, -20 + Math.sin(t * 1.3 + i * .628) * 130, 24, 0, t * 4 + i);
   const noise = 1 - seg(t, 3.0, 3.5);
   if (noise > 0) for (let i = 0; i < 260; i++) { const f = Math.floor(t * 30); ctx.fillStyle = `rgba(${rand(i + f) > .5 ? '240,240,230' : '20,20,20'},${noise})`; ctx.fillRect(-260 + rand(i * 3 + f) * 520, -240 + rand(i * 7 + f) * 480, 90 * rand(i), 14); }
@@ -90,9 +92,12 @@ function s1(t, t0, t1) {
     else for (const x of [-90, 460]) rect(x + shake, 1500, 130, 380, '#5f2229', 10, 60);
     // клешні тримають
     if (reach > 0 && gone < 1) {
-      const gx = who.x, gy = who.y, k = caught ? 1 : reach, open = caught ? .15 : 1 - .3 * Math.sin(t * 14);
-      claw(TVX - 330, TVY + 60, lerp(TVX - 330, gx - 190 * who.s, k), lerp(TVY + 60, gy + 190 * who.s, k), open, t);
-      claw(TVX + 330, TVY + 60, lerp(TVX + 330, gx + 190 * who.s, k), lerp(TVY + 60, gy + 190 * who.s, k), open, t);
+      const gx = who.x, gy = who.y, k = caught ? 1 : reach;
+      for (const sd of [-1, 1]) {   // руки Капітала тягнуться з екрана
+        const x0 = TVX + sd * 210, y0 = TVY + 60, x1 = lerp(x0, gx + sd * 230 * who.s, k), y1 = lerp(y0, gy + 330 * who.s, k), w = 40 + 60 * who.s;
+        suitArm(x0, y0, (x0 + x1) / 2 + sd * 190 * k, (y0 + y1) / 2 + 150 * k, x1, y1, w);
+        hand(x1, y1 - 20, w / 92, -sd * (1.25 - .2 * Math.sin(t * 14) * (caught ? 0 : 1)), caught ? 'grip' : 'open', -sd, t);
+      }
     }
     // монета: підкидання -> по коту -> у щілину
     const coinAt = q => q < bonk ? { x: lerp(560, 955, seg(q, toss, bonk)), y: lerp(1210, 1190, seg(q, toss, bonk)) - 520 * Math.sin(seg(q, toss, bonk) * Math.PI) }
@@ -100,7 +105,8 @@ function s1(t, t0, t1) {
     if (t >= toss && t < land) { for (let i = 3; i >= 0; i--) { const q = t - i * .035; if (q >= toss) { ctx.save(); ctx.globalAlpha = i ? .28 / i : 1; const p = coinAt(q); coin(p.x, p.y, 44, 0, q * 17); ctx.restore(); } } }
     if (t >= bonk && t < bonk + .25) star(955, 1180, 110 * (1 - seg(t, bonk, bonk + .25)), GOLDL, t * 8, 8);
     boom(TVX, TVY - 350, t, land, { kind: 'coin', n: 26, v: 760, dur: 1.5 });
-    boom(TVX - 330, TVY + 60, t, 4.5, { kind: 'gear', n: 8, v: 420 }); boom(TVX + 330, TVY + 60, t, 4.55, { kind: 'gear', n: 8, v: 420 });
+    boom(TVX - 230, TVY + 60, t, 4.5, { kind: 'coin', n: 10, v: 420 }); boom(TVX + 230, TVY + 60, t, 4.55, { kind: 'coin', n: 10, v: 420 });
+    for (let i = 0; i < 2; i++) { const q = seg(t, 3.6 + i * .7, 6 + i * .7); if (q > 0 && q < 1) absurdAt(i ? 1 : 5, i ? 1300 - q * 1600 : -250 + q * 1600, 300 + i * 850, .5, t, q * 3 * (i ? 1 : 0), i ? -1 : 1); }
   });
   if (t < .5) { ctx.globalAlpha = .8 * (1 - t / .5); ctx.fillStyle = '#0a0605'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 }

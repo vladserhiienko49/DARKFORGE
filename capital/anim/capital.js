@@ -25,7 +25,8 @@ function sideFace(o, v) {
   ell(-112, 72, 12, 6, SKIN3, 0); ell(-150, 58, 9, 12, '#fbd9bb', 0);
   // рот
   const mo = open * 64;
-  if (open > .12) {
+  if (o.vis) lips(-84, 134 + open * 10, o.vis, .62);
+  else if (open > .12) {
     path(`M-126,124 Q-84,104 -32,122 Q-46,${150 + mo} -84,${156 + mo} Q-118,${150 + mo} -126,124Z`, '#57161a', 7);
     path('M-116,123 Q-82,114 -42,123 L-48,138 Q-82,130 -112,138Z', '#fff6e0', 3); if (mo > 22) ell(-78, 142 + mo * .88, 24, 10, '#c4474a', 0);
     line(`M-130,123 Q-104,100 -84,114 Q-66,100 -28,122`, 11, '#a84f4c'); line(`M-112,${146 + mo * .9} Q-84,${170 + mo * 1.1} -52,${144 + mo * .9}`, 14, '#c0685f');
@@ -45,9 +46,30 @@ function sideFace(o, v) {
   }
 }
 
+function lips(cx, cy, vis, sc = 1) {
+  const o = clamp(vis.o), r = clamp(vis.r || 0), W = 72 * (vis.w || 1) * (1 - r * .42) * sc;
+  if (vis.m || o < .04) {   // зімкнені губи (М, Б, П та паузи)
+    const w = W * (vis.m ? .92 : 1), bul = vis.m ? 5 : 0;
+    path(`M${cx - w},${cy} Q${cx - w * .45},${cy - 15 * sc - bul} ${cx},${cy - 6 * sc} Q${cx + w * .45},${cy - 15 * sc - bul} ${cx + w},${cy} Q${cx},${cy + 22 * sc + bul * 2} ${cx - w},${cy}Z`, '#b55a52', 6);
+    line(`M${cx - w},${cy} Q${cx},${cy + 7} ${cx + w},${cy}`, 6); return;
+  }
+  const H = o * 78 * sc, ht = lerp(9 + H * .2, 14 + H * .5, r), hb = lerp(12 + H * .9, 14 + H * .66, r), kk = lerp(.16, .6, r), yc = cy + r * 4;
+  const d = `M${cx - W},${yc} C${cx - W},${yc - ht * kk} ${cx - W * .55},${yc - ht} ${cx},${yc - ht * lerp(.72, 1, r)} C${cx + W * .55},${yc - ht} ${cx + W},${yc - ht * kk} ${cx + W},${yc} C${cx + W},${yc + hb * kk} ${cx + W * .55},${yc + hb} ${cx},${yc + hb} C${cx - W * .55},${yc + hb} ${cx - W},${yc + hb * kk} ${cx - W},${yc}Z`;
+  path(d, '#4a1014', 0);
+  ctx.save(); ctx.clip(new Path2D(d));
+  if (hb > 30) { ell(cx, yc + hb, W * .72, hb * .42, '#c4474a', 0); line(`M${cx},${yc + hb * .72} v${hb * .3}`, 4, '#8e2a30'); }
+  if (vis.l) ell(cx, yc - ht * .25, W * .34, 14 * sc, '#c4474a', 4);
+  const teeth = r > .55 ? 0 : (vis.teeth ?? 1);
+  if (teeth) { rect(cx - W, yc - ht - 6, W * 2, 6 + Math.min(24 * sc, ht + 9), '#fff6e0', 4); for (const x of [-.45, -.15, .17, .5]) line(`M${cx + x * W},${yc - ht - 6} v${Math.min(30, ht + 14)}`, 2.5, '#b9a588'); if (sc > .7) rect(cx + W * .2, yc - ht * .7 - 4, W * .27, Math.min(22, ht + 6), GOLD, 3); }
+  if (teeth > 1 || vis.f) rect(cx - W, yc + hb - 16 * sc, W * 2, 30, '#fff6e0', 4);
+  ctx.restore();
+  ctx.lineJoin = 'round'; const p = new Path2D(d); ctx.strokeStyle = INK; ctx.lineWidth = (20 + 5 * r) * sc; ctx.stroke(p); ctx.strokeStyle = '#b55a52'; ctx.lineWidth = (11 + 5 * r) * sc; ctx.stroke(p);
+}
+
 function centerFace(o) {
   const t = o.t || 0, sing = o.sing || 0, lid = o.lid ?? .26, br = o.brow || 0, mood = o.mood || 'smug';
-  const face = 'M-180,-70 C-186,-205 -90,-232 0,-232 C90,-232 186,-205 180,-70 C186,20 176,100 134,172 C96,226 44,258 0,258 C-44,258 -96,226 -134,172 C-176,100 -186,20 -180,-70Z';
+  const jaw = o.vis ? clamp(o.vis.o) * 24 : 0;
+  const face = `M-180,-70 C-186,-205 -90,-232 0,-232 C90,-232 186,-205 180,-70 C186,20 176,100 134,${172 + jaw * .4} C96,${226 + jaw} 44,${258 + jaw} 0,${258 + jaw} C-44,${258 + jaw} -96,${226 + jaw} -134,${172 + jaw * .4} C-176,100 -186,20 -180,-70Z`;
   ctx.save(); ctx.shadowColor = 'rgba(60,20,10,.55)'; ctx.shadowBlur = 40; path(face, SKINFILL(), 0); ctx.restore(); path(face, null, 10);
   hatch('M96,-190 C170,-120 192,20 134,172 C100,224 50,256 0,258 C60,210 126,130 130,20 C134,-70 118,-140 96,-190Z', .9, 9, 'rgba(120,55,35,.4)', 3);
   hatch('M-178,-60 C-184,20 -170,100 -134,172 C-120,110 -150,20 -140,-90Z', -.9, 10, 'rgba(120,55,35,.25)', 2.5);
@@ -81,7 +103,8 @@ function centerFace(o) {
   ell(8, 68, 13, 20, '#fbd9bb', 0); ell(-28, 94, 10, 5, SKIN3, 0); ell(28, 94, 10, 5, SKIN3, 0); line('M-62,92 q-22,30 -30,56 M62,92 q22,28 30,46', 5, SKIN3);
   // рот
   const o2 = sing * 70;
-  if (angry || sing > .12) {
+  if (o.vis) lips(0, 152 + jaw * .25, o.vis);
+  else if (angry || sing > .12) {
     path(`M-74,140 Q0,114 74,136 Q56,${170 + o2} 0,${176 + o2} Q-56,${170 + o2} -74,140Z`, '#4a1014', 8);
     path('M-62,140 Q0,126 62,137 L54,157 Q0,148 -52,158Z', '#fff6e0', 4); for (const x of [-32, -10, 14, 38]) line(`M${x},134 v20`, 2.5, '#b9a588'); rect(17, 134, 22, 20, GOLD, 3); line('M22,138 v8', 3, '#fff');
     if (o2 > 18) { path(`M-44,${156 + o2} Q0,${126 + o2} 44,${156 + o2} Q0,${178 + o2} -44,${156 + o2}Z`, '#c4474a', 0); line(`M0,${146 + o2} v20`, 4, '#8e2a30'); }
@@ -181,7 +204,7 @@ function head(o) {
   path('M-124,150 L124,150 L150,340 L-150,340Z', lg(0, 180, 0, 340, SKIN3, SKIN2), 9);
   for (const [s, v] of [[-1, 0], [1, 1]]) at(s * spread, 6 + (o.nod || 0) * .5, 1 - .5 * Math.abs(Math.sin(sp)) , s * (.04 + (o.fan || 0)), () => {
     if (s > 0) ctx.scale(-1, 1);
-    sideFace({ t, sing: (v ? o.singR : o.singL) ?? o.sing, brow: o.brow, lid: v ? (o.sing > .4 ? .9 : .3) : .28, glance: o.glance }, v);
+    sideFace({ t, vis: o.vis, sing: (v ? o.singR : o.singL) ?? o.sing, brow: o.brow, lid: v ? (o.sing > .4 ? .9 : .3) : .28, glance: o.glance }, v);
   });
   at(0, o.nod || 0, 1, o.tilt || 0, () => {
     ctx.save(); ctx.scale(Math.cos(sp), 1); centerFace(o); ctx.restore();
@@ -247,12 +270,15 @@ function capital(o) {
     const bt = beatPhase(t);
     // верхні руки: ліва підкидає монету, права тримає жезл-вишку
     let flipY = 0;
-    if (body && k(0) > 0) {
+    const gest = (g, sx, sy, cx, cy) => { suitArm(sx, sy, cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, cy ?? (sy + g.y) / 2 + 190, g.x, g.y + 70); if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); };
+    if (body && o.hl) gest(o.hl, -220, 390);
+    if (body && !o.hl && k(0) > 0) {
       const toss = Math.sin(clamp((((t - DROP) / (BEAT * 2)) % 1 + 1) % 1) * Math.PI); flipY = toss;
       const hx = lerp(-200, -470, k(0)), hy = lerp(420, 140, k(0)) - toss * 40;
       suitArm(-220, 390, -560, 470, hx, hy + 90); hand(hx, hy, 1.1, -.25 - toss * .15, 'open', 1, t);
     }
-    if (body && k(1) > 0) {
+    if (body && o.hr) gest(o.hr, 220, 390);
+    if (body && !o.hr && k(1) > 0) {
       const lift = -46 * barPulse(t, 2), hx = lerp(200, 468, k(1)), hy = lerp(420, 170, k(1)) + lift;
       suitArm(220, 390, 560, 480, hx, hy + 80);
       at(hx + 6, hy, 1, .06 + .05 * Math.sin(t * 2), () => {
@@ -264,17 +290,19 @@ function capital(o) {
     }
     if (body) torso(o);
     head(o);
-    if (body && flipY > 0 && k(0) > .5) coin(-470, 20 - flipY * 260, 44, 0, t * 11);
+    if (body && !o.hl && flipY > 0 && k(0) > .5) coin(-470, 20 - flipY * 260, 44, 0, t * 11);
     if (body) {
       // нижні руки: ліва перебирає купюри, права смикає важіль каси
-      if (k(2) > 0) {
+      if (o.ll) gest(o.ll, -270, 520);
+      if (!o.ll && k(2) > 0) {
         const hx = lerp(-150, -330, k(2)), hy = lerp(700, 790, k(2));
         suitArm(-270, 520, -530, 800, hx - 40, hy + 40);
         for (let i = 0; i < 6; i++) at(hx + 34, hy - 40, k(2), -.9 + i * .32 + .06 * Math.sin(t * 8 + i), () => { rect(-34, -210, 68, 180, i % 2 ? '#93b56f' : '#b3cc8a', 6, 8); ell(0, -170, 18, 20, '#d8e8b4', 3); text('$', 0, -168, 26, '#2f4a2c'); line('M-18,-130 V-70 M18,-130 V-70', 3, '#4e6b42'); });
         hand(hx, hy, 1.05, .9, 'pinch', 1, t);
         const q = (((t - DROP) / BEAT) % 1 + 1) % 1; bill(hx + 80 + q * 160, hy - 240 - q * 170, .55 * (1 - q * .4), q * 3, q * 9);
       }
-      if (k(3) > 0) {
+      if (o.lr) gest(o.lr, 270, 520);
+      if (!o.lr && k(3) > 0) {
         const pull = o.pull || 0, hx = lerp(150, 250 + pull * 10, k(3)), hy = lerp(700, 500 + pull * 150, k(3));
         suitArm(270, 520, 590, 760, hx + 80, hy + 50);
         hand(hx + 44, hy + 16, .95, -1.35, 'grip', 1, t);
