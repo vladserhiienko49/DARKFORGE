@@ -188,7 +188,7 @@ function workerEye(t, open) {
   ctx.restore(); path(HOLE, null, 12); line(HOLE, 5, '#fff6f8');
 }
 function p15(t) {
-  const hole = seg(t, 128.81, 128.83), fall = seg(t, 128.81, 129.3), eye = eio(seg(t, 129.05, 129.45)), into = ein(seg(t, 129.45, 129.76));
+  const hole = seg(t, 128.81, 128.83), fall = seg(t, 128.81, 129.12), eye = eio(seg(t, 129.05, 129.45)), into = ein(seg(t, 129.45, 129.76));
   const back1 = eio(seg(t, 129.1, 129.5));
   const c = { x: 540, y: 1040 + 70 * back1, s: .5 - .05 * back1 };
   cam(lerp(540, 555, into), lerp(lerp(760, 820, seg(t, 127.85, 129.1)), 378, into), lerp(1, 7.5, into) * (1 + .03 * hit(t, 128.81, 6)), .012 * Math.sin(t * 8), () => {
@@ -204,7 +204,7 @@ function p15(t) {
       bill(px, py, s, r + (1 - k) * 4 + u * (i - 2) * 3, u * 7); if (k >= 1 && u === 0) boom(x, y, t, t0, { kind: 'conf', n: 6, v: 260, s: .35, dur: .25 });
     }
     // уламок неба
-    if (fall > 0 && fall < 1) at(555, 370 + ein(fall) * 1400, 1, fall * 1.8, () => { ctx.translate(-555, -370); path(HOLE, '#d9cfc4', 10); ctx.save(); ctx.clip(new Path2D(HOLE)); dome(t, 1, 0); ctx.restore(); });
+    if (fall > 0 && fall < 1) at(555 + fall * 1150, 370 + ein(fall) * 700, 1, fall * 1.8, () => { ctx.translate(-555, -370); path(HOLE, '#d9cfc4', 10); ctx.save(); ctx.clip(new Path2D(HOLE)); dome(t, 1, 0); ctx.restore(); });
     const HL = (x, y, pose, rot, s = 1.35) => ({ x: (x - c.x) / c.s, y: (y - c.y) / c.s, pose, rot, s });
     const slap1 = hit(t, 127.95, 7), slap2 = hit(t, 128.4, 6), smooth = t < 128.3 ? Math.sin(t * 22) * 20 : 0;
     const clutch = eio(seg(t, 129.1, 129.35));

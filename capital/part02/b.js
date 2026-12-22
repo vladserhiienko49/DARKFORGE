@@ -140,7 +140,7 @@ function p7(t) {
     // сигара в правому роті й туман
     if (smokeK > 0 && t < 94.6) { const [rx, ry] = CP(c, 332, 146); at(rx, ry, 1, .12, () => { rect(0, -16, 130, 32, '#8a5a30', 7, 12); rect(34, -16, 24, 32, GOLD, 4); ell(132, 0, 15, 16, '#ff8a2a', 5); }); }
     const fog = seg(t, 93.3, 94.1) * (1 - .55 * seg(t, 94.3, 94.9));
-    if (fog > 0) for (let i = 0; i < 16; i++) { const [rx, ry] = CP(c, 470, 146); const q = eout(seg(t, 93.3 + i * .03, 94.4 + i * .03)); ctx.save(); ctx.globalAlpha = .5 * fog * q; ell(lerp(rx, rand(i) * 1100 - 10, q), lerp(ry, 940 + rand(i + 3) * 760, q), 40 + q * 190, 34 + q * 130, '#cfc6d8', 0); ctx.restore(); }
+    if (fog > 0) for (let i = 0; i < 16; i++) { const [rx, ry] = CP(c, 470, 146); const q = eout(seg(t, 93.3 + i * .03, 94.4 + i * .03)); soft(lerp(rx, rand(i) * 1100 - 10, q), lerp(ry, 940 + rand(i + 3) * 760, q), 60 + q * 260, 44 + q * 170, '214,206,228', .55 * fog * q); }
     // крапля, за якою падає камера
     if (t > 94.7) { const y = lerp(880, 1560, drop); path(`M540,${y - 90} C580,${y - 20} 600,${y + 10} 600,${y + 34} C600,${y + 70} 574,${y + 90} 540,${y + 90} C506,${y + 90} 480,${y + 70} 480,${y + 34} C480,${y + 10} 500,${y - 20} 540,${y - 90}Z`, '#9fdcea', 9); ell(516, y + 24, 13, 22, '#fff', 0, .4); }
   });
