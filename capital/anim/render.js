@@ -24,7 +24,7 @@ const SCRIPTS = ['anim/core.js', 'anim/characters.js', ...fs.readdirSync(path.jo
   const grab = (t, type) => p.evaluate(([t, type]) => { renderFrame(t); return document.getElementById('c').toDataURL(type, .95).split(',')[1]; }, [t, type]);
   const args = process.argv.slice(2);
   if (args[0] === '--board') {
-    await p.addScriptTag({ content: read('storyboard/panels.js') });
+    await p.addScriptTag({ content: read(args[2] || 'storyboard/panels.js') });
     const n = await p.evaluate(() => PANELS.length);
     for (let i = 0; i < n; i++) {
       const url = await p.evaluate(i => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H); PANELS[i](); post(i); return document.getElementById('c').toDataURL('image/png'); }, i);
