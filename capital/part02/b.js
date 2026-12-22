@@ -58,14 +58,17 @@ function p5(t) {
       for (let i = 0; i < 6; i++) cloud(((rand(i + 9) * 1500 + t * 70) % 1500) - 200, 110 + rand(i + 3) * 420, .5);
       skyline(880, t, t * 30, 41, '#8a6a9a', '#a07aa8', 90, 300, 90);
       seaBack(t, cx, cy);
+      lifeSeaBack(t, lerp(830, 1010, drink));
       for (let i = 0; i < 5; i++) { const q = seg(t, 84.0 + i * .5, 85.6 + i * .5); if (q > 0 && q < 1) balloon(i % 2 ? 900 + i * 20 : 190 - i * 14, lerp(900, -100, q), .5, t, i + 2); }
       const lvl = lerp(830, 1010, drink);
       const sea = y => `M-500,${y} q85,-34 170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 V1600 H-500Z`;
       ctx.save(); ctx.translate((t * 110) % 340 - 170, 0); path(sea(lvl - 30), lg(0, lvl, 0, lvl + 300, '#7fd0e6', '#2f6fb0'), 8); ctx.restore();
       ship(150 + Math.sin(t) * 30, lvl - 40, .6, t, 0); ship(940 - Math.sin(t * 1.3) * 30, lvl - 44, .72, t, 2);
+      lifeSea(t, lvl);
       capital({ t, x: 540, y: 560 - 8 * pulse(t), s: .72, arms: 0, sing: v, mood: 'sing', lid: v > .6 ? .5 : .2, brow: v * 24, nod: 9 * v, look: [drinking ? -.5 : 0, .7], tilt: .03 * Math.sin(t * 3),
         hl: { x: -440, y: 120 - 40 * pulse(t), pose: 'open', rot: -.6, s: 1.3 }, hr: { x: 440, y: 120 - 40 * pulse(t), pose: drinking ? 'point' : 'open', rot: .6, s: 1.3 } });
       ctx.save(); ctx.translate(-(t * 140) % 340 + 170, 0); path(sea(lvl + 30), lg(0, lvl, 0, lvl + 260, '#4fb8d8', '#1b3a66'), 9); ctx.restore();
+      lifeSeaFront(t, lvl);
       ship(330 - (t - 83.8) * 34, lvl + 170, .5, t, 3); ship(780 + (t - 83.8) * 26, lvl + 230, .62, t, 4);
       for (let i = 0; i < 4; i++) { const q = (t * .9 + i * .27) % 1; if (q < .6) koi(120 + i * 280 + q * 130, lvl + 190 - Math.sin(q / .6 * Math.PI) * 130, .32, t, i, (q - .3) * 2.4); }
       // кит тікає від кубка
@@ -81,7 +84,7 @@ function p5(t) {
     ctx.save(); ctx.translate(0, (1 - slide) * 900); ctx.translate(540, 1440); ctx.scale(z, z); ctx.translate(-cx, -cy);
     burst(520, 1420, -t * .5, 'rgba(255,200,120,.2)', 22);
     for (let i = 0; i < 9; i++) speedStreak(i, t);
-    feastBack(t);
+    feastBack(t); lifeFeast(t);
     const hx = 318, hy = 1310, hs = 1.12;
     if (!drinking) {
       const b = cityBite(t, hx, hy, hs);
@@ -150,6 +153,7 @@ function p6(t) {
     // потяг їде пасмом
     train(P[4].slice().reverse(), lerp(.05, .9, seg(t, 88.4, 91.55)), t, .95);
     for (const i of [6, 7, 8]) lock(P[i], LOCKS[i][3], LOCKS[i][4], Math.min(1, grow * 1.5), t, i);
+    lifeBeard(t, P, grow);
     // літак заплутується в пасмі
     const pk = eout(seg(t, 88.9, 90.0)); if (pk > 0) { const [ex, ey] = bez(P[1], .5); const wig = t > 90 ? Math.sin(t * 26) * .12 : 0;
       plane(lerp(-200, ex, pk), lerp(150, ey - 40, pk), .85, lerp(0, -.5, pk) + wig);
@@ -187,6 +191,7 @@ function p7(t) {
   cam(sx + Math.sin(t * 90) * 16 * hit(t, snapT, 5), sy + drop * 560, sz * (1 + .5 * drop), sr + .025 * Math.sin(t * 2.2), () => {
     skyBg('#141030', '#2b2250', '#4a3a68', '#6a5a7a'); halftone(-600, -600, 2300, 3100);
     for (let i = 0; i < 9; i++) puff(((rand(i) * 1500 + t * 26) % 1500) - 200, 80 + rand(i + 2) * 760, .7 + rand(i + 4) * .5, '#3a3054', '#4a3e6a');
+    lifeStorm(t);
     // місто внизу з парасольками догори дриґом
     skyline(1700, t, 0, 27, '#241c36', '#2e2444', 130, 330, 110);
     for (let i = 0; i < 6; i++) { const x = 90 + i * 180, y = 1400 + (i % 2) * 60, sw = Math.sin(t * 5 + i) * 30, full = seg(t, 94.28, 95.1);

@@ -13,6 +13,7 @@ function p10(t) {
   cam(ox, oy, oz, or + .06 * Math.sin((t - 113.74) * 1.1), () => {
     space(t); glow(540, 700, 900, '240,140,110', .35); burst(540, 780, t * .09, 'rgba(255,200,140,.1)', 30);
     chaos(t, { seed: 31, cx: ox, cy: oy, haze: 'rgba(30,16,56,.3)', kinds: SPACE_KINDS, layers: [[.4, 12, .3, false], [.66, 8, .46, false], [.86, 5, .62, true]] });
+    lifeOrbit(t);
     for (let i = 0; i < 5; i++) zeppelin(((rand(i) * 1500 + t * (30 + i * 9)) % 1600) - 260, 150 + i * 330, .28, t + i);
     // супутники-«мухи»: Земля й надкушений Марс
     const a = t * 1.5, ex = lerp(540 + Math.cos(a) * 470, 850, reach), ey = lerp(1320 + Math.sin(a) * 120, 1200, reach);
@@ -55,6 +56,7 @@ function p11(t) {
     vortex(t, { cx: 540, cy: 950, n: 24, speed: .17, s: .5, r1: 300, kinds: RUIN_KINDS });
     chaos(t, { seed: 37, y0: -250, y1: 2200, speed: 1.3, kinds: ['airship', 'brolly', 'toilet', 'pigChute', 'house', 'sofa', 'broom', 'rider'], layers: [[.5, 10, .42, false], [.85, 8, .6, true]] });
     coinfall(30, -150, 2100, t, 2, 90, 30); coinfall(1050, -150, 2100, t, 8, 90, 30);
+    lifeRuin(t);
     const E = [540, 1080], r = lerp(165, 74, press);
     // руки: долоні стискають -> розкривають -> тримають свинку -> монета над щілиною
     const HL = (x, y, pose, rot) => ({ x: (x - c.x) / c.s, y: (y - c.y) / c.s, pose, rot, s: 1.45 });
@@ -135,6 +137,7 @@ function p12(t) {
       vortex(t, { cx: 540, cy: 880, n: 30, speed: .2 + .1 * seg(t, 123, 124), s: .62, r1: 330, kinds: RUIN_KINDS, alpha: loose });
       rubble(t, 540, 880, 34, loose);
       ctx.save(); ctx.globalAlpha = loose * .14; ctx.fillStyle = '#120a14'; ctx.fillRect(-900, -900, W + 1800, H + 1800); ctx.restore();
+      lifeRuin(t, loose);
       chaos(t, { seed: 41, y0: -250, y1: 2200, speed: 1.5 * loose, kinds: RUIN_KINDS, layers: [[.88, Math.round(9 * loose), .66, true]] });
     }
     // сцена під софітом
@@ -198,6 +201,7 @@ function p13(t) {   // 124.04–125.95 стук і 125.95–127.85 тріщин�
     rubble(t, 540, 930, cracked ? 54 : 30);
     ctx.save(); ctx.globalAlpha = .16; ctx.fillStyle = '#0c070a'; ctx.fillRect(-900, -900, W + 1800, H + 1800); ctx.restore();
     chaos(t, { seed: 43, y0: -250, y1: 2200, speed: cracked ? 2.4 : 1.2, kinds: RUIN_KINDS, layers: [[.86, 10, .64, true]] });
+    lifeRuin(t);
     for (const h of [124.06, 126.01, 126.91]) for (const [x, y, d] of [[110, 520, 0], [960, 760, .08], [150, 1430, .14]]) boom(x, y, t, h + d, { kind: 'mix', n: 12, v: 620, s: .6, dur: .7 });
     driftCoins(t, .75);
     for (const h of [125.95, 126.9]) { const u = t - h; if (u < 0 || u > 1.2) continue; for (let i = 0; i < 26; i++) { const sx = i % 2 ? 560 - rand(i) * 380 : 540 + rand(i) * 380; shard(sx + (rand(i + 4) - .5) * 700 * u, 120 + rand(i + 9) * 420 + (rand(i + 2) - .8) * 500 * u + 1500 * u * u, .5 + rand(i + 6) * .9 + u * .5, u * (rand(i) - .5) * 12 + i, i); } }
@@ -247,6 +251,7 @@ function p15at(t) {
     vortex(t, { cx: lerp(540, 555, hk), cy: lerp(930, 390, hk), n: 28, speed: .34 + .3 * hk, s: .6, r1: lerp(340, 130, hk), kinds: RUIN_KINDS });
     rubble(t, lerp(540, 555, hk), lerp(930, 390, hk), 40);
     ctx.save(); ctx.globalAlpha = .14; ctx.fillStyle = '#0c070a'; ctx.fillRect(-900, -900, W + 1800, H + 1800); ctx.restore();
+    lifeRuin(t, 1 - hk);
     chaos(t, { seed: 47, y0: -250, y1: 2200, speed: 2.6, kinds: RUIN_KINDS, layers: [[.86, 10, .64, true]] });
     if (hole > 0) { glow(555, 370, 560, '255,190,140', .7); workerEye(t, .12 + .88 * eye); }
     // латки з банкнот

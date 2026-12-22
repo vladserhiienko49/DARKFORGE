@@ -225,9 +225,12 @@ function p9(t) {
   else { const k = eio(seg(t, 111.6, 112.2)) * (1 - eio(seg(t, 112.75, 113.2))); cy = lerp(960, 1180, k); z = lerp(1, 1.55, k); }
   if (t >= 103.07 && t < 106.76) [cx, cy, z, rot] = shots(t, [[103.07, 540, 950, 1.3, -.09], [103.55, 520, 900, 1.0, .02], [104.35, 620, 800, 1.2, .07], [105.28, 540, 850, 1.34, -.05], [105.74, 430, 1060, 1.22, .06], [106.2, 540, 900, 1.08, 0]], .24);
   else if (D) [cx, cy, z, rot] = shots(t, [[106.76, 540, 1000, .9, .08], [107.2, 540, 930, 1.1, -.04], [107.72, 640, 860, 1.24, .05], [108.2, 540, 960, 1.04, 0]], .22);
+  const cat = catState(t);
+  if (cat.on > 0) { cx = lerp(lerp(cx, 480, cat.on), 440, cat.push); cy = lerp(lerp(cy, 1045, cat.on), 1145, cat.push); z = lerp(lerp(z, 1.14, cat.on), 1.5, cat.push); rot *= 1 - cat.on; }
   cam(cx, cy, z, rot, () => {
     if (t < 103.07) studio(t); else if (t < 106.76) setBillboard(t); else if (t < 110.69) setCatwalk(t); else setFlight(t);
     adBack(t, cx, cy);
+    if (t >= 110.69) lifeFlight(t);
     const low = E || F, lk = eio(seg(t, 108.7, 109.0));
     const c = { x: lerp(560, 560, lk), y: lerp(820, 730, lk) - 8 * pulse(t), s: lerp(.66, .62, lk) };
     // стан Капітала
@@ -249,6 +252,15 @@ function p9(t) {
       hl = { x: lerp(-470, -190, take), y: lerp(60, 520, take), pose: 'open', rot: lerp(-.6, .5, take), s: 1.35, item: t >= 112.5 && t < 113.0 ? (x, y) => porcPig(x + 40, y - 40, .55) : undefined, front: true };
       if (t >= 113.0) hl = { x: -190, y: 520, pose: 'fist', rot: .4, s: 1.35 };
       look = [t < 112.5 ? 0 : -.3, .9]; mood = t < 111.6 ? 'sing' : 'smug'; brow += 30 * hit(t, 111.6, 3); }
+    // Маркс під час жесту: ближче й більший
+    const kx = 290, ky = 1450, ks = .9;
+    const gx = kx + 22 + 44 * Math.sin(cat.ph), gy = ky - 272 * ks + 16 * Math.cos(cat.ph) + 10 * cat.purr;   // долоня ковзає по маківці
+    if (cat.on > 0) {
+      const lx = (gx - c.x) / c.s, ly = (gy - c.y) / c.s, m = cat.on;
+      hl = { ...hl, x: lerp(hl.x, lx, m), y: lerp(hl.y, ly, m), wx: lerp(hl.x, lx + 112, m), wy: lerp(hl.y + 70, ly - 44, m), cx: lerp(-450, 10, m), cy: lerp(600, 610, m), pose: 'open', rot: lerp(hl.rot, -1.9 + .14 * Math.sin(cat.ph), m), s: lerp(hl.s, 1.4, m) };
+      yaw = lerp(yaw, -.55, m); look = [lerp(look[0], -1, m), lerp(look[1], .9, m)]; mood = 'smug'; lid = lerp(lid, .42, cat.happy); brow = lerp(brow, 14, m);
+      wink = eio(seg(t, 110.75, 110.9)) * (1 - seg(t, 111.35, 111.5));
+    }
     capital({ t, ...c, arms: 0, hl, hr, ll, lr, sing: v, mood, lid: v > .6 ? .45 : lid, brow, look, wink, winkSide: -1, yaw, spread, fan, visR, singR, nod: 10 * v + 6 * pulse(t), tilt: yaw * .06 });
     if (A && t > 100.0) for (const [dx, dy, i] of [[-70, -260, 0], [90, -60, 1]]) sparkle(850 + dx, 870 + dy, 26, t, i);
     if (t >= 101.45 && t < 102.11) { const [hx, hy] = CP(c, -520, 330 - planetR * .9); const k = ein(fly); marsPlanet(lerp(-250, hx, k), lerp(150, hy, k), planetR * c.s, t, { rot: (1 - k) * 3 }); }
@@ -260,6 +272,7 @@ function p9(t) {
 
     // планета на крутному подіумі: бант, пульверизатор, марсохід, сюрприз усередині
     if (low) {
+      ctx.save(); ctx.translate(185 * eio(seg(t, CAT_ON, 109.0)) * (1 - eio(seg(t, 112.0, 112.4))), 0);
       const px = 560, py = 1180, R = 150 * back(seg(t, 108.75, 109.0)), wrap = t < 110.95 ? eout(seg(t, 108.85, 109.15)) : 0;
       // подіум
       if (F) rocket(560 + Math.sin(t * 5) * 12, 1520 + Math.sin(t * 9) * 8, 1.15, Math.sin(t * 3) * .06, t);
@@ -277,6 +290,7 @@ function p9(t) {
       if (t > 109.1 && t < 111.3) { const k = seg(t, 109.1, 110.35), a = lerp(-2.6, .35, k) + (k < 1 ? Math.sin(t * 7) * .18 : 0); const jump = seg(t, 110.95, 111.3);
         rover(px + Math.cos(a) * (R + 36) + jump * 260, py + Math.sin(a) * (R + 36) - Math.sin(jump * Math.PI) * 180, .85, t, a + 1.571 + jump * 5); if (k < 1 && (t * 3) % 1 < .5) text('?', px + Math.cos(a) * (R + 120), py + Math.sin(a) * (R + 120), 60, GOLDL, INK, 9); }
       if (t >= 110.95) { const k = seg(t, 110.95, 111.6); if (k < 1) for (let i = 0; i < 9; i++) at(px + Math.cos(i * .7) * k * 520, py + Math.sin(i * .7) * k * 420 + k * k * 300, 1 - k * .4, k * 8 + i, () => path('M-60,-30 L60,-44 L40,34 L-46,40Z', i % 2 ? RED : GOLD, 6)); }
+      ctx.restore();
     }
     // Маркс — піар-менеджер
     let mx = 190, my = 1340, ms = .56; const talk = v < .1 ? .5 * Math.abs(Math.sin(t * 9)) : .2, mo = { look: [1, -.6], talk, joy: 0 };
@@ -285,7 +299,19 @@ function p9(t) {
     if (t >= 106.2 && t < 106.5) mo.talk = 1;
     if (D) mo.look = t > 108.2 ? [0, 1] : [1, -.7];
     if (F) { const k = seg(t, 112.6, 112.9); mx = lerp(180, 200, k); mo.look = [1, -.5]; }
-    marx(mx, my, ms, t, mo);
+    const feline = t >= CAT_ON;                    // після погладжування Маркс лишається котом
+    if (feline) { const m = cat.on; if (t >= CAT_OFF) ms = .64; mx = lerp(mx, kx, m); my = lerp(my, ky, m); ms = lerp(ms, ks, m); }
+    if (feline) {
+      const k = t >= CAT_OFF ? { ...cat, happy: 0, purr: 0, surprise: 0 } : cat;
+      if (cat.on > 0) { mo.look = [1, -.8]; mo.talk = 0; mo.joy = .5 * cat.surprise; }
+      const lean = (.1 + .07 * Math.sin(cat.ph)) * k.purr, rub = 26 * k.purr * Math.sin(cat.ph);
+      catMarx(mx + rub, my + 8 * Math.max(0, Math.cos(cat.ph)) * cat.on, ms, t, mo, k, lean);
+      if (k.ears <= 0) for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 175 * ms, my + (140 - 90 * k.surprise) * ms, 'open', t);
+      else if (t < 113.32) catPaws(mx + rub, my, ms, t, k);
+      if (cat.on > 0) {   // рука Капітала поверх Маркса й планети
+        at(c.x, c.y, c.s, 0, () => suitArm(-220, 390, hl.cx ?? -450, hl.cy ?? 600, hl.wx ?? hl.x, hl.wy ?? hl.y + 70));
+        hand(c.x + hl.x * c.s, c.y + hl.y * c.s, hl.s * c.s, hl.rot, 'open', -1, t); purrFx(mx, my, ms, t, k); }
+    } else marx(mx, my, ms, t, mo);
     if (t < 101.2) { const snap = eio(seg(t, 99.14, 99.3)); clapper(mx + 110, my + 30, .9, t, snap); marxArm(mx, my, ms, 1, mx + 100, my + 130, 'grip', t); if (t >= 99.3 && t < 99.5) star(mx + 110, my - 20, 60 * (1 - seg(t, 99.3, 99.5)) + 14, GOLDL, t * 8, 8);
       const beckon = Math.sin(t * 14) * 26; if (t > 99.5) marxArm(mx, my, ms, -1, mx - 120, my - 40 + beckon, 'open', t); }
     else if (t >= 102.11 && t < 103.07) { const r = seg(t, 102.11, 102.35); for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 150, my + lerp(150, -40, r), 'open', t); }
@@ -295,16 +321,16 @@ function p9(t) {
     else if (D && t < 106.95) { const roll = Math.sin(t * 26) * 90; marxArm(mx, my, ms, 1, 380, 960 + roll, 'grip', t); at(430, 900 + roll, 1, 0, () => { rect(-60, -26, 120, 52, '#e8578a', 8, 20); line('M0,26 V90', 9); }); }
     else if (D && t < 108.2) { const n = Math.floor(seg(t, 106.95, 108.2) * 4); marxArm(mx, my, ms, 1, mx + 140, my - 10, n % 2 ? 'open' : 'point', t); marxArm(mx, my, ms, -1, mx - 60, my + 120, 'pinch', t); }
     else if (D) marxArm(mx, my, ms, 1, mx + 40, my - 60, 'open', t);       // долоня в лоба
-    else if (E) { for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 130 + (sd > 0 ? 60 : 0), my + 10 + Math.sin(t * 13 + sd) * 40, 'pinch', t); }
-    else if (F && t < 113.32) { const beg = Math.sin(t * 11) * 8; if (t > 112.6) { line(`M${mx - 190},${my + 40} q190,${90 + beg} 390,-30 q-200,160 -350,60 q140,-160 330,-120`, 20); line(`M${mx - 190},${my + 40} q190,${90 + beg} 390,-30 q-200,160 -350,60 q140,-160 330,-120`, 9, '#5a4e80'); }
-      for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 46, my + 60 + beg, 'open', t); if (t > 111.3) at(mx + 20, my - 140 * ms - 40, 1, .3, () => path('M-80,-10 L70,-44 L50,30 L-60,34Z', RED, 7)); }
-    else if (F) marxArm(mx, my, ms, 1, 405, lerp(1270, 1420, eio(seg(t, 113.32, 113.55))), 'grip', t);
+    else if (E && !feline) { for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 130 + (sd > 0 ? 60 : 0), my + 10 + Math.sin(t * 13 + sd) * 40, 'pinch', t); }
+    else if (F && t < 113.32 && t >= 112.6) { const beg = Math.sin(t * 11) * 8; const ry = my + (feline ? 140 : 40); if (t > 112.6) { line(`M${mx - 190},${ry} q190,${90 + beg} 390,-30 q-200,160 -350,60 q140,-160 330,-120`, 20); line(`M${mx - 190},${ry} q190,${90 + beg} 390,-30 q-200,160 -350,60 q140,-160 330,-120`, 9, '#5a4e80'); }
+      if (!feline) for (const sd of [-1, 1]) marxArm(mx, my, ms, sd, mx + sd * 46, my + 60 + beg, 'open', t); if (t > 111.3) at(mx + 20, my - 250 * ms - 40, 1, .3, () => path('M-80,-10 L70,-44 L50,30 L-60,34Z', RED, 7)); }
+    else if (F && t >= 113.32) marxArm(mx, my, ms, 1, 405, lerp(1270, 1420, eio(seg(t, 113.32, 113.55))), 'grip', t);
     if (t < 103.07) crew(t);
-    if (t >= 106.76 && t < 110.69) paparazzi(t);
+    if (t >= 106.76 && t < 110.69) { ctx.save(); ctx.translate(0, 170 * cat.on); paparazzi(t); ctx.restore(); }
     if (t >= 103.07 && t < 106.76) { for (const sd of [-1, 1]) line(`M${mx + sd * 150},${my + 250} V-300`, 6); rect(mx - 180, my + 236, 360, 34, '#8a5a30', 8, 8); }
     // софіти падають, рубильник
     if (t > 112.6 && F) for (const [x, i] of [[300, 0], [860, 1]]) { const k = ein(seg(t, 112.6 + i * .2, 113.2 + i * .2)); at(x + i * 40, lerp(-200, 1500 - i * 60, k), 1, k * (i ? 2.6 : -2.2), () => { line('M0,0 V-200', 14, STEELD); path('M-70,-20 H70 L100,90 H-100Z', '#2b2233', 9); ell(0, 92, 98, 24, '#fffbe6', 6); }); boom(x + i * 40, 1500 - i * 60, t, 113.2 + i * .2, { kind: 'conf', n: 12, v: 420 }); }
-    if (F) { const pull = eio(seg(t, 113.32, 113.55)); at(430, 1470, 1, 0, () => { rect(-60, 0, 120, 70, STEELD, 9, 12); at(0, 10, 1, lerp(-.6, .7, pull), () => { line('M0,0 V-170', 22); line('M0,0 V-170', 10, STEEL); ell(0, -180, 32, 32, RED, 8); }); }); }
+    if (F) { const pull = eio(seg(t, 113.32, 113.55)); at(430 + 260 * cat.on, 1470, 1, 0, () => { rect(-60, 0, 120, 70, STEELD, 9, 12); at(0, 10, 1, lerp(-.6, .7, pull), () => { line('M0,0 V-170', 22); line('M0,0 V-170', 10, STEEL); ell(0, -180, 32, 32, RED, 8); }); }); }
     // стіна білбордів, що складається в гігантську голову
     if (t > 113.32) { const rise = eout(seg(t, 113.32, 113.55)), fold = ein(seg(t, 113.56, 113.74));
       for (let i = 0; i < 12; i++) { const gx = 180 + (i % 3) * 360, gy = 250 + Math.floor(i / 3) * 440; poster(lerp(gx, 540, fold), lerp(gy + (1 - rise) * 2000, 820, fold), 320 * (1 - .55 * fold), 400 * (1 - .55 * fold), t, i); } }
