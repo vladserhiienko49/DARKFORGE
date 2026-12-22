@@ -1,5 +1,6 @@
 // node render.js <from_s> <to_s> <out.mp4>        відрізок з аудіо
 // node render.js --stills <t1,t2,..> <out_prefix>  кадри PNG
+// node render.js --board <out_prefix>              ескізи розкадрування
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
@@ -22,7 +23,15 @@ const SCRIPTS = ['anim/core.js', 'anim/characters.js', ...fs.readdirSync(path.jo
   if (errors.length) throw new Error(errors.join('\n'));
   const grab = (t, type) => p.evaluate(([t, type]) => { renderFrame(t); return document.getElementById('c').toDataURL(type, .95).split(',')[1]; }, [t, type]);
   const args = process.argv.slice(2);
-  if (args[0] === '--stills') {
+  if (args[0] === '--board') {
+    await p.addScriptTag({ content: read('storyboard/panels.js') });
+    const n = await p.evaluate(() => PANELS.length);
+    for (let i = 0; i < n; i++) {
+      const url = await p.evaluate(i => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H); PANELS[i](); post(i); return document.getElementById('c').toDataURL('image/png'); }, i);
+      fs.writeFileSync(`${args[1]}_${String(i + 1).padStart(2, '0')}.png`, Buffer.from(url.split(',')[1], 'base64'));
+    }
+    if (errors.length) throw new Error(errors.join('\n'));
+  } else if (args[0] === '--stills') {
     for (const t of args[1].split(',')) fs.writeFileSync(`${args[2]}_${t}.png`, Buffer.from(await grab(+t, 'image/png'), 'base64'));
   } else {
     const [from, to, out] = args, f0 = Math.round(from * 30), f1 = Math.round(to * 30);
