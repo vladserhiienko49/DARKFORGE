@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SCRIPTS = ['anim/core.js', 'anim/characters.js', 'anim/kit.js', 'anim/capital.js', 'anim/vocal.js', 'anim/actors.js', ...fs.readdirSync(path.join(ROOT, 'scenes')).filter(f => f.endsWith('.js')).sort().map(f => 'scenes/' + f), 'anim/timeline.js'];
+const SCRIPTS = ['anim/core.js', 'anim/characters.js', 'anim/kit.js', 'anim/capital.js', 'anim/vocal.js', 'anim/actors.js', 'anim/fx.js', ...fs.readdirSync(path.join(ROOT, 'scenes')).filter(f => f.endsWith('.js')).sort().map(f => 'scenes/' + f), 'anim/timeline.js'];
 
 (async () => {
   const b = await chromium.launch();

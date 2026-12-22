@@ -47,31 +47,62 @@ function bill(x, y, s, rot, flap = 0, col = '#93b56f') {
   });
 }
 // палець-"ковбаска"
-function finger(x, y, a, len, w, bend = 0, col = '#fdf1da', ring) {
-  const mx = x + Math.sin(a) * len * .55, my = y - Math.cos(a) * len * .55;
-  const ex = mx + Math.sin(a + bend) * len * .5, ey = my - Math.cos(a + bend) * len * .5;
-  hose(x, y, mx, my, ex, ey, w, col);
-  if (ring) at(lerp(x, mx, .75), lerp(y, my, .75), 1, a, () => { rect(-w / 2 - 4, -9, w + 8, 18, GOLD, 4, 8); ell(0, 0, 7, 7, ring, 3); });
+// один палець: ламана з круглими кінцями, власний контур — пальці ніколи не зливаються
+function digit(pts, w, col, ring) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(...pts[0]); for (const p of pts.slice(1)) ctx.lineTo(...p);
+  ctx.strokeStyle = INK; ctx.lineWidth = w + 12; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+  const n = pts.length - 1, [ax, ay] = pts[n - 1], [bx, by] = pts[n], d = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / d, uy = (by - ay) / d;
+  if (n > 1) line(`M${ax - uy * w * .28},${ay + ux * w * .28} L${ax + uy * w * .28},${ay - ux * w * .28}`, 3, 'rgba(60,30,20,.45)');
+  if (ring) at(ax - (ax - pts[n - 2 < 0 ? 0 : n - 2][0]) * .4, ay - (ay - pts[n - 2 < 0 ? 0 : n - 2][1]) * .4, 1, Math.atan2(uy, ux) + Math.PI / 2, () => { rect(-w / 2 - 3, -8, w + 6, 16, GOLD, 4, 7); ell(0, 0, 6, 6, ring, 3); });
 }
-// рукавичка: pose = open | fist | point | pinch | grip. Пальці вгору (-y).
-function hand(x, y, s, rot, pose = 'open', flip = 1, t = 0) {
+// прямий трохи зігнутий палець із основи під кутом a (0 = вгору)
+function ray(x, y, a, len, bend = 0) {
+  const m = [x + Math.sin(a) * len * .55, y - Math.cos(a) * len * .55];
+  return [[x, y], m, [m[0] + Math.sin(a + bend) * len * .45, m[1] - Math.cos(a + bend) * len * .45]];
+}
+// кисть: open | point | fist | grip | pinch | thumb. Долоня в (0,0), пальці вгору (-y). o: {col, cuff, ring}
+function hand(x, y, s, rot, pose = 'open', flip = 1, t = 0, o = {}) {
+  const col = o.col || '#fdf1da', glove = !o.col, cuff = o.cuff ?? glove, ring = o.ring ?? glove;
   at(x, y, s, rot, () => {
     ctx.scale(flip, 1);
-    // манжет із запонкою
-    path('M-52,48 L52,48 L64,130 L-64,130Z', '#fdf6e6', 7); line('M-58,88 H58', 4); ell(34, 108, 13, 13, GOLD, 4); ell(34, 108, 5, 5, RED, 0);
-    const wig = Math.sin(t * 9) * .05;
-    const palm = () => path('M-56,-30 C-66,30 -44,62 0,62 C44,62 66,30 56,-30 C36,-48 -36,-48 -56,-30Z', '#fdf1da', 7);
+    if (cuff) { path('M-44,46 L44,46 L56,122 L-56,122Z', '#fdf6e6', 7); line('M-50,84 H50', 4); ell(30, 102, 12, 12, GOLD, 4); ell(30, 102, 5, 5, RED, 0); }
+    const palm = () => {
+      path('M-48,-30 C-60,14 -46,58 -12,62 L14,62 C48,58 60,18 52,-30 C30,-46 -28,-46 -48,-30Z', col, 6);
+      if (glove) line('M-20,6 v26 M2,2 v32 M24,6 v26', 4, '#c4ab84'); else line('M-36,6 Q-6,14 -10,50', 4, 'rgba(60,30,20,.4)');
+    };
+    const curled = (xs, len = 30) => xs.forEach(fx => digit([[fx, -8], [fx, -8 - len]], 23, col));
+    const wig = i => Math.sin(t * 7 + i * 1.3) * .035;
     if (pose === 'open') {
-      finger(-40, -18, -.42 + wig, 92, 30, -.05); finger(-14, -30, -.12, 106, 31, wig, '#fdf1da', RED); finger(16, -30, .12, 102, 31, -wig); finger(42, -18, .42 - wig, 82, 28, .08, '#fdf1da', JADE);
-      finger(48, 22, 1.2 + wig, 72, 32, -.3); palm(); line('M-24,-8 v34 M0,-12 v38 M24,-8 v34', 4, '#c4ab84');
+      [[-37, -.24, 80], [-13, -.08, 98], [13, .08, 92], [37, .25, 72]].forEach(([fx, a, len], i) => digit(ray(fx, -26, a + wig(i), len), 23, col, ring && i === 1 ? RED : null));
+      digit([[-32, 32], [-66, 8], [-82, -30]], 27, col); palm();
     } else if (pose === 'point') {
-      finger(-28, -26, -.04, 124, 33, 0, '#fdf1da', RED); palm(); for (const dx of [6, 30, 50]) finger(dx, -22, .1, 46, 27, 2.7); finger(-44, 26, .9, 62, 31, .9);
+      digit(ray(-27, -26, -.03, 104), 25, col, ring ? RED : null); palm(); curled([2, 27, 47], 28);
+      digit([[-44, 34], [-22, 16], [12, 10]], 26, col);
     } else if (pose === 'pinch') {
-      finger(8, -28, .5, 90, 30, .2); finger(34, -18, .85, 80, 28, .2, '#fdf1da', JADE); palm(); finger(-34, -20, -.1, 82, 31, 1.3 + wig, '#fdf1da', RED); finger(-46, 22, -.55, 70, 33, 1.2 - wig);
+      [[4, .16, 84], [27, .36, 74], [45, .58, 58]].forEach(([fx, a, len], i) => digit(ray(fx, -26, a + wig(i), len, .12), 22, col, ring && i === 0 ? JADE : null));
+      palm(); digit([[-26, -28], [-36, -76], [-60, -92]], 23, col); digit([[-36, 34], [-78, 0], [-76, -68]], 27, col);
     } else {
-      palm(); for (const [i, dx] of [-38, -13, 13, 38].entries()) finger(dx, -24, 0, 40, 27, 2.9, '#fdf1da', i === 1 ? RED : null); finger(-50, 18, 1.35, 70, 33, .25);
+      palm(); curled([-35, -12, 12, 35], pose === 'grip' ? 36 : 28);
+      if (pose === 'thumb') digit([[-44, 28], [-60, -18], [-58, -62]], 27, col);
+      else digit([[-48, 32], [-24, 14], [18, 14]], 27, col);
     }
   });
+}
+// рука з ліктем: плече -> зап'ястя (двосегментна IK), потім кисть, що продовжує передпліччя
+function arm(sx, sy, wx, wy, o = {}) {
+  const L = o.len || 230, w = o.w || 80, hs = o.hs || w / 80;
+  let dx = wx - sx, dy = wy - sy, d = Math.hypot(dx, dy) || 1;
+  const L2 = Math.max(L, d / 2 + 1), h = Math.sqrt(Math.max(0, L2 * L2 - d * d / 4));
+  const bend = o.bend ?? 1, ex = sx + dx / 2 - dy / d * h * bend, ey = sy + dy / 2 + dx / d * h * bend;
+  const seg2 = (pts, width, col) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const p of pts.slice(1)) ctx.lineTo(...p); ctx.strokeStyle = col; ctx.lineWidth = width; ctx.stroke(); };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  seg2([[sx, sy], [ex, ey], [wx, wy]], w + 16, INK);
+  seg2([[ex, ey], [wx, wy]], w * .8, o.fore || SKIN);
+  seg2([[sx, sy], [ex, ey]], w, o.sleeve || '#d9c9a6');
+  const a = Math.atan2(wy - ey, wx - ex);
+  if (o.roll !== false) at(ex + Math.cos(a) * w * .35, ey + Math.sin(a) * w * .35, 1, a, () => rect(-w * .2, -w * .52, w * .4, w * 1.04, o.sleeve || '#d9c9a6', 6, w * .14));
+  hand(wx + Math.cos(a) * 42 * hs, wy + Math.sin(a) * 42 * hs, hs, o.rot ?? a + Math.PI / 2, o.pose || 'open', o.flip || 1, o.t || 0, { col: o.skin === undefined ? SKIN : o.skin, cuff: o.cuff, ring: o.ring ?? false });
 }
 function cloud(x, y, s) { at(x, y, s, 0, () => { const c = [[-90, 22, 60], [-20, -18, 86], [68, 2, 70], [132, 32, 44]]; for (const [a, b, r] of c) ell(a, b, r, r, CREAM, 8); for (const [a, b, r] of c) ell(a, b, r - 5, r - 5, CREAM, 0); for (const [a, b, r] of c) line(`M${a - r * .6},${b + r * .3} q${r * .6},${r * .45} ${r * 1.2},0`, 4, '#d9b98c'); }); }
 function plane(x, y, s, rot, col = RED) {

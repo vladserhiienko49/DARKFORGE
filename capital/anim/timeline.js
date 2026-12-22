@@ -13,11 +13,16 @@ const SCENES = [
 ];
 SCENES.forEach((s, i) => s.t1 = i + 1 < SCENES.length ? SCENES[i + 1].t0 : PART_END);
 
+// удари камери: [момент, сила] — наїзд, тряска, лінії швидкості
+const HITS = [[3.2, .06], [DROP + .48, .05], [barT(1), .04], [barT(3) + .3, .07], [barT(5), .06], [barT(6), .06], [barT(6) + BEAT * 2, .04], [barT(9), .05], [barT(10) + BEAT * 2, .05], [barT(13) + BEAT * 2, .06], [barT(14) + .09, .09], [barT(15), .1], [barT(17), .05], [barT(18) + BEAT * 2, .06], [barT(19) + BEAT * 2, .05], [barT(21), .08], [barT(22), .05], [barT(25), .06], [barT(27), .09], [barT(29) + BEAT * 2, .06], [barT(30) + BEAT * 2, .06], [barT(31) + BEAT, .05]];
 function renderFrame(t) {
   const sc = SCENES.find(s => t >= s.t0 && t < s.t1) || SCENES[SCENES.length - 1];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-  ctx.save(); sc.draw(t, sc.t0, sc.t1); ctx.restore();
+  let k = 0; for (const [h, a] of HITS) if (t >= h && h >= sc.t0 && t < h + .6) k += a * Math.exp(-(t - h) * 8);
+  const f = Math.round(t * FPS);
+  ctx.save(); ctx.translate(W / 2 + (rand(f) - .5) * k * 260, H / 2 + (rand(f + 999) - .5) * k * 260); ctx.scale(1 + k * 1.3, 1 + k * 1.3); ctx.translate(-W / 2, -H / 2); sc.draw(t, sc.t0, sc.t1); ctx.restore();
+  speedLines(k * 11);
   // переходи, кожен свій
   flash(t, barT(0), '#fff0c8', 8);
   billStorm(t, barT(4));

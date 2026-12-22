@@ -24,24 +24,22 @@ function mouth(cx, cy, w, o) {
   if (open > .35) ell(cx + 10, cy + h - 16, w * .36, 17, '#c4474a', 0);
   if (o.gold) path(`M${cx + 40},${cy + 38} l26,-7 -3,19 -23,5Z`, YEL, 3);
 }
-function glove(x, y, s, rot, flip = 1) {
-  at(x, y, s * flip, rot, () => {
-    path('M-62,-70 L58,-78 L70,-22 L-60,-12Z', '#fff6e0', 7);
-    path('M-60,-20 C20,-60 100,-40 108,20 L112,92 Q92,120 72,92 L68,44 L66,118 Q44,146 24,118 L22,42 L18,126 Q-4,152 -24,124 L-26,40 L-34,96 Q-56,118 -70,88 C-84,40 -86,6 -60,-20Z', CREAM, 8);
-    line('M-34,4 q42,-10 86,8', 5, '#b9a588');
-  });
-}
 // Робітник (Сєма): бірюзова кепка з шестернею, руді вихори, ластовиння, червона хустка, латка.
 function worker(o) {
   const t = o.t || 0, sq = o.squash || 0;
   at(o.x, o.y, o.s || 1, o.rot, () => {
+    const bb = o.legs === undefined ? 900 : 690;
+    if (o.legs !== undefined) for (const side of [-1, 1]) {
+      const ph = o.legs + side * 1.6, fx = side * 150 + Math.sin(ph) * 130, fy = bb + 280 - Math.max(0, Math.cos(ph)) * 110;
+      hose(side * 100, bb - 30, fx + side * 90, bb + 110, fx, fy, 104, BLUE); ell(fx + side * 28, fy + 14, 92, 52, '#5a2f22', 9, side * .12); line(`M${fx - 40},${fy + 34} h${80 + side * 40}`, 7);
+    }
     if (o.body !== false) {
-      path('M-330,900 L-330,520 C-320,350 -210,280 -90,265 L90,265 C210,280 320,350 330,520 L330,900Z', '#d9c9a6', 9);
-      path('M-190,900 L-190,430 L190,430 L190,900Z', BLUE, 9);
+      path(`M-330,${bb} L-330,520 C-320,350 -210,280 -90,265 L90,265 C210,280 320,350 330,520 L330,${bb}Z`, '#d9c9a6', 9);
+      path(`M-190,${bb} L-190,430 L190,430 L190,${bb}Z`, BLUE, 9);
       line('M-190,440 L-150,285 M190,440 L150,285', 40, BLUE); line('M-190,440 L-150,285 M190,440 L150,285', 6);
       for (const x of [-160, 160]) ell(x, 460, 20, 20, YEL, 6);
       rect(-80, 540, 160, 120, '#4f72a5', 6, 12);
-      at(95, 720, 1, .12, () => { rect(-55, -45, 110, 90, YEL, 5); line('M-55,-45 l110,90 M55,-45 l-110,90', 3, INK, [8, 10]); });
+      at(95, bb - 180, 1, .12, () => { rect(-55, -45, 110, 90, YEL, 5); line('M-55,-45 l110,90 M55,-45 l-110,90', 3, INK, [8, 10]); });
     }
     ctx.save();
     ctx.translate(0, 250); ctx.rotate(o.tilt || 0); ctx.scale(1 + sq * .6, 1 - sq); ctx.translate(0, -250);
@@ -60,7 +58,7 @@ function worker(o) {
     mouth(0, 118, 80, o);
     path('M-28,-5 C-30,40 -68,60 -52,95 C-35,122 35,122 52,95 C68,60 30,40 28,-5', SKIN, 7);
     ell(-12, 62, 12, 20, '#f6cdaa', 0);
-    at(0, -120 - (o.hat || 0), 1, (o.hatRot || 0) - .05, () => {
+    if (!o.noHat) at(0, -120 - (o.hat || 0), 1, (o.hatRot || 0) - .05, () => {
       path('M-228,0 C-250,-150 -110,-215 20,-210 C170,-205 262,-130 236,-10 Q0,-55 -228,0Z', TEAL, 9);
       path('M-228,0 Q0,-55 236,-10 Q330,10 345,55 Q220,25 60,8 Q-90,-5 -228,0Z', '#24635f', 9);
       at(-20, -105, 1, t * .8, () => {
@@ -72,6 +70,11 @@ function worker(o) {
     if (o.body !== false) {
       path('M-135,250 Q0,300 135,250 L20,385 Q0,400 -20,385Z', RED, 8);
       at(0, 290, 1, Math.sin(t * 5) * .08, () => { path('M-8,0 L-70,90 L-12,74Z', RED, 7); ell(0, 0, 30, 26, DRED, 7); });
+    }
+    // руки: [ліва, права] = {h:[x,y] зап'ястя, pose, bend, flip, rot}; лікті назовні, обличчя не перекривають
+    if (o.body !== false && o.arms !== false) for (const [i, side] of [-1, 1].entries()) {
+      const a = (o.arms && o.arms[i]) || { h: [side * 385, 700], pose: 'fist' };
+      arm(side * 232, 390, a.h[0], a.h[1], { bend: a.bend ?? -side, pose: a.pose, flip: a.flip ?? -side, rot: a.rot, t, w: 92, len: a.len || 215 });
     }
   });
 }

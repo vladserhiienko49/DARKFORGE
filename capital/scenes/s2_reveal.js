@@ -4,28 +4,53 @@ function world2(t) {
 }
 function s2(t, t0, t1) {
   const b = (t - t0) / BEAT;
-  const k1 = eio(seg(t, t0 + .2, barT(1) + .5)), k2 = eio(seg(t, barT(1) + BEAT * 2, barT(3)));
+  const k1 = eio(seg(t, t0 + .5, barT(1) + .5)), k2 = eio(seg(t, barT(1) + BEAT * 2, barT(3)));
   const z = lerp(lerp(3.3, 1.65, k1), .94, k2) * (1 + .025 * barPulse(t));
   const cy = lerp(lerp(826, 700, k1), 930, k2), cx = lerp(600, 540, k1);
-  const drift = eio(seg(t, barT(3), t1));
-  cam(cx + drift * 30, cy - drift * 30, z * (1 + drift * .05), lerp(-.07, 0, k1) + .02 * drift, () => {
-    world2(t);
-    for (let i = 0; i < 6; i++) cloud(((rand(i) * 1500 + t * (14 + i * 4)) % 1500) - 200, 300 + rand(i + 8) * 900, .55 + rand(i + 2) * .5);
-    plane(((t - t0) * 210) % 1500 - 200, 330, .7, .08); plane(1300 - ((t - t0) * 160) % 1500, 210, .45, -.1);
-    skyline(1650, t, (t - t0) * 12, 3, '#7a4a68', '#8d5a70', 200, 520);
+  const drift = eio(seg(t, barT(3), t1)), orb = Math.sin(seg(t, barT(2), t1) * Math.PI * 2);   // обліт: фон і герой рухаються назустріч
+  const splat = t0 + .48, blow = barT(1), chim = barT(2), steam = chim + BEAT * 2, lever = barT(3), launch = lever + BEAT * 2;
+  const w = keys(t, [
+    [t0, 1250, 300, 0], [splat, 592, 822, Math.PI * 4, 260], [splat + .75, 600, 965, Math.PI * 4 + .15], [blow, 600, 975, Math.PI * 4],
+    [blow + BEAT, 170, 420, -3, 220], [chim, 415, 545, -Math.PI * 2, 250], [steam, 415, 530, -Math.PI * 2], [steam + BEAT * 1.5, 250, 250, 0, 180],
+    [lever, 705, 1130, Math.PI * 2, 260], [lever + .3, 720, 1300, Math.PI * 2 + .3], [launch, 725, 1310, Math.PI * 2 + .3], [launch + BEAT * 1.6, 960, 420, Math.PI * 6, 300], [t1, 1350, 250, Math.PI * 8, 200]]);
+  const flat = t > splat && t < splat + .18 ? 1 - (t - splat) / .18 : 0;
+  const blowing = hit(t, blow, 5);
+  cam(cx + drift * 30, cy - drift * 30, z * (1 + drift * .05), lerp(-.07, 0, k1) + .02 * drift + .025 * orb, () => {
+    ctx.save(); ctx.translate(-orb * 110, 0); world2(t);
+    for (let i = 0; i < 6; i++) cloud(((rand(i) * 1500 + t * (30 + i * 9)) % 1500) - 200, 300 + rand(i + 8) * 900, .55 + rand(i + 2) * .5);
+    skyline(1650, t, (t - t0) * 40, 3, '#7a4a68', '#8d5a70', 200, 520);
+    ctx.restore();
+    const pa = (t - t0) * 2.6;
+    const orbiters = front => { for (let i = 0; i < 3; i++) { const a = pa + i * 2.09; if ((Math.sin(a) > 0) !== front) continue; plane(540 + Math.cos(a) * 480, 560 + Math.sin(a) * 180, .42 + .16 * Math.sin(a), Math.cos(a) * .2, i % 2 ? JADE : RED); } };
+    if (t > barT(1)) orbiters(false);
     const rise = eout(seg(t, barT(2) - BEAT, barT(2) + BEAT));
-    if (rise > 0) pig(590, lerp(2500, 1665, rise), .86, t, { walk: t * 4 });
-    const open = seg(t, t0 + BEAT * .6, t0 + BEAT * 1.4);
+    if (rise > 0) pig(590, lerp(2500, 1665, rise), .86, t, { walk: t * 6, rot: .05 * Math.sin((t - lever) * 18) * hit(t, lever + .3, 3) });
+    const open = seg(t, t0 + BEAT * .4, t0 + BEAT);
     capital({
-      t, x: 540, y: 850, s: .74,
-      lid: lerp(1, .24, eout(open)), mood: b > 2 && b < 4 ? 'greed' : 'smug', brow: 20 * hit(t, t0 + BEAT, 3) + 6 * pulse(t),
-      spread: -176 * (1 - back(seg(t, t0 + BEAT * 3, t0 + BEAT * 4.4))),
+      t, x: 540 + orb * 36, y: 850 + 26 * hit(t, splat, 6) * Math.sin((t - splat) * 30), s: .74,
+      lid: lerp(1, .24, eout(open)) * (1 - hit(t, splat, 2)), mood: t > splat && t < blow ? 'angry' : b > 6 && b < 7 ? 'greed' : 'smug', brow: 26 * hit(t, splat, 2) + 6 * pulse(t),
+      spread: -176 * (1 - back(seg(t, t0 + BEAT * 3, t0 + BEAT * 4.4))) + 30 * hit(t, lever + .3, 3) * Math.sin((t - lever) * 16),
       build: clamp((b - 3.2) / 1.0, 0, 4),
-      arms: clamp((t - barT(2)) / BEAT * .9, 0, 4),
-      spin: t < t0 + BEAT * .6 ? 0 : 0, tilt: Math.sin((t - DROP) / BAR * Math.PI) * .035 * k2,
-      nod: 10 * pulse(t), sing: 0, look: b < 3 ? [Math.sin(b * 2.4), 0] : [0, 0], reelSpin: t > barT(3) && t < barT(3) + 1.3 ? clamp(1.1 - (t - barT(3)) * .75) : 0, pull: hit(t, barT(3), 3.5),
+      arms: clamp((t - barT(2)) / BEAT * 1.5, 0, 4),
+      tilt: Math.sin((t - DROP) / BAR * Math.PI) * .035 * k2 - .12 * blowing,
+      nod: 10 * pulse(t), sing: .55 * blowing, look: [clamp((w.x - 540) / 260, -1, 1), clamp((w.y - 830) / 300, -1, 1)],
+      reelSpin: t > lever + .2 && t < lever + 1.5 ? clamp(1.2 - (t - lever) * .75) : 0, pull: eio(seg(t, lever, lever + .3)) * (1 - seg(t, launch, launch + .2)),
     });
-    for (let i = 0; i < 14; i++) { const k = ((t * .22 + rand(i)) % 1); bill(rand(i + 3) * 1200 - 60 + Math.sin(t + i) * 60, -200 + k * 2300, .45 + rand(i + 6) * .25, t + i, t * 4 + i); }
+    if (t > barT(1)) orbiters(true);
+    // Робітник: влітає в монокль, здувається, стрибає по короні й важелю
+    if (t < t1 - .05) {
+      const sq = flat * .5, air = w.i !== 3 && w.i !== 7 && w.i !== 11;
+      at(w.x, w.y, 1, w.rot, () => worker({ t, x: 0, y: 0, s: .2, squash: sq, mouth: 'o', open: .7, brow: 40, worry: 1, hat: t > steam && t < lever ? 130 : 20 * pulse(t), legs: air ? t * 20 : 0,
+        look: [Math.sin(t * 7), 0], arms: t > splat && t < blow ? [{ h: [-440, 150], pose: 'open' }, { h: [440, 150], pose: 'open' }]
+          : t > lever && t < launch ? [{ h: [-330, 620], pose: 'grip' }, { h: [330, 620], pose: 'grip' }]
+          : [{ h: [-400 - 40 * Math.sin(t * 17), -60 + 120 * Math.sin(t * 13)], pose: 'open' }, { h: [400 + 40 * Math.sin(t * 15), -60 - 120 * Math.sin(t * 13)], pose: 'open' }] }));
+      if (t > splat + .05 && t < blow) dizzy(w.x, w.y - 75, t, 62);
+    }
+    if (t > steam - .3 && t < steam + .8) for (let i = 0; i < 5; i++) smoke(415 + i * 8, 610, t * 3 + i * .2, 1.2, CREAM, 4);
+    boom(590, 830, t, splat, { kind: 'conf', n: 16, v: 420, s: .5 });
+    boom(540, 1265, t, lever + .3, { kind: 'coin', n: 44, v: 1100, s: 1.1, dur: 1.5 });
+    skyRocket(t, chim + BEAT, 450, 520, 170, 180, 1); skyRocket(t, lever + BEAT, 640, 520, 920, 190, 4);
+    for (let i = 0; i < 14; i++) { const k = ((t * .3 + rand(i)) % 1); bill(rand(i + 3) * 1200 - 60 + Math.sin(t + i) * 60, -200 + k * 2300, .45 + rand(i + 6) * .25, t + i, t * 4 + i); }
   });
   // назва на стрічці
   const ta = barT(2) + BEAT * 2;

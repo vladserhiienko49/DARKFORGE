@@ -1,5 +1,6 @@
 // 30.719–38.338: усередині корони — фабрика: корови під пресом стають купюрами, Робітник крутить колесо
 function s5(t, t0, t1) {
+  const spin0 = barT(13) + BEAT * 2, fling = barT(14) - BEAT * .9, flatAt = barT(14) + .09, popAt = barT(14) + BEAT * 3, backW = barT(15);
   const u = t - t0, q = beatPhase(t), k = eio(seg(t, t0, barT(13))), k2 = eio(seg(t, barT(13) + BEAT * 2, barT(14) + BEAT)), k3 = eio(seg(t, barT(15), t1));
   const z = lerp(lerp(lerp(1.7, 1.0, k), 1.42, k2), .92, k3), cx = lerp(lerp(540, 480, k2), 540, k3), cy = lerp(lerp(lerp(520, 960, k), 1130, k2), 960, k3);
   const slam = q < .16 ? eout(q / .16) : 1 - seg(q, .16, .8);       // прес б'є в долю
@@ -29,17 +30,47 @@ function s5(t, t0, t1) {
       const x = 540 + (i + move - (q < .5 ? 0 : 0)) * 420;
       const pressed = i > 0 || (i === 0 && q >= .16);
       if (!pressed) cow(x - 20, 1140, .9, Math.sin(t * 6 + step - i) * .03, t);
-      else { for (let j = 0; j < 7; j++) bill(x + (rand(j) - .5) * 26, 1248 - j * 40, 1.15, (rand(j + step - i) - .5) * .25); coin(x + 90, 1255, 34, 0, t * 3); }
+      else if (!(x > 330 && x < 930 && t >= flatAt && t < popAt + .2)) { for (let j = 0; j < 7; j++) bill(x + (rand(j) - .5) * 26, 1248 - j * 40, 1.15, (rand(j + step - i) - .5) * .25); coin(x + 90, 1255, 34, 0, t * 3); }
     }
     rect(330, py - 110, 420, 130, lg(330, 0, 750, 0, DRED, RED, DRED), 11, 20); hatch('M330,' + (py - 110) + ' h420 v130 h-420Z', .8, 24, 'rgba(0,0,0,.25)', 5, 900, 540, py); text('$', 540, py - 44, 120, CREAM, INK); rivets([[360, py - 80], [720, py - 80], [360, py - 10], [720, py - 10]], 11);
     if (q >= .14 && q < .5) { const s = seg(q, .14, .5); for (let i = 0; i < 12; i++) { const a = Math.PI + i * Math.PI / 11; coin(540 + Math.cos(a) * 560 * s, 1180 + Math.sin(a) * 420 * s + 500 * s * s, 30 * (1 - s * .5), 0, s * 12 + i); } star(540, 1250, 260 * (1 - s), GOLDL, t, 10); }
-    // Робітник крутить колесо
-    const a = (t - DROP) / BEAT * Math.PI;
-    at(810, 1570, 1, 0, () => { gear(0, 0, 210, 18, a * .5, '#8a5a3a', 10); line(`M0,0 L${Math.cos(a) * 190},${Math.sin(a) * 190}`, 46); line(`M0,0 L${Math.cos(a) * 190},${Math.sin(a) * 190}`, 28, STEEL); });
-    worker({ t, x: 330, y: 1560 + Math.sin(a * 2) * 14, s: .66, tilt: Math.sin(a) * .13, squash: Math.max(0, Math.sin(a)) * .05, mouth: 'sad', open: pulse(t), lid: .35, worry: 1, look: [.8, -.4] });
-    const hx = 810 + Math.cos(a) * 190, hy = 1570 + Math.sin(a) * 190;
-    for (const d of [0, 44]) { hose(460 - d * 4, 1680 + d, 640, 1780 + d, hx - 10, hy + d * .4, 70, '#d9c9a6'); ell(hx, hy + d * .4, 44, 40, SKIN, 7); }
-    for (let i = 0; i < 3; i++) { const s = (u * 1.3 + i / 3) % 1; path(`M${470 + i * 26},${1420 + s * 190} q22,36 0,48 q-22,-12 0,-48Z`, '#8fd0e8', 5); }
+    // колесо
+    const a = (t - DROP) / BEAT * Math.PI * (1 + 1.4 * seg(t, spin0, fling)) , WX = 840, WY = 1690;
+    at(WX, WY, 1, a * .5, () => { gear(0, 0, 215, 18, 0, '#8a5a3a', 10); });
+    const hx = WX + Math.cos(a) * 125, hy = WY + Math.sin(a) * 125;
+    line(`M${WX},${WY} L${hx},${hy}`, 46); line(`M${WX},${WY} L${hx},${hy}`, 28, STEEL); ell(hx, hy, 30, 30, BRASS, 8);
+    if (t < spin0 || t >= backW) {
+      const bx = 420, by = 1560 + Math.sin(a * 2) * 14, ws = .62, land = back(seg(t, backW, backW + .25));
+      const wrist = [(hx - bx) / ws - 30, (hy - by) / ws];
+      worker({ t, x: bx, y: t >= backW ? lerp(1400, by, land) : by, s: ws, tilt: Math.sin(a) * .13, squash: Math.max(0, Math.sin(a)) * .05, mouth: 'sad', open: pulse(t), lid: .35, worry: 1, look: [.8, -.2],
+        arms: [{ h: [-440, 250 + Math.sin(t * 8) * 90], pose: 'fist' }, { h: wrist, pose: 'grip', len: 250, bend: -1 }] });
+      for (let i = 0; i < 3; i++) { const s = (u * 1.3 + i / 3) % 1; path(`M${560 + i * 26},${1420 + s * 190} q22,36 0,48 q-22,-12 0,-48Z`, '#8fd0e8', 5); }
+    } else if (t < fling) {                              // закрутило
+      const q = seg(t, spin0, fling), an = 2.6 + q * q * Math.PI * 4, x = WX - 60 + Math.cos(an) * 340, y = WY - 320 + Math.sin(an) * 340;
+      line(`M${WX},${WY} L${x},${y}`, 8, CREAM, [30, 24]);
+      at(x, y, 1, an + Math.PI / 2, () => worker({ t, x: 0, y: 0, s: .34, mouth: 'o', open: .9, brow: 45, worry: 1, legs: t * 24, hat: 100, arms: [{ h: [-200, 650], pose: 'grip' }, { h: [200, 650], pose: 'grip' }] }));
+    } else if (t < flatAt) {                             // політ під прес
+      const q = seg(t, fling, flatAt), x = lerp(520, 540, q), y = lerp(1250, 1150, q) - Math.sin(q * Math.PI) * 420;
+      at(x, y, 1, q * Math.PI * 4, () => worker({ t, x: 0, y: 0, s: .34, mouth: 'o', open: 1, brow: 50, worry: 1, legs: t * 24, arms: [{ h: [-430, -200], pose: 'open' }, { h: [430, -200], pose: 'open' }] }));
+    } else if (t < popAt) {                              // став купюрою
+      const q = eio(seg(t, flatAt + .2, popAt - .15)), x = lerp(540, 800, q), y = 1215 - Math.abs(Math.sin(q * Math.PI * 2)) * 120;
+      at(x, y, back(seg(t, flatAt, flatAt + .2)), Math.sin(t * 14) * .07, () => {
+        ctx.save(); ctx.scale(1, 1 + .06 * Math.sin(t * 18));
+        rect(-250, -135, 500, 270, '#9fbd7a', 10, 22); rect(-222, -110, 444, 220, null, 5, 14); ell(0, 0, 118, 105, '#e4efc4', 7);
+        for (const sx of [-1, 1]) { ell(sx * 178, 0, 46, 46, '#b3cc8a', 5); text('$', sx * 178, 4, 58, '#2f4a2c'); }
+        ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 114, 101, 0, 0, 7); ctx.clip(); worker({ t, x: 0, y: 14, s: .34, body: false, mouth: 'o', open: .4, worry: 1, look: [Math.sin(t * 8), 0] }); ctx.restore(); ell(0, 0, 118, 105, null, 7);
+        ctx.restore();
+      });
+    } else {                                             // пуф — і назад
+      const q = seg(t, popAt, backW), x = lerp(800, 420, eio(q)), y = lerp(1180, 1400, q) - Math.sin(q * Math.PI) * 500;
+      at(x, y, 1, -q * Math.PI * 2, () => worker({ t, x: 0, y: 0, s: .34 * back(seg(t, popAt, popAt + .2)), mouth: 'o', open: .7, brow: 35, legs: t * 20, arms: [{ h: [-440, -120], pose: 'open' }, { h: [440, -120], pose: 'open' }] }));
+    }
+    boom(540, 1210, t, flatAt, { kind: 'bill', n: 26, v: 900 });
+    boom(800, 1180, t, popAt, { kind: 'conf', n: 30, v: 620 });
+    // перегрів: пара, шестерні летять у камеру, купюри фонтаном
+    const hot = barT(15);
+    if (t > hot) for (const [x, y, d] of [[170, 700, 0], [930, 940, .12], [470, 520, .25], [240, 1500, .4]]) { smoke(x, y, (t - hot) * 3 + d, 2.2, CREAM, 6); boom(x, y, t, hot + d, { kind: 'mix', n: 20, v: 1000 }); }
+    for (const [dx, dy, d, col] of [[-700, -500, .05, BRASS], [800, -250, .3, STEEL], [-500, 700, .55, '#8a5a3a'], [650, 800, .8, BRASS]]) { const q = seg(t, hot + d, hot + d + .8); if (q > 0 && q < 1) gear(540 + dx * q * 1.3, 960 + dy * q * 1.3, 50 + 330 * q * q, 14, q * 9, col, 10); }
     for (let i = 0; i < 9; i++) { const s = (u * .35 + rand(i)) % 1; bill(rand(i + 2) * 1100, -200 + s * 1500, .4, s * 7 + i, s * 9); }
   });
 }

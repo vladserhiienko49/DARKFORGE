@@ -20,14 +20,35 @@ function s4(t, t0, t1) {
   cam(cx, cy, z * (1 + .014 * pulse(t)), rot, () => {
     cam(540 + (cx - 540) * -.25, 960, 1.04, -rot * .8, () => harbor(t, u));
     const sway = Math.sin((t - DROP) / BAR * Math.PI);
-    pig(590 + sway * 24, 1860 + 12 * pulse(t), 1.04, t);
+    // Робітник осідлав ракету: дальня половина орбіти — за героєм, ближня — перед ним
+    const fly = barT(11) + BEAT * 2, ang = (t - t0) / (BAR * 2) * Math.PI * 2 - 1.9;
+    const enter = eout(seg(t, t0, t0 + .9)), away = ein(seg(t, fly, fly + .7));
+    const rp = tt => { const q = (tt - t0) / (BAR * 2) * Math.PI * 2 - 1.9; return [540 + Math.cos(q) * 485, 900 + Math.sin(q) * 520]; };
+    const rider = () => {
+      if (away >= 1) return;
+      let [x, y] = rp(t); x = lerp(lerp(-300, x, enter), 1500, away); y = lerp(lerp(300, y, enter), 150, away);
+      const [nx, ny] = rp(t + .05), head = Math.atan2(ny - y, nx - x) + Math.PI / 2, rot = lerp(head, .9, away), sc = .95 + .3 * Math.sin(ang);
+      for (let i = 1; i < 7; i++) { const [px, py] = rp(t - i * .07); if (away <= 0 && enter >= 1) { ctx.save(); ctx.globalAlpha = .55 - i * .07; ell(px, py, 30 - i * 2, 30 - i * 2, CREAM, 0); ctx.restore(); } }
+      at(x, y, sc, 0, () => {
+        rocket(0, 0, 1.25, rot, t);
+        worker({ t, x: 0, y: -135, s: .22, tilt: Math.sin(t * 9) * .12, mouth: 'o', open: .8, brow: 40, worry: 1, look: [Math.cos(ang), .2], hat: 110 + 30 * Math.sin(t * 12), legs: t * 16,
+          arms: [{ h: [-420, -40 + 110 * Math.sin(t * 11)], pose: 'open' }, { h: [200, 620], pose: 'grip', bend: -1 }] });
+      });
+    };
+    if (Math.sin(ang) < 0) rider();
+    pig(590 + sway * 24, 1860 + 12 * pulse(t), 1.04, t, { walk: t * 6 });
+    const knock = hit(t, barT(10) + BEAT * 2, 4) * Math.sin((t - barT(10)) * 20);
     capital({
       t, x: 540 + sway * 24, y: 850 + 12 * pulse(t), s: .9, sing: v,
       mood: shot === 1 && beatNo(t) % 8 > 5 ? 'greed' : 'sing', lid: v > .6 ? .5 : .2, brow: v * 22 + 6 * pulse(t),
-      look: shot === 1 ? [Math.sin(t * 2), .1] : [sway * .8, 0], tilt: sway * .05, nod: 14 * v,
-      singL: beatNo(t) % 4 < 2 ? v : v * .25, singR: beatNo(t) % 4 < 2 ? v * .25 : v, spread: 14 * v, fan: .05 * v,
+      look: away < 1 && enter >= 1 && shot !== 1 ? [Math.cos(ang), Math.sin(ang) * .6] : [sway * .8, 0], tilt: sway * .05 + .06 * knock, nod: 14 * v,
+      singL: beatNo(t) % 4 < 2 ? v : v * .25, singR: beatNo(t) % 4 < 2 ? v * .25 : v, spread: 14 * v + 20 * knock, fan: .05 * v,
       pull: barPulse(t, 2), reelSpin: barPulse(t, 1.4),
     });
+    if (Math.sin(ang) >= 0) rider();
     for (let i = 0; i < 8; i++) { const k = (u * .5 + i / 8) % 1; if (v > .15) { ctx.save(); ctx.globalAlpha = (1 - k) * v; const x = 540 + (i % 2 ? 1 : -1) * (190 + k * 420), y = 990 - k * 320 + Math.sin(k * 8 + i) * 60; coin(x, y, 26 + 22 * k, 0, t * 6 + i); ctx.restore(); } }
+    // залпи з кораблів і феєрверк від ракети
+    for (const [bt, x] of [[barT(9), 110], [barT(9) + BEAT * 2, 990], [barT(10) + BEAT * 2, 960], [barT(11), 120]]) { smoke(x, 1330, (t - bt) * 1.4, t > bt && t < bt + .8 ? 1.6 : 0, CREAM, 4); boom(x, 1210, t, bt, { kind: 'coin', n: 24, v: 760 }); }
+    boom(880, 330, t, fly + .55, { kind: 'conf', n: 40, v: 800, dur: 1.5 });
   });
 }
