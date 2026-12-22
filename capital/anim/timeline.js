@@ -1,25 +1,31 @@
-// PART 01: 0.000–68.800 с аудіо. Межі сцен — по тактах (126 BPM).
+// PART 01: 0.000–68.800 с аудіо (кадри 0–2063). Межі сцен — по тактах (126 BPM).
 const PART_END = 2064 / FPS;
 const SCENES = [
-  { id: 1, t0: 0, name: 'Монета → сонце, титул' },
-  { id: 2, t0: barT(0), name: 'Місто прокидається' },
-  { id: 3, t0: barT(2), name: 'Будильник' },
-  { id: 4, t0: barT(4), name: 'Марш на завод' },
-  { id: 5, t0: barT(8), name: 'Конвеєр' },
-  { id: 6, t0: barT(12), name: 'Монети летять угору' },
-  { id: 7, t0: barT(14), name: 'Пан Капітал', draw: s07 },
-  { id: 8, t0: barT(16), name: 'Бенкет / порожня тарілка', draw: s08 },
-  { id: 9, t0: barT(20), name: 'Зарплата' },
-  { id: 10, t0: barT(24), name: 'Ляльковод, фінал' },
+  { t0: 0, draw: s1, name: 'Телевізор-скарбничка' },
+  { t0: barT(0), draw: s2, name: 'Явлення Капітала' },
+  { t0: barT(4), draw: s3, name: 'Парад' },
+  { t0: barT(8), draw: s4, name: 'Капітал співає' },
+  { t0: barT(12), draw: s5, name: 'Фабрика в короні' },
+  { t0: barT(16), draw: s6, name: 'Банкнота 1' },
+  { t0: barT(20), draw: s7, name: 'Банкнота 2' },
+  { t0: barT(24), draw: s8, name: 'Грошовий сад' },
+  { t0: barT(28), draw: s9, name: 'Крилаті скарбнички' },
 ];
 SCENES.forEach((s, i) => s.t1 = i + 1 < SCENES.length ? SCENES[i + 1].t0 : PART_END);
 
 function renderFrame(t) {
   const sc = SCENES.find(s => t >= s.t0 && t < s.t1) || SCENES[SCENES.length - 1];
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
-  if (!sc.draw) throw new Error(`сцена ${sc.id} ще не реалізована`);
-  sc.draw(t, sc.t0, sc.t1);
-  coinWipe(t, barT(16));
-  flash(t, barT(15), CREAM, 14);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, H);
+  ctx.save(); sc.draw(t, sc.t0, sc.t1); ctx.restore();
+  // переходи, кожен свій
+  flash(t, barT(0), '#fff0c8', 8);
+  billStorm(t, barT(4));
+  flowerWipe(t, barT(8));
+  gearWipe(t, barT(12));
+  coinWipe(t, barT(16), .3);
+  flash(t, barT(24), CREAM, 9);
+  billStorm(t, barT(28), .28);
+  flash(t, barT(10), CREAM, 16); flash(t, barT(11), CREAM, 16); flash(t, barT(26), CREAM, 14);
   post(t);
 }

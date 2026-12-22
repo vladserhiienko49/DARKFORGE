@@ -77,7 +77,7 @@ function initTextures() {
     for (let i = 0; i < im.data.length; i += 4) {
       const v = rand(i * 0.013 + k * 91.7);
       im.data[i] = im.data[i + 1] = im.data[i + 2] = v > .5 ? 255 : 0;
-      im.data[i + 3] = Math.abs(v - .5) * 52;
+      im.data[i + 3] = Math.abs(v - .5) * 36;
     }
     g.putImageData(im, 0, 0); grain.push(c);
   }

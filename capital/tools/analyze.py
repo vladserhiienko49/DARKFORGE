@@ -22,6 +22,7 @@ fg = mask * S
 f = librosa.fft_frequencies(sr=sr)
 band = (f > 250) & (f < 3500)
 voc = fg[band].sum(0) / (S[band].sum(0) + 1e-9)
+vocr = np.convolve(voc, np.ones(4) / 4, "same")
 voc = np.convolve(voc, np.ones(15) / 15, "same")
 vt = librosa.frames_to_time(np.arange(len(voc)), sr=sr, hop_length=512)
 rms = librosa.feature.rms(y=y, hop_length=512)[0]
@@ -36,7 +37,8 @@ rec = librosa.segment.recurrence_matrix(feat, mode="affinity", sym=True)
 json.dump({"duration": dur, "tempo": float(np.atleast_1d(tempo)[0]), "beats": [round(float(b), 3) for b in beats],
            "onset_fps": sr / hop, "onset": [round(float(v), 3) for v in onset / onset.max()],
            "env_fps": sr / 512, "rms": [round(float(v), 4) for v in rms / rms.max()],
-           "bass": [round(float(v), 4) for v in bass / bass.max()], "voc": [round(float(v), 4) for v in voc]},
+           "bass": [round(float(v), 4) for v in bass / bass.max()], "voc": [round(float(v), 4) for v in voc],
+           "vocr": [round(float(v), 4) for v in vocr]},
           open(out / "analysis.json", "w"))
 fig, ax = plt.subplots(4, 1, figsize=(22, 13))
 for a, (t, v, n) in zip(ax, ((rt, rms, "гучність"), (rt, bass[:len(rt)], "бас"), (vt, voc, "вокал (оцінка)"))):

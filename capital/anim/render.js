@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SCRIPTS = ['anim/core.js', 'anim/characters.js', ...fs.readdirSync(path.join(ROOT, 'scenes')).filter(f => f.endsWith('.js')).sort().map(f => 'scenes/' + f), 'anim/timeline.js'];
+const SCRIPTS = ['anim/core.js', 'anim/characters.js', 'anim/kit.js', 'anim/capital.js', 'anim/vocal.js', 'anim/actors.js', ...fs.readdirSync(path.join(ROOT, 'scenes')).filter(f => f.endsWith('.js')).sort().map(f => 'scenes/' + f), 'anim/timeline.js'];
 
 (async () => {
   const b = await chromium.launch();
@@ -36,9 +36,9 @@ const SCRIPTS = ['anim/core.js', 'anim/characters.js', ...fs.readdirSync(path.jo
   } else {
     const [from, to, out] = args, f0 = Math.round(from * 30), f1 = Math.round(to * 30);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-',
-      '-ss', String(f0 / 30), '-t', String((f1 - f0) / 30), '-i', path.join(ROOT, 'audio/capital.mp3'),
-      '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p',
-      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      ...(process.env.VIDEO_ONLY ? ['-an'] : ['-ss', String(f0 / 30), '-t', String((f1 - f0) / 30), '-i', path.join(ROOT, 'audio/capital.mp3'), '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '320k']),
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-level', '4.2', '-g', '60', '-video_track_timescale', '15360', '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p',
+      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = f0; f < f1; f++) {
       const buf = Buffer.from(await grab(f / 30, 'image/jpeg'), 'base64');
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
