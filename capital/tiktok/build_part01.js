@@ -1,4 +1,6 @@
 // TikTok PART 1: node tiktok/build_part01.js   (з capital/)
+// node tiktok/build_part01.js sound : без звуку, під офіційний уривок «Капитал» 1:00 з бібліотеки TikTok
+// (пісня 19.15–79.52 с): гачок із телевізором, далі з першого слова синхронно з уривком.
 // Бере кадри з final/CAPITAL_FULL_FINAL.mp4; лише кадри з плашкою «КАПИТАЛ» рендерить заново,
 // з плашкою вище зони опису TikTok. Оригінали не змінюються.
 const { chromium } = require('playwright');
@@ -6,7 +8,9 @@ const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'PART_01');
 const SRC = path.join(ROOT, 'final/CAPITAL_FULL_FINAL.mp4'), MP3 = path.join(ROOT, 'audio/capital.mp3');
-const FIRST = 136, END = 2064, FPS = 30;               // 0:04.53 — 1:08.80
+const FPS = 30, LIB = process.argv[2] === 'sound';
+const SEG = LIB ? [[132, 236], [679, 2386]] : [[136, 2064]];  // кадри пісні [від, до)
+const FRAMES = SEG.flatMap(([a, z]) => Array.from({ length: z - a }, (_, i) => a + i));
 const WINDOWS = [[12.5, 16.5], [52.7, 54.1], [57.2, 58.8], [60.3, 61.7], [64.8, 66.5]];
 const stampY = t => (t < 54.5 && t > 50 ? 1270 : 1420); // перший вигук вище, щоб не закрити Маркса
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8')
@@ -56,23 +60,24 @@ const SCRIPTS = ['anim/core.js', 'anim/characters.js', 'anim/kit.js', 'anim/capi
   await b.close();
 
   // 3) склейка: кадри з готового файлу + замінені кадри; звук з оригінального треку
-  const N = 1080 * 1920 * 3 / 2, dur = (END - FIRST) / FPS;
-  const dec = spawn('ffmpeg', ['-v', 'error', '-i', SRC, '-vf', `trim=start_frame=${FIRST}:end_frame=${END},setpts=PTS-STARTPTS`, '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-'], { stdio: ['ignore', 'pipe', 'inherit'] });
-  const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', '1080x1920', '-r', '30', '-i', '-',
-    '-ss', String(FIRST / FPS), '-t', String(dur), '-i', MP3, '-map', '0:v', '-map', '1:a',
-    '-af', `afade=t=in:d=0.015,afade=t=out:st=${(dur - .08).toFixed(3)}:d=0.08`,
+  const N = 1080 * 1920 * 3 / 2, dur = FRAMES.length / FPS;
+  const pick = SEG.map(([a, z]) => `between(n\\,${a}\\,${z - 1})`).join('+');
+  const dec = spawn('ffmpeg', ['-v', 'error', '-i', SRC, '-vf', `select=${pick}`, '-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const sound = LIB ? ['-an'] : ['-ss', String(SEG[0][0] / FPS), '-t', String(dur), '-i', MP3, '-map', '0:v', '-map', '1:a',
+    '-af', `afade=t=in:d=0.015,afade=t=out:st=${(dur - .08).toFixed(3)}:d=0.08`, '-c:a', 'aac', '-b:a', '320k'];
+  const name = LIB ? 'CAPITAL_TikTok_PART1_nosound.mp4' : 'CAPITAL_TikTok_PART1.mp4';
+  const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', '1080x1920', '-r', '30', '-i', '-', ...sound,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-maxrate', '20M', '-bufsize', '40M', '-profile:v', 'high', '-level', '4.2', '-g', '60', '-video_track_timescale', '15360',
-    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
-    '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', path.join(OUT, 'CAPITAL_TikTok_PART1.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
-  let buf = Buffer.alloc(0), f = FIRST;
+    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', path.join(OUT, name)], { stdio: ['pipe', 'inherit', 'inherit'] });
+  let buf = Buffer.alloc(0), n = 0;
   for await (const chunk of dec.stdout) {
     buf = Buffer.concat([buf, chunk]);
     while (buf.length >= N) {
-      if (!enc.stdin.write(moved.get(f) || buf.subarray(0, N))) await new Promise(r => enc.stdin.once('drain', r));
-      buf = buf.subarray(N); f++;
+      if (!enc.stdin.write(moved.get(FRAMES[n]) || buf.subarray(0, N))) await new Promise(r => enc.stdin.once('drain', r));
+      buf = buf.subarray(N); n++;
     }
   }
   enc.stdin.end(); await new Promise((r, j) => enc.on('close', c => c ? j(new Error('ffmpeg ' + c)) : r()));
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log('frames written', f - FIRST, 'replaced', moved.size, [...moved.keys()].filter((k, i, a) => a[i - 1] !== k - 1 || a[i + 1] !== k + 1).join(','));
+  console.log('frames written', n, 'of', FRAMES.length, 'replaced', moved.size, [...moved.keys()].filter((k, i, a) => a[i - 1] !== k - 1 || a[i + 1] !== k + 1).join(','));
 })().catch(e => { console.error(e.message); process.exit(1); });
