@@ -13,6 +13,21 @@ function tvScreen(t, on) {
   if (noise > 0) for (let i = 0; i < 260; i++) { const f = Math.floor(t * 30); ctx.fillStyle = `rgba(${rand(i + f) > .5 ? '240,240,230' : '20,20,20'},${noise})`; ctx.fillRect(-260 + rand(i * 3 + f) * 520, -240 + rand(i * 7 + f) * 480, 90 * rand(i), 14); }
   for (let y = -240; y < 240; y += 12) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(-260, y + (t * 40) % 12, 520, 4); }
 }
+function tvArm(sx, sy, wx, wy, w0, w1, side, bend) {
+  const dx = wx - sx, dy = wy - sy, d = Math.hypot(dx, dy) || 1;
+  const ex = sx + dx * .5 + side * Math.abs(dy) / d * bend, ey = sy + dy * .5 + Math.abs(dx) / d * bend * .7, we = (w0 + w1) / 2;
+  const quad = (x0, y0, x1, y1, a, b) => {
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l;
+    return new Path2D(`M${x0 + nx * a / 2},${y0 + ny * a / 2} L${x1 + nx * b / 2},${y1 + ny * b / 2} L${x1 - nx * b / 2},${y1 - ny * b / 2} L${x0 - nx * a / 2},${y0 - ny * a / 2}Z`);
+  };
+  const joint = (x, y, r) => { const c = new Path2D(); c.arc(x, y, r, 0, 7); return c; };
+  const parts = [joint(sx, sy, w0 / 2), quad(sx, sy, ex, ey, w0, we), joint(ex, ey, we / 2), quad(ex, ey, wx, wy, we, w1 * .86)];
+  // спершу всі контури, потім заливка: рука суцільна, без "шарніра" на лікті
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = INK; parts.forEach(q => ctx.stroke(q)); ctx.fillStyle = NAVY; parts.forEach(q => ctx.fill(q)); ctx.restore();
+  for (const off of [-.2, .2]) line(`M${sx + off * w0},${sy} L${ex + off * we},${ey} L${wx + off * w1 * .86},${wy}`, 3, 'rgba(243,228,196,.22)');
+  line(`M${ex - we * .26},${ey - we * .1} q${we * .26},${we * .22} ${we * .52},0`, 4, 'rgba(243,228,196,.3)');
+  for (const k of [.66, .76, .86]) ell(lerp(ex, wx, k) + side * w1 * .2, lerp(ey, wy, k), 8, 8, GOLD, 3);
+}
 function s1(t, t0, t1) {
   const toss = 2.35, bonk = 2.8, land = 3.2, on = seg(t, land, land + .1), yank = 5.45;
   const push = eio(seg(t, 0, 5.4)), dive = ein(seg(t, 5.6, t1));
@@ -94,9 +109,9 @@ function s1(t, t0, t1) {
     if (reach > 0 && gone < 1) {
       const gx = who.x, gy = who.y, k = caught ? 1 : reach;
       for (const sd of [-1, 1]) {   // руки Капітала тягнуться з екрана
-        const x0 = TVX + sd * 210, y0 = TVY + 60, x1 = lerp(x0, gx + sd * 230 * who.s, k), y1 = lerp(y0, gy + 330 * who.s, k), w = 40 + 60 * who.s;
-        suitArm(x0, y0, (x0 + x1) / 2 + sd * 190 * k, (y0 + y1) / 2 + 150 * k, x1, y1, w);
-        hand(x1, y1 - 20, w / 92, -sd * (1.25 - .2 * Math.sin(t * 14) * (caught ? 0 : 1)), caught ? 'grip' : 'open', -sd, t);
+        const x0 = TVX + sd * 210, y0 = TVY + 60, x1 = lerp(x0, gx + sd * 250 * who.s, k), y1 = lerp(y0, gy + 330 * who.s, k), w = lerp(78, 60 + 130 * who.s, k);
+        tvArm(x0, y0, x1, y1, 78, w, sd, 150 * k);
+        hand(x1, y1 - 20, w / 100, -sd * (1.25 - .2 * Math.sin(t * 14) * (caught ? 0 : 1)), caught ? 'grip' : 'open', -sd, t);
       }
     }
     // монета: підкидання -> по коту -> у щілину

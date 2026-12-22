@@ -310,12 +310,13 @@ function torso(o) {
 }
 
 // Капітал цілком. o.arms = скільки рук уже з'явилось (0..4)
+const ARM_MAX = 440;
 function capital(o) {
   const t = o.t || 0, sung = visAt(t);   // коли є вокал, рот веде саме склад
   o = { ...o, vis: sung || o.vis };
   const sh = shoutAt(t);
   if (sh > 0 && o.body !== false) {
-    const up = (g, s) => ({ pose: 'fist', s: 1.45, rot: s * .25, x: lerp(g?.x ?? s * 440, s * 510, sh), y: lerp(g?.y ?? 220, -150, sh) });
+    const up = (g, s) => ({ pose: 'fist', s: 1.45, rot: s * .25, x: lerp(g?.x ?? s * 440, s * 505, sh), y: lerp(g?.y ?? 220, -40, sh), behind: sh > .5 });
     o.hl = up(o.hl, -1); o.hr = up(o.hr, 1); o.mood = 'sing'; o.spread = (o.spread || 0) + 34 * sh; o.sy = (o.sy || 1) * (1 + .05 * sh); o.shout = sh;
   }
   if (sung) { o.nod = (o.nod || 0) + sung.o * 10; o.brow = (o.brow || 0) + sung.o * 8; }
@@ -325,7 +326,10 @@ function capital(o) {
     // верхні руки: ліва підкидає монету, права тримає жезл-вишку
     let flipY = 0;
     const front = [];
-    const gest = (g, sx, sy) => { suitArm(sx, sy, g.cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, g.cy ?? (sy + g.y) / 2 + 190, g.wx ?? g.x, g.wy ?? g.y + 70); front.push(() => { if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); }); };
+    const gest = (g0, sx, sy) => {
+      let g = g0; const wx = g.wx ?? g.x, wy = g.wy ?? g.y + 70, d = Math.hypot(wx - sx, wy - sy);
+      if (d > ARM_MAX) { const q = 1 - ARM_MAX / d, mx = (sx - wx) * q, my = (sy - wy) * q; g = { ...g, x: g.x + mx, y: g.y + my, wx: wx + mx, wy: wy + my }; }
+      suitArm(sx, sy, g.cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, g.cy ?? (sy + g.y) / 2 + 190, g.wx ?? g.x, g.wy ?? g.y + 70); (g.behind ? f => f() : f => front.push(f))(() => { if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); }); };
     if (body && o.hl) gest(o.hl, -220, 390);
     if (body && !o.hl && k(0) > 0) {
       const toss = Math.sin(clamp((((t - DROP) / (BEAT * 2)) % 1 + 1) % 1) * Math.PI); flipY = toss;
@@ -364,7 +368,7 @@ function capital(o) {
       }
     }
     front.forEach(f => f());
-  }, o.sy);
+  }, (o.s || 1) * (o.sy || 1));
 }
 
 // Механічна свиня-скарбничка. (0,0) = центр тулуба
