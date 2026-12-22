@@ -24,7 +24,7 @@ function p8(t) {
   const out = eio(seg(t, 95.22, 96.2)), along = eio(seg(t, 96.0, 96.45)) * (1 - eio(seg(t, 96.45, 96.9)));
   const v = singAt(t);
   const [qx, qy, qz, qr] = shots(t, [[95.22, 330, 930, 2.3, -.08, .06], [95.72, 300, 1330, 1.55, .06, .05], [96.3, 250, 1400, 1.5, -.07], [96.65, 390, 1440, 1.3, .06], [97.2, 740, 1500, 1.34, -.06], [97.9, 540, 960, 1, .02], [98.5, 540, 1150, .93, -.02]], .3);
-  cam(qx, qy, qz * (1 + .012 * pulse(t)), qr + .012 * Math.sin((t - 95.2) * 3), () => {
+  cam(qx, qy, qz, qr + .012 * Math.sin((t - 95.2) * 3), () => {
     skyBg('#3a1420', '#8e1f3a', '#d9704a', '#f6c98a'); burst(560, 700, t * .08, 'rgba(255,220,150,.18)', 26); halftone(-500, -500, 2100, 2900);
     for (const x of [-140, 40, 1040, 1220]) { rect(x - 46, -300, 92, 1200, lg(x - 46, 0, x + 46, 0, '#d9b98c', '#fdf0d0', '#a98a60'), 9); rect(x - 70, 870, 140, 50, '#d9b98c', 9); }
     for (const s of [-1, 1]) path(`M${540 + s * 800},-300 H${540 + s * 420} Q${540 + s * 470},300 ${540 + s * 560},560 Q${540 + s * 640},380 ${540 + s * 800},640Z`, DRED, 10);
@@ -33,17 +33,20 @@ function p8(t) {
     path('M420,884 H700 L1240,2100 H-160Z', '#8e1f1d', 9); path('M452,884 H668 L1100,2100 H-20Z', RED, 4);
     const domino = p => eio(seg(t, 98.5 + p * .34, 98.78 + p * .34));
     const guest = q => courtier(q.x, q.y, q.s, q.kind, t, { i: q.i, bow: domino(q.p), ticket: q.i % 2 === 0, look: q.x < 540 ? 1 : -1, happy: domino(q.p) > .5 });
+    chaos(t, { seed: 8, cx: qx, cy: qy, y0: -300, y1: 760, kinds: ['airship', 'brolly', 'pigChute', 'clock', 'megaphone', 'sofa', 'plane', 'toilet'], layers: [[.4, 9, .3, false], [.7, 4, .42, true]] });
+    circusBack(t);
     for (let i = QUEUE.length - 1; i > 2; i--) guest(QUEUE[i]);
     for (let i = QUEUE2.length - 1; i > 1; i--) guest(QUEUE2[i]);
+    circusMid(t);
     // Капітал угорі: байдужий, поправляє запонку
     const c = { x: 580, y: 360 - 5 * pulse(t), s: .5 };
     const flick = hit(t, 98.46, 7), fiddle = Math.sin(t * 7) * 14;
     // нога й манжет
     for (const sd of [-1, 1]) path(`M${580 + sd * 6},780 L${580 + sd * 130},780 L${590 + sd * 118},945 L${590 + sd * 14},945Z`, lg(450, 0, 710, 0, '#5b4872', NAVY, '#1d1726'), 10); line('M515,800 L528,930 M648,800 L652,930', 4, 'rgba(243,228,196,.35)');
     at(800, 1330, .55, .05, () => bigBoot(0, 0, t));
-    capital({ t, ...c, arms: 0, hl: { x: -200, y: 470 - 50 * flick, pose: 'fist', rot: -1.45, s: 1.6, cx: -470, cy: 620 }, hr: { x: 100 + fiddle, y: 370 - 70 * flick, pose: 'pinch', rot: -2.0, s: 1.4, cx: 500, cy: 560 },
+    capital({ t, ...c, arms: 0, hl: { x: -200, y: 530 - 50 * flick, pose: 'fist', rot: -1.45, s: 1.6, cx: -470, cy: 620 }, hr: { x: 100 + fiddle, y: 440 - 70 * flick, pose: 'pinch', rot: -2.0, s: 1.4, cx: 500, cy: 560 },
       sing: v, mood: 'smug', lid: .5 - .2 * flick, brow: 22 + 20 * flick, pitch: -.2, look: [.7, t > 98.46 ? .9 : -.25], tilt: -.06, nod: 6 * v });
-    { const [ux, uy] = CP(c, 0, 470 - 50 * flick); ell(ux + 4 + fiddle * .5, uy, 13, 13, GOLDL, 4); sparkle(ux + 4, uy - 6, 24, t, 3); }
+    { const [ux, uy] = CP(c, 0, 530 - 50 * flick); ell(ux + 4 + fiddle * .5, uy, 13, 13, GOLDL, 4); sparkle(ux + 4, uy - 6, 24, t, 3); }
     bigBoot(590 - 4 * flick, 1372 - 22 * flick, t);
     // спалах софіта на носку
     sparkle(290, 1262, 34, t, 1); sparkle(520, 1080, 22, t, 2);
@@ -51,6 +54,7 @@ function p8(t) {
     // оксамитовий канат
     for (const x of [60, 250]) { rect(x - 12, 1360, 24, 200, GOLD, 8, 10); ell(x, 1356, 26, 26, GOLDL, 7); ell(x, 1566, 46, 14, GOLD2, 7); }
     line('M60,1372 Q155,1452 250,1372', 30); line('M60,1372 Q155,1452 250,1372', 16, DRED);
+    circusFront(t);
     // міністр старанно полірує носок язиком
     const lick = eio(seg(t, 96.15, 96.5)), rub = Math.sin(t * 13) * 30 * seg(t, 96.45, 96.55);
     if (lick > 0) { const mx = lerp(-220, 95, lick) + rub * .4, my = 1520, hx = mx + 46, hy = 1300;
@@ -221,8 +225,9 @@ function p9(t) {
   else { const k = eio(seg(t, 111.6, 112.2)) * (1 - eio(seg(t, 112.75, 113.2))); cy = lerp(960, 1180, k); z = lerp(1, 1.55, k); }
   if (t >= 103.07 && t < 106.76) [cx, cy, z, rot] = shots(t, [[103.07, 540, 950, 1.3, -.09], [103.55, 520, 900, 1.0, .02], [104.35, 620, 800, 1.2, .07], [105.28, 540, 850, 1.34, -.05], [105.74, 430, 1060, 1.22, .06], [106.2, 540, 900, 1.08, 0]], .24);
   else if (D) [cx, cy, z, rot] = shots(t, [[106.76, 540, 1000, .9, .08], [107.2, 540, 930, 1.1, -.04], [107.72, 640, 860, 1.24, .05], [108.2, 540, 960, 1.04, 0]], .22);
-  cam(cx, cy, z * (1 + .01 * pulse(t)), rot, () => {
+  cam(cx, cy, z, rot, () => {
     if (t < 103.07) studio(t); else if (t < 106.76) setBillboard(t); else if (t < 110.69) setCatwalk(t); else setFlight(t);
+    adBack(t, cx, cy);
     const low = E || F, lk = eio(seg(t, 108.7, 109.0));
     const c = { x: lerp(560, 560, lk), y: lerp(820, 730, lk) - 8 * pulse(t), s: lerp(.66, .62, lk) };
     // стан Капітала

@@ -136,6 +136,22 @@ function rover(x, y, s, t, rot = 0) {
   });
 }
 // придворні: 0 міністр, 1 король, 2 генерал, 3 банкір, 4 оратор. (0,0) = ступні, зріст ~430
+// голова міністра/вождя (центр у 0,0)
+function courtierHead(kind, i, o = {}) {
+  const skin = [SKIN, SKINL, SKIN2][i % 3];
+  ell(0, 0, 62, 68, skin, 8); soft(30, 10, 34, 56, DARK, .4);
+  const lk = o.look ?? 0, happy = o.happy;
+  for (const sd of [-1, 1]) { if (happy) line(`M${sd * 24 - 12},-8 q12,-16 24,0`, 6); else { ell(sd * 24, -10, 13, 14, '#fff6e4', 4); ell(sd * 24 + lk * 5, -8, 6, 6, INK, 0); } }
+  ell(0, 8, 13, 16, SKIN2, 5);
+  if (o.tongue) { path('M-24,30 Q0,56 24,30Z', '#57161a', 5); } else line(`M-22,36 q22,${o.sad ? -12 : 16} 44,0`, 6);
+  if (i % 3 === 0) path('M0,22 C-18,12 -42,16 -46,34 C-28,24 -12,34 0,28 C12,34 28,24 46,34 C42,16 18,12 0,22Z', HAIRD, 3);
+  if (kind === 4) path('M-30,44 Q0,120 30,44 Q0,66 -30,44Z', '#8a8078', 5);
+  if (kind === 0) { rect(-44, -128, 88, 72, INK, 6, 8); rect(-66, -66, 132, 14, INK, 4, 6); rect(-44, -86, 88, 14, RED, 0); }
+  else if (kind === 1) { path('M-52,-54 L-62,-126 L-28,-92 L0,-138 L28,-92 L62,-126 L52,-54Z', GOLD, 6); ell(0, -74, 9, 9, RED, 3); }
+  else if (kind === 2) { path('M-62,-48 Q-62,-112 0,-112 Q62,-112 62,-48Z', '#2f5238', 6); rect(-68, -56, 136, 16, INK, 0, 6); star(0, -82, 18, GOLD); }
+  else if (kind === 3) { path('M-60,-30 Q-64,-76 0,-72 Q64,-76 60,-30 Q40,-58 0,-56 Q-40,-58 -60,-30Z', '#b9b0a4', 5); ell(24, -10, 22, 22, null, 5); line('M44,0 q16,30 -4,60', 3, GOLD); }
+  else { path('M-58,-20 Q-70,-80 0,-72 Q70,-80 58,-20 Q30,-52 0,-48 Q-30,-52 -58,-20Z', '#c8672c', 5); }
+}
 function courtier(x, y, s, kind, t, o = {}) {
   const bow = o.bow || 0, i = o.i || 0, kneel = o.kneel || 0;
   at(x, y, s, 0, () => {
@@ -150,21 +166,7 @@ function courtier(x, y, s, kind, t, o = {}) {
       else if (kind === 2) { for (let k = 0; k < 9; k++) star(-56 + (k % 3) * 26, -128 + Math.floor(k / 3) * 30, 14, k % 2 ? GOLD : '#d9d4c8'); line('M-66,-168 h44 M22,-168 h44', 22, GOLD); }
       else if (kind === 3) { line('M-40,-70 Q0,-30 44,-70', 7, GOLD, [8, 7]); ell(48, -70, 16, 16, GOLD, 4); for (const k of [-126, -100, -74]) ell(0, k, 6, 6, GOLDL, 2); }
       else { path('M-60,-168 L60,-12 L30,6 L-80,-140Z', RED, 5); ell(6, -82, 17, 17, GOLD, 4); }
-      at(0, -234, 1, 0, () => {
-        const skin = [SKIN, SKINL, SKIN2][i % 3];
-        ell(0, 0, 62, 68, skin, 8); soft(30, 10, 34, 56, DARK, .4);
-        const lk = o.look ?? 0, happy = o.happy;
-        for (const sd of [-1, 1]) { if (happy) line(`M${sd * 24 - 12},-8 q12,-16 24,0`, 6); else { ell(sd * 24, -10, 13, 14, '#fff6e4', 4); ell(sd * 24 + lk * 5, -8, 6, 6, INK, 0); } }
-        ell(0, 8, 13, 16, SKIN2, 5);
-        if (o.tongue) { path('M-24,30 Q0,56 24,30Z', '#57161a', 5); } else line(`M-22,36 q22,${o.sad ? -12 : 16} 44,0`, 6);
-        if (i % 3 === 0) path('M0,22 C-18,12 -42,16 -46,34 C-28,24 -12,34 0,28 C12,34 28,24 46,34 C42,16 18,12 0,22Z', HAIRD, 3);
-        if (kind === 4) path('M-30,44 Q0,120 30,44 Q0,66 -30,44Z', '#8a8078', 5);
-        if (kind === 0) { rect(-44, -128, 88, 72, INK, 6, 8); rect(-66, -66, 132, 14, INK, 4, 6); rect(-44, -86, 88, 14, RED, 0); }
-        else if (kind === 1) { path('M-52,-54 L-62,-126 L-28,-92 L0,-138 L28,-92 L62,-126 L52,-54Z', GOLD, 6); ell(0, -74, 9, 9, RED, 3); }
-        else if (kind === 2) { path('M-62,-48 Q-62,-112 0,-112 Q62,-112 62,-48Z', '#2f5238', 6); rect(-68, -56, 136, 16, INK, 0, 6); star(0, -82, 18, GOLD); }
-        else if (kind === 3) { path('M-60,-30 Q-64,-76 0,-72 Q64,-76 60,-30 Q40,-58 0,-56 Q-40,-58 -60,-30Z', '#b9b0a4', 5); ell(24, -10, 22, 22, null, 5); line('M44,0 q16,30 -4,60', 3, GOLD); }
-        else { path('M-58,-20 Q-70,-80 0,-72 Q70,-80 58,-20 Q30,-52 0,-48 Q-30,-52 -58,-20Z', '#c8672c', 5); }
-      });
+      at(0, -234, 1, 0, () => courtierHead(kind, i, o));
     });
     if (o.ticket) at(-78, -leg - 80, 1, -.2 + .1 * Math.sin(t * 3 + i), () => { rect(-30, -20, 60, 40, CREAM, 5, 6); text(String(100 + i * 37 % 899), 0, 2, 22); });
   });

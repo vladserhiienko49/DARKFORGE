@@ -25,7 +25,7 @@ function gearRing(i, t, d) {
 function tunnel(t) {
   const u = seg(t, 69.36, 70.72), fly = u * .9 + u * u * .7;
   ctx.fillStyle = rg(540, 900, 40, 1400, '#ffe9b0', '#d9704a', '#5d2440', '#1c1020'); ctx.fillRect(0, 0, W, H);
-  cam(540, 960, 1 + .05 * pulse(t), .5 * eio(u) - .12, () => {
+  cam(540, 960, 1, .5 * eio(u) - .12, () => {
     burst(540, 900, t * .5, 'rgba(255,230,170,.16)', 24);
     const N = 7, rings = Array.from({ length: N }, (_, i) => [i, ((i / N - fly) % 1 + 1) % 1]).sort((a, b) => b[1] - a[1]);
     let shown = false;
@@ -59,7 +59,7 @@ function belt(x, y, w, rot, t, seed, k = 1) {
 function p2(t) {
   const u = t - 70.72, sc = u * 1150 + 260 * u * u;
   const [cx0, cy0, cz, cr] = shots(t, [[70.72, 540, 960, 1.04, -.1], [72.1, 540, 1010, .9, .12], [72.63, 540, 880, 1.2, -.16], [73.57, 540, 970, .95, .1]]);
-  cam(cx0, cy0, cz * (1 + .02 * pulse(t)), cr + .07 * Math.sin(u * 2.4), () => {
+  cam(cx0, cy0, cz, cr + .07 * Math.sin(u * 2.4), () => {
     ctx.fillStyle = lg(0, 0, 0, H, '#f08a8a', '#7a2a6a', '#2b1648', '#1c1020'); ctx.fillRect(-300, -300, 1700, 2500);
     // щілина нагорі
     glow(540, -40, 640, '255,224,160', .85); rect(300, 30, 480, 70, '#fff6cc', 12, 35);
@@ -124,13 +124,13 @@ function mintItem(i, x, t, hit1, hit2) {
 }
 function p3(t) {
   const u = t - 74.53, up = ein(seg(t, 78.02, 78.34));
-  let punch = 0; for (const h of STAMPS) punch += .05 * hit(t, h, 8);
   const [mx0, my0, mz, mr] = shots(t, [[74.53, 540, 960, 1, 0], [75.48, 480, 1180, 1.3, -.09], [76.43, 640, 640, 1.2, .08], [76.95, 540, 960, .94, 0], [77.38, 540, 1240, 1.38, .1], [77.86, 540, 940, 1.04, -.03]], .2);
-  cam(mx0 + 16 * Math.sin(u * 1.4), my0 - up * 300, mz * (1 + punch), mr + .012 * Math.sin(u * 2), () => {
+  cam(mx0 + 16 * Math.sin(u * 1.4), my0 - up * 300, mz, mr + .012 * Math.sin(u * 2), () => {
     skyBg('#2b1648', '#5d3a50', '#9a5328', '#6b4a33'); burst(540, 560, t * .12, 'rgba(255,190,90,.14)', 24); halftone(-500, -500, 2100, 2900);
     for (const [x, y, r, d] of [[60, 300, 170, 1], [1030, 250, 140, -1], [1000, 930, 110, 1], [60, 1010, 130, -1]]) gear(x, y, r, 18, d * t * .9, d > 0 ? BRASS : STEEL, 8);
     for (const x of [40, 960]) { rect(x, -200, 90, 1700, lg(x, 0, x + 90, 0, '#5b6870', '#9aa7ad', '#3a4248'), 8); rivets(Array.from({ length: 14 }, (_, i) => [x + 45, -100 + i * 120]), 10); }
     for (const [y, dir, i] of [[300, 1, 0], [640, -1, 2]]) belt(540, y, 1500, dir * .04, t * dir, i, .62);
+    mintBack(t, mx0, my0);
     for (let i = 0; i < 6; i++) { let j = 0; for (const h of STAMPS) j = Math.max(j, hit(t, h + .02 * i, 7)); courtier(150 + (i % 3) * 70 + (i > 2 ? 640 : 0), 1020 - (i % 3) * 34 - j * 90, .34, i % 5, t + i, { i, look: i > 2 ? -1 : 1, happy: j > .3 }); }
     // конвеєр
     rect(-300, 1450, 1700, 110, '#3a3440', 10, 55);
@@ -173,7 +173,7 @@ function p4(t) {
   const pull = eio(seg(t, 78.34, 80.6)), snap = back(seg(t, 82.15, 82.45)), point = seg(t, 83.55, 83.8);
   const z = lerp(1.5, 1, pull) + .1 * snap + .12 * eio(point);
   const [bx, by, bz, br] = shots(t, [[78.34, 540, 760, 1.55, .06], [79.3, 540, 990, .98, -.04], [80.25, 640, 1180, 1.34, -.08], [81.2, 470, 830, 1.22, .07], [82.15, 540, 900, 1.1, 0], [83.3, 520, 1090, 1.2, 0]], .3);
-  cam(bx, by, bz * (1 + .012 * pulse(t)), br + .012 * Math.sin((t - 78.34) * 1.3), () => {
+  cam(bx, by, bz, br + .012 * Math.sin((t - 78.34) * 1.3), () => {
     skyBg('#3f7ab0', '#7fc0d8', '#f6c98a', '#f08a8a'); halftone(-500, -500, 2100, 2900);
     // «сонце» — щілина скарбнички, і ледь помітний порцеляновий шов
     glow(830, 320, 330, '255,240,190', .9); ell(830, 320, 120, 120, '#fff6cc', 8); rect(766, 306, 128, 28, INK, 0, 14);

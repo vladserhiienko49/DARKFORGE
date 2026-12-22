@@ -57,6 +57,7 @@ function p5(t) {
       skyBg('#2b6a9a', '#7fc0d8', '#f6d58a', '#d9a86a'); burst(540, 520, t * .14, 'rgba(255,240,190,.22)', 26); halftone(-500, -500, 2100, 2900);
       for (let i = 0; i < 6; i++) cloud(((rand(i + 9) * 1500 + t * 70) % 1500) - 200, 110 + rand(i + 3) * 420, .5);
       skyline(880, t, t * 30, 41, '#8a6a9a', '#a07aa8', 90, 300, 90);
+      seaBack(t, cx, cy);
       for (let i = 0; i < 5; i++) { const q = seg(t, 84.0 + i * .5, 85.6 + i * .5); if (q > 0 && q < 1) balloon(i % 2 ? 900 + i * 20 : 190 - i * 14, lerp(900, -100, q), .5, t, i + 2); }
       const lvl = lerp(830, 1010, drink);
       const sea = y => `M-500,${y} q85,-34 170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 t170,0 V1600 H-500Z`;
@@ -80,6 +81,7 @@ function p5(t) {
     ctx.save(); ctx.translate(0, (1 - slide) * 900); ctx.translate(540, 1440); ctx.scale(z, z); ctx.translate(-cx, -cy);
     burst(520, 1420, -t * .5, 'rgba(255,200,120,.2)', 22);
     for (let i = 0; i < 9; i++) speedStreak(i, t);
+    feastBack(t);
     const hx = 318, hy = 1310, hs = 1.12;
     if (!drinking) {
       const b = cityBite(t, hx, hy, hs);
