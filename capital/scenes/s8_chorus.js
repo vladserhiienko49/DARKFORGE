@@ -28,24 +28,21 @@ function s8(t, t0, t1) {
     skyline(1560, t, u * 20, 31, '#4a2a5a', '#5d3a6a', 220, 620, 112);
     garden(t, t0, 1690, 9, 3, 1.15);
     const sway = Math.sin((t - DROP) / BAR * Math.PI);
-    const y = lerp(2500, 905, rise) + 16 * pulse(t);
-    pig(590 + sway * 20, y + 800 - 60 * Math.abs(Math.sin((t - barT(27)) * 14)) * hit(t, barT(27), 2.5), .84, t, { walk: t * 7, rot: .12 * hit(t, barT(27), 3) * Math.sin((t - barT(27)) * 15) });
-    capital({ t, x: 540 + sway * 34, y: y - 40 * Math.abs(sway), s: .74, sing: v, mood: 'sing', lid: v > .6 ? .55 : .2, brow: v * 24 + 8 * pulse(t), tilt: sway * .09, nod: 16 * v, spread: 20 * pulse(t), fan: .09 * sway, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
-    garden(t, t0 + BEAT * 2, 2010, 8, 11, 1.0);
-    // Робітник: стрибки по квітах -> Капітал ловить і жонглює ним -> запускає феєрверком
-    const catchAt = barT(25), flyAt = barT(27), hx = 540 + sway * 34 - .74 * 470, hy = y - 40 * Math.abs(sway) + .74 * 140 - 130;
-    let wx, wy, wr = 0, ws = .3, hop = beatPhase(t);
-    if (t < catchAt - BEAT) { wx = 150 + 60 * Math.sin(u * 3); wy = 1650 - Math.sin(hop * Math.PI) * 330; wr = Math.floor((t - DROP) / BEAT) % 2 ? hop * Math.PI * 2 : 0; coin(wx, 1860, 80, 0); }
-    else if (t < catchAt) { const q = seg(t, catchAt - BEAT, catchAt), x0 = 150 + 60 * Math.sin((catchAt - BEAT - t0) * 3); wx = lerp(x0, hx, q); wy = lerp(1650, hy, q) - Math.sin(q * Math.PI) * 420; wr = -q * Math.PI * 4; }
-    else if (t < flyAt) { const q = ((t - catchAt) / (BEAT * 2)) % 1, h = Math.sin(q * Math.PI); wx = hx + Math.sin(q * Math.PI * 2) * 60; wy = hy - h * 520; wr = eio(q) * Math.PI * 2 * (Math.floor((t - catchAt) / (BEAT * 2)) % 2 ? -1 : 1); ws = .26; }
-    else { const q = seg(t, flyAt, t1), e = eout(q); wx = lerp(hx, 900, e) + Math.sin(q * 14) * 80 * (1 - q); wy = lerp(hy, 260, e); wr = q * Math.PI * 6; ws = .3; }
-    const inHand = t >= catchAt && t < flyAt;
-    at(wx, wy, 1, wr, () => { if (t >= flyAt) rocket(0, 190, .9, 0, t); worker({ t, x: 0, y: 0, s: ws, squash: .14 * pulse(t, 9), mouth: 'o', open: .55 + .3 * pulse(t), brow: 30, look: [.4, -1], hat: 130 * Math.sin(hop * Math.PI), legs: t * 18,
-      arms: inHand || t >= flyAt ? [{ h: [-420, -170], pose: 'open' }, { h: [420, -170], pose: 'open' }] : [{ h: [-430, 120 - 260 * Math.sin(hop * Math.PI)], pose: 'fist' }, { h: [430, 120 - 260 * Math.sin(hop * Math.PI)], pose: 'thumb' }] }); });
-    boom(hx, hy + 60, t, catchAt, { kind: 'conf', n: 24, v: 620 });
+    const y = lerp(2500, 930, rise) + 16 * pulse(t);
+    const beat = Math.floor((t - DROP) / BEAT), pose = back(clamp(beatPhase(t) * 1.5 + (beat % 2)));
+    const G = [[[-520, -60, 'open', -.55], [520, -60, 'open', .55]], [[-420, 250, 'fist', -.3], [500, -90, 'point', .15]], [[-500, -90, 'point', -.15], [420, 250, 'thumb', .2]], [[-530, 90, 'open', -1], [530, 90, 'open', 1]]][Math.floor(beat / 2) % 4];
+    const g = (a, sx) => ({ x: lerp(sx * 380, a[0], pose), y: lerp(240, a[1], pose), pose: a[2], rot: a[3], s: 1.35, flip: a[2] === 'thumb' ? -sx : sx });
+    pig(590 + sway * 20, y + 870 - 60 * Math.abs(Math.sin((t - barT(27)) * 14)) * hit(t, barT(27), 2.5), .9, t, { walk: t * 7, rot: .12 * hit(t, barT(27), 3) * Math.sin((t - barT(27)) * 15) });
+    capital({ t, x: 540 + sway * 24, y: y - 40 * Math.abs(sway), s: .84, sing: v, hl: g(G[0], -1), hr: g(G[1], 1), mood: 'sing', lid: v > .6 ? .55 : .2, brow: v * 24 + 8 * pulse(t), tilt: sway * .09, nod: 16 * v, spread: 20 * pulse(t), fan: .09 * sway, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
+    garden(t, t0 + BEAT * 2, 2060, 8, 11, .9);
+    // Робітник: один кульбіт по дузі над квітами
+    const w0 = barT(26), k2 = seg(t, w0, w0 + BEAT * 4);
+    if (k2 > 0 && k2 < 1) at(lerp(-200, 1300, k2), 1560 - Math.sin(k2 * Math.PI) * 420, 1, k2 * Math.PI * 4, () => worker({ t, x: 0, y: 0, s: .24, mouth: 'o', open: .7, brow: 30, hat: 170 * Math.sin(k2 * Math.PI), legs: t * 18, arms: [{ h: [-420, -170], pose: 'open' }, { h: [420, -170], pose: 'open' }] }));
+    boom(100, 1500, t, w0, { kind: 'conf', n: 24, v: 620 });
+    const flyAt = barT(27);
     for (let i = 0; i < 4; i++) skyRocket(t, barT(24) + BEAT * (i * 3 + 1), 540 + (i % 2 ? 130 : -130), y - 420, i % 2 ? 930 : 150, 180 + i * 90, i + 2);
-    for (const [bt, x, by] of [[barT(25) + BEAT * 2, 1000, 1350], [barT(26), 80, 1400], [flyAt, 1000, 1150], [flyAt, 90, 1000]]) boom(x, by, t, bt, { kind: 'mix', n: 26, v: 1000, s: 1.2 });
-    for (let i = 0; i < 26; i++) { const q = (u * .28 + rand(i + 2)) % 1; bill(rand(i + 9) * 1300 - 100 + Math.sin(u * 2 + i) * 50, -250 + q * 2300, .42 + rand(i) * .3, q * 8 + i, q * 14 + i); }
+    for (const [bt, x, by] of [[barT(25) + BEAT * 2, 1000, 1350], [barT(26), 80, 1400], [flyAt, 1040, 1450], [flyAt, 40, 1350]]) boom(x, by, t, bt, { kind: 'mix', n: 20, v: 650 });
+    for (let i = 0; i < 26; i++) { const q = (u * .28 + rand(i + 2)) % 1; bill((i % 2 ? 930 : -60) + rand(i + 9) * 210 + Math.sin(u * 2 + i) * 30, -250 + q * 2300, .42 + rand(i) * .3, q * 8 + i, q * 14 + i); }
   });
 }
 function s9(t, t0, t1) {
@@ -59,23 +56,27 @@ function s9(t, t0, t1) {
     for (let i = 0; i < 16; i++) { const q = (u * (.07 + rand(i) * .05) + rand(i + 3)) % 1; wpig(rand(i + 6) * 1200 - 60 + Math.sin(u * 2 + i) * 50, 2100 - q * 2400, .3 + rand(i + 1) * .2, t, i, Math.sin(u + i) * .2); }
     for (let i = 0; i < 4; i++) { const a = u * .7 + i * 1.571; koi(540 + Math.cos(a) * 460, 900 + Math.sin(a) * 620, .72, t, i, a + Math.PI / 2); }
     skyline(1800, t, -u * 24, 41, '#2b4a6a', '#3a5a7a', 140, 420, 112);
-    // Капітал унизу диригує
-    const sway = Math.sin((t - DROP) / BAR * Math.PI);
-    pig(580, 1780, .56, t); capital({ t, x: 540 + sway * 26, y: 1240, s: .48, sing: v, mood: 'sing', lid: v > .6 ? .55 : .2, brow: v * 24, look: [sway, -1], tilt: sway * .1, nod: 14 * v, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
-    // Робітник на крилатій скарбничці
-    const a = u * 1.25 - .5, wx = 540 + Math.sin(a) * 300, wy = 560 + Math.sin(a * 2) * 190 + Math.sin(t * 6) * 14, bank = Math.cos(a) * .25;
-    const loop = eio(seg(t, barT(29), barT(29) + BEAT * 3)) * Math.PI * 2 + eio(seg(t, barT(30) + BEAT, barT(30) + BEAT * 3)) * Math.PI * 2;
-    at(wx, wy, 1, bank + loop, () => { wpig(0, 90, 1.5, t, 1); worker({ t, x: -20, y: -130, s: .4, tilt: -bank * .6, mouth: 'o', open: .7, brow: 40, worry: -1, look: [Math.cos(a), 0], hat: 70 + 30 * Math.sin(t * 9), arms: false, legs: t * 14 }); arm(-112, 26, -96, 96, { w: 40, len: 66, bend: 1, pose: 'grip', flip: 1, rot: 2.6 }); arm(72, 26, 176, -96 + 30 * Math.sin(t * 9), { w: 40, len: 80, bend: 1, pose: 'open' }); });
+    for (let i = 0; i < 4; i++) skyRocket(t, barT(28) + BEAT * (i * 4 + 1), 300 + i * 160, 1500, 140 + ((i * 431) % 800), 250 + (i % 2) * 220, i + 7);
+    // Капітал — головний, диригує цирком
+    const sway = Math.sin((t - DROP) / BAR * Math.PI), beat = Math.floor((t - DROP) / BEAT), pose = back(clamp(beatPhase(t) * 1.6));
+    const up = beat % 2 ? 1 : 0;
+    pig(580, 1920, .86, t, { walk: t * 6 });
+    capital({ t, x: 540 + sway * 24, y: 1060 + 14 * pulse(t), s: .8, sing: v, mood: beat % 8 === 7 ? 'greed' : 'sing', lid: v > .6 ? .55 : .2, brow: v * 24 + 14 * pulse(t),
+      hl: { x: -500, y: up ? lerp(200, -110, pose) : lerp(-110, 200, pose), pose: up ? 'point' : 'open', rot: -.4, s: 1.35 }, hr: { x: 500, y: up ? lerp(-110, 200, pose) : lerp(200, -110, pose), pose: up ? 'open' : 'point', rot: .4, s: 1.35 },
+      look: [sway, -.3], tilt: sway * .1, nod: 16 * v, spread: 20 * barPulse(t, 3), fan: .08 * sway, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
+    // Робітник пролітає на крилатій скарбничці один раз
+    const wk = seg(t, barT(29), barT(29) + BAR * 1.1);
+    if (wk > 0 && wk < 1) { const wx = lerp(-250, 1330, wk), wy = 330 - Math.sin(wk * Math.PI * 2) * 130, loop = eio(seg(wk, .3, .7)) * Math.PI * 2;
+      at(wx, wy, .7, loop, () => { wpig(0, 90, 1.5, t, 1); worker({ t, x: -20, y: -130, s: .4, mouth: 'o', open: .7, brow: 40, hat: 80 + 30 * Math.sin(t * 9), arms: false, legs: t * 14 }); }); }
     // дві свинки таранять одна одну й сиплють монетами
-    for (const [bt, x, y] of [[barT(28) + BEAT * 3, 200, 1150], [barT(29) + BEAT * 2, 860, 330], [barT(30) + BEAT * 2, 220, 420], [barT(31) + BEAT, 850, 1250]]) {
-      const q = seg(t, bt - .7, bt); if (q > 0 && q < 1) for (const sd of [-1, 1]) wpig(x + sd * (1 - ein(q)) * 700, y - (1 - q) * 120 * sd, .85, t, sd, sd * (1 - q) * 1.5);
+    for (const [bt, x, y] of [[barT(28) + BEAT * 3, 90, 1500], [barT(29) + BEAT * 2, 940, 260], [barT(30) + BEAT * 2, 140, 300], [barT(31) + BEAT, 980, 1520]]) {
+      const q = seg(t, bt - .7, bt); if (q > 0 && q < 1) for (const sd of [-1, 1]) wpig(x + (1 - ein(q)) * 120 * sd, y + sd * (1 - ein(q)) * 650, .8, t, sd, sd * (1 - q) * 1.5);
       boom(x, y, t, bt, { kind: 'coin', n: 34, v: 950, s: 1.15 });
     }
     // кої вистрибує й ковтає свинку
     const kq = seg(t, barT(30), barT(30) + BAR), eat = barT(30) + BAR * .5;
-    if (kq > 0 && kq < 1) { const x = lerp(-300, 1350, kq), y = 1250 - Math.sin(kq * Math.PI) * 520; if (t < eat) wpig(lerp(800, 560, seg(t, barT(30), eat)), 720, .7, t, 9); koi(x, y, 2, t, 3, (kq - .5) * 1.6); }
-    boom(540, 730, t, eat, { kind: 'conf', n: 30, v: 700 });
-    for (let i = 0; i < 4; i++) skyRocket(t, barT(28) + BEAT * (i * 4 + 1), 300 + i * 160, 1500, 140 + ((i * 431) % 800), 250 + (i % 2) * 220, i + 7);
+    if (kq > 0 && kq < 1) { const x = lerp(-300, 1350, kq), y = 520 - Math.sin(kq * Math.PI) * 340; if (t < eat) wpig(lerp(800, 560, seg(t, barT(30), eat)), 170, .7, t, 9); koi(x, y, 1.4, t, 3, (kq - .5) * 1.6); }
+    boom(560, 180, t, eat, { kind: 'conf', n: 30, v: 700 });
     for (let i = 0; i < 6; i++) { const q = (u * (.13 + rand(i + 40) * .09) + rand(i + 42)) % 1; wpig(-250 + q * 1600, 1560 + rand(i + 44) * 300 + Math.sin(u * 3 + i) * 60, .55 + rand(i) * .3, t, i + 5, -.15); }
   });
   // фінал: скарбничка летить у камеру

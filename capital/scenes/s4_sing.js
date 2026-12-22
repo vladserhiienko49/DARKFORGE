@@ -22,13 +22,13 @@ function s4(t, t0, t1) {
     cam(540 + (cx - 540) * -.25, 960, 1.04, -rot * .8, () => harbor(t, u));
     const sway = Math.sin((t - DROP) / BAR * Math.PI);
     // Робітник осідлав ракету: дальня половина орбіти — за героєм, ближня — перед ним
-    const fly = barT(11) + BEAT * 2, ang = (t - t0) / (BAR * 2) * Math.PI * 2 - 1.9;
+    const fly = t0 + BAR * 1.15, ang = (t - t0) / (BAR * 2) * Math.PI * 2 - 1.9;
     const enter = eout(seg(t, t0, t0 + .9)), away = ein(seg(t, fly, fly + .7));
     const rp = tt => { const q = (tt - t0) / (BAR * 2) * Math.PI * 2 - 1.9; return [540 + Math.cos(q) * 485, 900 + Math.sin(q) * 520]; };
     const rider = () => {
       if (away >= 1) return;
       let [x, y] = rp(t); x = lerp(lerp(-300, x, enter), 1500, away); y = lerp(lerp(300, y, enter), 150, away);
-      const [nx, ny] = rp(t + .05), head = Math.atan2(ny - y, nx - x) + Math.PI / 2, rot = lerp(head, .9, away), sc = .95 + .3 * Math.sin(ang);
+      const [nx, ny] = rp(t + .05), head = Math.atan2(ny - y, nx - x) + Math.PI / 2, rot = lerp(head, .9, away), sc = .8 + .22 * Math.sin(ang);
       for (let i = 1; i < 7; i++) { const [px, py] = rp(t - i * .07); if (away <= 0 && enter >= 1) { ctx.save(); ctx.globalAlpha = .55 - i * .07; ell(px, py, 30 - i * 2, 30 - i * 2, CREAM, 0); ctx.restore(); } }
       at(x, y, sc, 0, () => {
         rocket(0, 0, 1.25, rot, t);
@@ -42,7 +42,7 @@ function s4(t, t0, t1) {
     capital({
       t, x: 540 + sway * 24, y: 850 + 12 * pulse(t), s: .9, sing: v,
       mood: shot === 1 && beatNo(t) % 8 > 5 ? 'greed' : 'sing', lid: v > .6 ? .5 : .2, brow: v * 22 + 6 * pulse(t),
-      look: away < 1 && enter >= 1 && shot !== 1 ? [Math.cos(ang), Math.sin(ang) * .6] : [sway * .8, 0], tilt: sway * .05 + .06 * knock, nod: 14 * v,
+      look: away < 1 && enter >= 1 && shot !== 1 ? [Math.cos(ang), Math.sin(ang) * .6] : shot === 1 ? [0, 0] : [sway * .8, 0], tilt: sway * .05 + .06 * knock, nod: 14 * v,
       singL: beatNo(t) % 4 < 2 ? v : v * .25, singR: beatNo(t) % 4 < 2 ? v * .25 : v, spread: 14 * v + 20 * knock, fan: .05 * v,
       pull: barPulse(t, 2), reelSpin: barPulse(t, 1.4),
     });
