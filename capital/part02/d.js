@@ -26,20 +26,18 @@ function p10(t) {
     for (let i = 0; i < 6; i++) { const q = ((t - 113.74) * (.34 + rand(i) * .12) + i / 6) % 1, sd = i % 2 ? 1 : -1; rocket(540 + sd * (400 + rand(i + 2) * 190) + Math.sin(q * 9 + i) * 26, lerp(2100, -300, q), .55 + rand(i + 4) * .3, sd * -.08, t + i); }
     for (let i = 0; i < 8; i++) skyRocket(t, 113.8 + i * BEAT, i % 2 ? 1000 : 80, 1700, [150, 930, 250, 820, 90, 990, 200, 880][i], 240 + (i % 3) * 190, i);
     const orbit = front => { for (let i = 0; i < 5; i++) { const a = t * 1.25 + i * 1.257, y = 250 + Math.sin(a) * 130; if ((Math.sin(a) >= 0) === front) satellite(540 + Math.cos(a) * 500, y, .5 + .16 * Math.sin(a), t, i); } };
-    orbit(false);
+    orbit(false); orbit(true); if (Math.sin(a + 3.1) >= 0) bitten();   // усе за Капітаном: корона й обличчя чисті
     const open = eout(seg(t, 113.74, 114.2)), long = seg(t, 114.3, 114.5) * (1 - seg(t, 114.75, 115.2));
     capital({ t, ...c, arms: 0,
       hl: { x: -430 - 80 * open, y: 200 - 210 * open + 30 * pulse(t), pose: 'open', rot: -.6, s: 1.35 },
       hr: reach > 0 ? { x: lerp(510, 320, reach), y: lerp(-10, 340, reach), pose: 'pinch', rot: lerp(.6, -.4, reach), s: 1.45, flip: -1 } : { x: 430 + 80 * open, y: 200 - 210 * open + 30 * pulse(t), pose: 'open', rot: .6, s: 1.35 },
       sing: v, mood: 'sing', lid: v > .6 ? .5 : .15, brow: 20 + 24 * v, pitch: -.8 * long, spread: 40 * long + 16 * pulse(t), fan: .06 * Math.sin(t * 2), look: reach > 0 ? [.9 * reach, .9 * reach] : [0, -.6 * long], nod: 6 * v, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
-    orbit(true);
     // космонавт ставить прапорець, його здмухує звуком
     const land = eout(seg(t, 114.2, 114.7)), blow = ein(seg(t, 115.25, 116.0));
     if (land > 0 && blow < 1) { const [fx, fy] = CP(c, -130, -555); const x = fx - 60 - blow * 500, y = lerp(-100, fy, land) - blow * 380;
       at(x, y, .9, blow * -7, () => { rect(-34, -10, 68, 86, '#e8e2d6', 7, 20); rect(-54, 0, 24, 60, STEEL, 6, 8); ell(0, -46, 46, 44, '#e8e2d6', 7); ell(8, -46, 30, 28, '#2f5f86', 5); line('M0,-58 q14,2 18,14', 5, '#fff'); for (const s of [-1, 1]) rect(s * 20 - 13, 70, 26, 40, '#e8e2d6', 6, 8); });
       if (t > 114.7) at(fx + 20 - blow * 200, fy + 60 - blow * 300, 1, -blow * 5, () => { line('M0,0 V-120', 8, CREAM); path(`M0,-120 q40,${-10 + Math.sin(t * 9) * 10} 84,0 v48 q-44,10 -84,0Z`, TEAL, 6); }); }
     if (Math.sin(a) >= 0 || reach > 0) orbiter();
-    if (Math.sin(a + 3.1) >= 0) bitten();
     for (let i = 0; i < 3; i++) { const q = ((t - 113.74) * .9 + i / 3) % 1; if (t < 115.6) { ctx.save(); ctx.globalAlpha = .24 * (1 - q); ell(540, 930, 120 + q * 760, 120 + q * 760, null, 14 * (1 - q)); ctx.restore(); } }
   });
 }
