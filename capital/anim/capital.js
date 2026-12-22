@@ -209,6 +209,7 @@ function head(o) {
   at(0, o.nod || 0, 1, o.tilt || 0, () => {
     ctx.save(); ctx.scale(Math.cos(sp), 1); centerFace(o); ctx.restore();
     earpieces(t); crown(t, o.build ?? 4);
+    horns(o.horns || 0, t); shades(o.shades || 0, t);
   });
 }
 
@@ -264,13 +265,21 @@ function torso(o) {
 
 // Капітал цілком. o.arms = скільки рук уже з'явилось (0..4)
 function capital(o) {
-  const t = o.t || 0;
+  const t = o.t || 0, sung = visAt(t);   // коли є вокал, рот веде саме склад
+  o = { ...o, vis: sung || o.vis };
+  const sh = shoutAt(t);
+  if (sh > 0 && o.body !== false) {
+    const up = (g, s) => ({ pose: 'fist', s: 1.45, rot: s * .25, x: lerp(g?.x ?? s * 440, s * 510, sh), y: lerp(g?.y ?? 220, -150, sh) });
+    o.hl = up(o.hl, -1); o.hr = up(o.hr, 1); o.mood = 'sing'; o.spread = (o.spread || 0) + 34 * sh; o.sy = (o.sy || 1) * (1 + .05 * sh); o.shout = sh;
+  }
+  if (sung) { o.nod = (o.nod || 0) + sung.o * 10; o.brow = (o.brow || 0) + sung.o * 8; }
   at(o.x, o.y, o.s || 1, o.rot, () => {
     const body = o.body !== false, arms = o.arms ?? 4, k = i => back(clamp(arms - i));
     const bt = beatPhase(t);
     // верхні руки: ліва підкидає монету, права тримає жезл-вишку
     let flipY = 0;
-    const gest = (g, sx, sy, cx, cy) => { suitArm(sx, sy, cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, cy ?? (sy + g.y) / 2 + 190, g.x, g.y + 70); if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); };
+    const front = [];
+    const gest = (g, sx, sy, cx, cy) => { suitArm(sx, sy, cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, cy ?? (sy + g.y) / 2 + 190, g.x, g.y + 70); front.push(() => { if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); }); };
     if (body && o.hl) gest(o.hl, -220, 390);
     if (body && !o.hl && k(0) > 0) {
       const toss = Math.sin(clamp((((t - DROP) / (BEAT * 2)) % 1 + 1) % 1) * Math.PI); flipY = toss;
@@ -308,6 +317,7 @@ function capital(o) {
         hand(hx + 44, hy + 16, .95, -1.35, 'grip', 1, t);
       }
     }
+    front.forEach(f => f());
   }, o.sy);
 }
 

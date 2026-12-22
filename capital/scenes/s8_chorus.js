@@ -36,9 +36,9 @@ function s8(t, t0, t1) {
     capital({ t, x: 540 + sway * 24, y: y - 40 * Math.abs(sway), s: .84, sing: v, hl: g(G[0], -1), hr: g(G[1], 1), mood: 'sing', lid: v > .6 ? .55 : .2, brow: v * 24 + 8 * pulse(t), tilt: sway * .09, nod: 16 * v, spread: 20 * pulse(t), fan: .09 * sway, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
     garden(t, t0 + BEAT * 2, 2060, 8, 11, .9);
     // Робітник: один кульбіт по дузі над квітами
-    const w0 = barT(26), k2 = seg(t, w0, w0 + BEAT * 4);
-    if (k2 > 0 && k2 < 1) at(lerp(-200, 1300, k2), 1560 - Math.sin(k2 * Math.PI) * 420, 1, k2 * Math.PI * 4, () => worker({ t, x: 0, y: 0, s: .24, mouth: 'o', open: .7, brow: 30, hat: 170 * Math.sin(k2 * Math.PI), legs: t * 18, arms: [{ h: [-420, -170], pose: 'open' }, { h: [420, -170], pose: 'open' }] }));
-    boom(100, 1500, t, w0, { kind: 'conf', n: 24, v: 620 });
+    const w0 = barT(25) - BEAT, k2 = seg(t, w0, w0 + BEAT * 4);
+    if (k2 > 0 && k2 < 1) at(lerp(-200, 1300, k2), 340 - Math.sin(k2 * Math.PI) * 170, 1, k2 * Math.PI * 4, () => worker({ t, x: 0, y: 0, s: .18, mouth: 'o', open: .7, brow: 30, hat: 170 * Math.sin(k2 * Math.PI), legs: t * 18, arms: [{ h: [-420, -170], pose: 'open' }, { h: [420, -170], pose: 'open' }] }));
+    boom(60, 420, t, w0, { kind: 'conf', n: 24, v: 620 });
     const flyAt = barT(27);
     for (let i = 0; i < 4; i++) skyRocket(t, barT(24) + BEAT * (i * 3 + 1), 540 + (i % 2 ? 130 : -130), y - 420, i % 2 ? 930 : 150, 180 + i * 90, i + 2);
     for (const [bt, x, by] of [[barT(25) + BEAT * 2, 1000, 1350], [barT(26), 80, 1400], [flyAt, 1040, 1450], [flyAt, 40, 1350]]) boom(x, by, t, bt, { kind: 'mix', n: 20, v: 650 });
@@ -70,7 +70,7 @@ function s9(t, t0, t1) {
       at(wx, wy, .7, loop, () => { wpig(0, 90, 1.5, t, 1); worker({ t, x: -20, y: -130, s: .4, mouth: 'o', open: .7, brow: 40, hat: 80 + 30 * Math.sin(t * 9), arms: false, legs: t * 14 }); }); }
     // дві свинки таранять одна одну й сиплють монетами
     for (const [bt, x, y] of [[barT(28) + BEAT * 3, 90, 1500], [barT(29) + BEAT * 2, 940, 260], [barT(30) + BEAT * 2, 140, 300], [barT(31) + BEAT, 980, 1520]]) {
-      const q = seg(t, bt - .7, bt); if (q > 0 && q < 1) for (const sd of [-1, 1]) wpig(x + (1 - ein(q)) * 120 * sd, y + sd * (1 - ein(q)) * 650, .8, t, sd, sd * (1 - q) * 1.5);
+      const q = seg(t, bt - .7, bt); if (q > 0 && q < 1) for (const sd of [-1, 1]) wpig(x + (sd > 0 ? (x < 540 ? -1 : 1) * (1 - ein(q)) * 600 : 0), y + (sd < 0 ? (y < 900 ? -1 : 1) * (1 - ein(q)) * 600 : 0), .75, t, sd, sd * (1 - q) * 1.5);
       boom(x, y, t, bt, { kind: 'coin', n: 34, v: 950, s: 1.15 });
     }
     // кої вистрибує й ковтає свинку

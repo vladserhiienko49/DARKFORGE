@@ -1,9 +1,4 @@
 // Другорядні персонажі та реквізит
-const singAt = t => {
-  if (t < 22.8) return 0;
-  const i = t * VOC_FPS, a = Math.floor(i), f = i - a;
-  return clamp(lerp(+VOC[a] || 0, +VOC[a + 1] || 0, f) / 9);
-};
 function cow(x, y, s, rot, t = 0) {
   at(x, y, s, rot, () => {
     for (const lx of [-110, -55, 55, 110]) { rect(lx - 18, 40, 36, 108, '#fff6e0', 7, 10); rect(lx - 20, 124, 40, 26, INK, 0, 8); }

@@ -5,16 +5,16 @@ const SCENES = [
   { t0: barT(0), draw: s2, name: 'Явлення Капітала' },
   { t0: barT(4), draw: s3, name: 'Парад' },
   { t0: barT(8), draw: s4, name: 'Капітал співає' },
-  { t0: barT(12), draw: s5, name: 'Фабрика в короні' },
-  { t0: barT(16), draw: s6, name: 'Банкнота 1' },
-  { t0: barT(20), draw: s7, name: 'Банкнота 2' },
+  { t0: barT(12), draw: s5, name: 'Вельзевул у стратосфері' },
+  { t0: barT(16), draw: s6, name: 'Snickers і Mars' },
+  { t0: barT(20), draw: s7, name: 'Піар-менеджер' },
   { t0: barT(24), draw: s8, name: 'Грошовий сад' },
   { t0: barT(28), draw: s9, name: 'Крилаті скарбнички' },
 ];
 SCENES.forEach((s, i) => s.t1 = i + 1 < SCENES.length ? SCENES[i + 1].t0 : PART_END);
 
 // удари камери: [момент, сила] — наїзд, тряска, лінії швидкості
-const HITS = [[3.2, .06], [DROP + .48, .05], [barT(1), .04], [barT(3) + .3, .07], [barT(5), .06], [barT(6), .06], [barT(6) + BEAT * 2, .04], [barT(9), .05], [barT(10) + BEAT * 2, .05], [barT(13) + BEAT * 2, .06], [barT(14) + .09, .09], [barT(15), .1], [barT(17), .05], [barT(18) + BEAT * 2, .06], [barT(19) + BEAT * 2, .05], [barT(21), .08], [barT(22), .05], [barT(25), .06], [barT(27), .09], [barT(29) + BEAT * 2, .06], [barT(30) + BEAT * 2, .06], [barT(31) + BEAT, .05]];
+const HITS = [[3.2, .06], [DROP + .48, .05], [barT(1), .04], [barT(3) + .3, .07], [barT(5), .06], [barT(6), .06], [barT(6) + BEAT * 2, .04], [barT(9), .05], [barT(10) + BEAT * 2, .05], [barT(13) + BEAT * 2, .06], [barT(14) + .09, .09], [barT(15), .1], [barT(17), .05], [barT(18) + BEAT * 2, .06], [barT(19) + BEAT * 2, .05], [barT(21), .08], [barT(22), .05], [barT(25), .06], [barT(27), .09], [barT(29) + BEAT * 2, .06], [barT(30) + BEAT * 2, .06], [barT(31) + BEAT, .05], [31.2, .07], [32.4, .09], [35.55, .06], [39.14, .05], [41.14, .05], [44.77, .05], [46.71, .04], [48.8, .04], [52.82, .08], [57.34, .09], [60.47, .08], [64.96, .1]];
 function renderFrame(t) {
   const sc = SCENES.find(s => t >= s.t0 && t < s.t1) || SCENES[SCENES.length - 1];
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -32,5 +32,6 @@ function renderFrame(t) {
   flash(t, barT(24), CREAM, 9);
   billStorm(t, barT(28), .28);
   flash(t, barT(10), CREAM, 16); flash(t, barT(11), CREAM, 16); flash(t, barT(26), CREAM, 14);
+  shoutStamp(t);
   post(t);
 }

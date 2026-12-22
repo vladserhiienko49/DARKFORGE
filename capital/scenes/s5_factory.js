@@ -1,55 +1,65 @@
-// 30.719–38.338: фабрика. Капітал у центрі керує пресом; Робітник з'являється лише в одному гегу (стає купюрою в його руці)
-function noteWorker(t, x, y, s, rot) {
-  at(x, y, s, rot, () => {
-    rect(-250, -135, 500, 270, '#9fbd7a', 10, 22); rect(-222, -110, 444, 220, null, 5, 14); ell(0, 0, 118, 105, '#e4efc4', 7);
-    for (const sx of [-1, 1]) { ell(sx * 178, 0, 46, 46, '#b3cc8a', 5); text('$', sx * 178, 4, 58, '#2f4a2c'); }
-    ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, 114, 101, 0, 0, 7); ctx.clip(); worker({ t, x: 0, y: 14, s: .34, body: false, mouth: 'o', open: .4, worry: 1, look: [Math.sin(t * 8), 0] }); ctx.restore(); ell(0, 0, 118, 105, null, 7);
-  });
+// 30.719–38.338: куплет — роги, стратосфера, окуляри, медалі, рулетки
+function factory(t) {
+  const q = beatPhase(t), u = t;
+  ctx.fillStyle = lg(0, 0, 0, H, '#2b1d3a', '#6d2a35', '#3a1d22'); ctx.fillRect(-500, -600, W + 1000, H + 1200);
+  for (let x = -480; x < 1600; x += 120) for (let y = -600; y < 2500; y += 80) { ctx.strokeStyle = 'rgba(243,228,196,.09)'; ctx.lineWidth = 4; ctx.strokeRect(x + ((y / 80) % 2 ? 60 : 0), y, 120, 80); }
+  for (const [x, y, r, d, c] of [[60, 320, 170, 1, '#8a5a3a'], [330, 120, 110, -1, '#6d5573'], [1040, 520, 200, -1, '#8a5a3a'], [40, 1150, 120, 1, '#5b6870'], [900, 150, 90, 1, '#6d5573']]) gear(x, y, r, 14, d * (Math.floor(beatNo(t)) + eout(seg(q, 0, .35))) * .24 * 200 / r, c, 9);
+  for (const d of ['M-400,620 H170 V760 H420', 'M1500,1060 H940 V900 H720']) { line(d, 74); line(d, 58, BRASS); line(d, 10, GOLDL); }
+  gauge(170, 640, 74, .3 + .6 * pulse(t)); gauge(940, 990, 64, .5 + .4 * Math.sin(u * 5)); smoke(200, 500, t * 2, 1.3); smoke(930, 720, t * 1.7, 1.1);
+  const step = Math.floor((t - DROP) / BEAT), move = eio(seg(q, .5, 1));
+  rect(-500, 1760, 2100, 110, INK, 8, 55);
+  for (let i = -3; i <= 3; i++) cow(540 + (i + move) * 420, 1650, .7, Math.sin(t * 6 + step - i) * .03, t);
 }
+function flames(t, k) {
+  if (k <= 0) return;
+  for (let i = 0; i < 13; i++) { const x = -40 + i * 98, h = (260 + 130 * Math.sin(t * 9 + i * 1.7)) * k; path(`M${x - 80},2050 C${x - 90},${1980 - h * .5} ${x + 10},${1950 - h * .6} ${x - 10},${1900 - h} C${x + 70},${1940 - h * .4} ${x + 100},${1990 - h * .3} ${x + 80},2050Z`, i % 2 ? '#ff8a2a' : RED, 8); path(`M${x - 36},2050 Q${x - 20},${1990 - h * .5} ${x},${1970 - h * .6} Q${x + 30},1990 ${x + 36},2050Z`, GOLDL, 0); }
+}
+function globe(x, y, r, rot) {
+  ell(x, y, r, r, rg(x - r * .3, y - r * .3, r * .1, r * 1.3, '#7fd0e8', '#2b6a9a'), r > 500 ? 12 : 8);
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 4, 0, 7); ctx.clip();
+  for (let i = 0; i < 9; i++) { const a = i * .7 + rot, d = .25 + .65 * rand(i), px = x + Math.sin(a) * r * d * 1.5, py = y - Math.cos(a) * r * d; at(px, py, r / 100, a, () => path('M-24,-6 C-20,-26 6,-24 14,-14 C34,-14 30,8 14,10 C12,28 -8,24 -10,12 C-28,14 -34,4 -24,-6Z', i % 3 ? '#6fae5a' : '#e3b56a', 3)); }
+  ctx.restore();
+}
+function strato(t) {
+  ctx.fillStyle = lg(0, -200, 0, 1900, '#05040f', '#161a52', '#2d5a9a', '#9fd8e8'); ctx.fillRect(-500, -600, W + 1000, H + 1200);
+  for (let i = 0; i < 90; i++) star(rand(i) * 1600 - 260, rand(i + 50) * 1700 - 400, 5 + 9 * Math.abs(Math.sin(t * 3 + i)), CREAM, t + i, 4);
+  ell(930, 330, 110, 110, '#f3e4c4', 8); for (const [dx, dy, r] of [[-30, -20, 22], [34, 30, 30], [20, -50, 14]]) ell(930 + dx, 330 + dy, r, r, '#d9c9a6', 4);
+  circus(t, { seed: 2, n: 6, y0: 80, y1: 1200, s: .4, speed: 1.3, tumble: true });
+  at(((t * 110) % 1700) - 300, 560, .8, Math.sin(t) * .2, () => { rect(-40, -30, 80, 60, BRASS, 7, 10); for (const s of [-1, 1]) { rect(s * 110 - 60, -24, 120, 48, '#48bddb', 6); line(`M${s * 110 - 20},-24 v48 M${s * 110 + 20},-24 v48`, 4); line(`M${s * 40},0 h${s * 12}`, 10); } line('M0,-30 v-50', 6); ell(0, -86, 11, 11, RED, 4); });
+  ell(540, 3150, 1590, 1590, 'rgba(160,230,255,.35)', 0); globe(540, 3150, 1530, t * .05);
+  for (let i = 0; i < 7; i++) cloud(((rand(i) * 1700 + t * (40 + i * 8)) % 1700) - 300, 1680 + rand(i + 3) * 260, .7 + rand(i) * .5);
+}
+function bower(x, y, s, bow) { at(x, y, s, 0, () => { line('M-24,80 v70 M24,80 v70', 24); at(0, 80, 1, bow, () => { rect(-48, -150, 96, 150, NAVY, 7, 24); path('M-12,-146 L0,-80 L12,-146Z', CREAM, 4); ell(0, -188, 42, 46, SKIN, 7); rect(-40, -282, 80, 62, '#2b2233', 7, 6); rect(-60, -230, 120, 16, '#2b2233', 6); line('M-26,-190 q12,8 22,0 M4,-190 q12,8 22,0', 4); }); }); }
 function s5(t, t0, t1) {
-  const fling = barT(13) + BEAT * 2, flatAt = barT(14), grab = flatAt + BEAT * 1.5, popAt = barT(15), hot = barT(15);
-  const u = t - t0, q = beatPhase(t), k = eio(seg(t, t0, barT(13))), k2 = eio(seg(t, grab - BEAT, grab + BEAT)) * (1 - eio(seg(t, popAt - .2, popAt + .5)));
-  const z = lerp(lerp(1.75, 1.0, k), 1.2, k2), cx = lerp(540, 600, k2), cy = lerp(lerp(800, 970, k), 850, k2);
-  const slam = q < .16 ? eout(q / .16) : 1 - seg(q, .16, .8);
-  cam(cx, cy + (q < .12 ? 10 * (1 - q / .12) : 0), z, lerp(.06, 0, k) - .02 * k2, () => {
-    ctx.fillStyle = lg(0, 0, 0, H, '#2b1d3a', '#6d2a35', '#3a1d22'); ctx.fillRect(-400, -500, W + 800, H + 1000);
-    for (let x = -360; x < 1500; x += 120) for (let y = -460; y < 2300; y += 80) { ctx.strokeStyle = 'rgba(243,228,196,.09)'; ctx.lineWidth = 4; ctx.strokeRect(x + ((y / 80) % 2 ? 60 : 0), y, 120, 80); }
-    for (const [x, y, r, d, c] of [[60, 320, 170, 1, '#8a5a3a'], [330, 120, 110, -1, '#6d5573'], [1040, 520, 200, -1, '#8a5a3a'], [40, 1150, 120, 1, '#5b6870'], [900, 150, 90, 1, '#6d5573']]) gear(x, y, r, 14, d * (Math.floor(beatNo(t)) + eout(seg(q, 0, .35))) * .24 * 200 / r, c, 9);
-    for (const d of ['M-200,620 H170 V760 H420', 'M1300,1060 H940 V900 H720']) { line(d, 74); line(d, 58, BRASS); line(d, 10, GOLDL); }
-    gauge(170, 640, 74, .3 + .6 * slam); gauge(940, 990, 64, .5 + .4 * Math.sin(u * 5)); smoke(200, 500, t * 2, 1.3); smoke(930, 720, t * 1.7, 1.1);
-    circus(t, { seed: 2, n: 5, y0: 100, y1: 1100, s: .36, speed: 1.2 });
-    // герой
-    const holding = t >= grab && t < popAt, lever = slam;
-    capital({ t, x: 540 + 10 * Math.sin(u * 2), y: 830 + 16 * slam, s: .76,
-      hl: { x: -500, y: 40 + 230 * lever, pose: 'grip', rot: -.3, s: 1.25 },
-      hr: holding ? { x: 450, y: 110, pose: 'pinch', rot: -.15, s: 1.3, flip: 1, item: (x, y) => noteWorker(t, x + 30, y - 150, .62, .08 * Math.sin(t * 7)) } : { x: 500, y: 130 - 90 * pulse(t), pose: 'point', rot: .4, s: 1.3 },
-      mood: holding ? 'greed' : t > hot ? 'smug' : beatNo(t) % 4 === 3 ? 'angry' : 'smug', brow: 30 * pulse(t, 5) + (holding ? 16 : 0), lid: holding && (t - grab) % .9 > .75 ? .9 : .24,
-      look: holding ? [1, .2] : t < flatAt && t > fling ? [lerp(.8, 0, seg(t, fling, flatAt)), lerp(0, 1, seg(t, fling, flatAt))] : [Math.sin(u * 3), .5], tilt: holding ? .1 : .06 * Math.sin((t - DROP) / BEAT * Math.PI), nod: 20 * slam,
-      vis: holding ? { o: .25 + .25 * pulse(t, 6), w: 1.25, teeth: 2 } : t > hot ? { o: .7 * pulse(t, 3), w: 1.1 } : null, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.2), spread: 18 * slam });
-    // конвеєр і прес унизу: корови стають пачками купюр
-    const phase = (t - DROP) / BEAT, step = Math.floor(phase), move = eio(seg(q, .5, 1));
-    const PX = 160, py = lerp(1420, 1640, slam), lx = 540 + 10 * Math.sin(u * 2) - .76 * 500, ly = 830 + 16 * slam + .76 * (40 + 230 * lever);
-    line(`M${lx},${ly} L${PX},${py - 80}`, 44); line(`M${lx},${ly} L${PX},${py - 80}`, 28, STEEL);
-    rect(-500, 1760, 2100, 110, INK, 8, 55); for (let i = -6; i < 18; i++) at(i * 140 + ((step + move) % 1) * 140, 1815, 1, (step + move) * 2.3, () => { ell(0, 0, 40, 40, STEEL, 7); line('M-36,0 H36 M0,-36 V36', 7); });
-    for (let i = -2; i <= 3; i++) {
-      const x = PX + (i + move) * 420;
-      if (!(i > 0 || (i === 0 && q >= .16))) cow(x - 20, 1650, .7, Math.sin(t * 6 + step - i) * .03, t);
-      else { for (let j = 0; j < 5; j++) bill(x + (rand(j) - .5) * 26, 1735 - j * 34, 1.0, (rand(j + step - i) - .5) * .25); coin(x + 80, 1735, 30, 0, t * 3); }
-    }
-    rect(PX - 140, py - 90, 280, 100, lg(PX - 140, 0, PX + 140, 0, DRED, RED, DRED), 11, 18); text('$', PX, py - 38, 90, CREAM, INK); rivets([[PX - 115, py - 66], [PX + 115, py - 66], [PX - 115, py - 14], [PX + 115, py - 14]], 9);
-    if (q >= .14 && q < .5) { const s = seg(q, .14, .5); for (let i = 0; i < 10; i++) { const a = Math.PI + i * Math.PI / 9; coin(PX + Math.cos(a) * 420 * s, 1650 + Math.sin(a) * 260 * s + 320 * s * s, 28 * (1 - s * .5), 0, s * 12 + i); } }
-    // гег із Робітником
-    const WX = 930, WY = 1600, a = (t - DROP) / BEAT * Math.PI;
-    if (t < fling) {
-      at(WX, WY, 1, a * .5, () => gear(0, 0, 130, 14, 0, '#8a5a3a', 8)); line(`M${WX},${WY} l${Math.cos(a) * 80},${Math.sin(a) * 80}`, 24, STEEL);
-      worker({ t, x: 870, y: 1500 + Math.sin(a * 2) * 10, s: .26, tilt: Math.sin(a) * .13, mouth: 'sad', open: pulse(t), lid: .35, worry: 1, look: [-.6, -.8], arms: [{ h: [-440, 300 + Math.sin(t * 8) * 90], pose: 'fist' }, { h: [260, 560], pose: 'grip', bend: -1 }] });
-    } else at(WX, WY, 1, 3, () => gear(0, 0, 130, 14, 0, '#8a5a3a', 8));
-    if (t >= fling && t < flatAt) { const p = seg(t, fling, flatAt); at(lerp(870, PX, p), lerp(1500, 1620, p) - Math.sin(p * Math.PI) * 330, 1, -p * Math.PI * 4, () => worker({ t, x: 0, y: 0, s: .24, mouth: 'o', open: 1, brow: 50, worry: 1, legs: t * 24, hat: 130 * Math.sin(p * Math.PI), arms: [{ h: [-430, -200], pose: 'open' }, { h: [430, -200], pose: 'open' }] })); }
-    if (t >= flatAt + .12 && t < grab) { const p = eio(seg(t, flatAt + .12, grab)); noteWorker(t, lerp(PX, 912, p), lerp(1650, 800, p) + Math.sin(p * Math.PI) * 260, lerp(.4, .5, p), p * Math.PI * 2); }
-    if (t >= popAt) { const p = seg(t, popAt, popAt + BEAT * 2.5); if (p < 1) at(lerp(920, 1400, p), lerp(800, 1500, p) - Math.sin(p * Math.PI) * 420, 1, p * Math.PI * 4, () => worker({ t, x: 0, y: 0, s: .26, mouth: 'o', open: .7, brow: 35, legs: t * 20, hat: 190 * Math.sin(p * Math.PI), arms: [{ h: [-440, -120], pose: 'open' }, { h: [440, -120], pose: 'open' }] })); }
-    boom(PX, 1680, t, flatAt, { kind: 'bill', n: 26, v: 900 }); boom(920, 800, t, popAt, { kind: 'conf', n: 24, v: 560 });
-    if (t > hot) for (const [x, y, d] of [[130, 1000, 0], [960, 1150, .12], [220, 1500, .3]]) { smoke(x, y, (t - hot) * 3 + d, 2, CREAM, 5); boom(x, y, t, hot + d, { kind: 'mix', n: 18, v: 900 }); }
-    for (const [dx, dy, d, col] of [[-700, -500, .05, BRASS], [800, -450, .3, STEEL], [-600, 800, .55, '#8a5a3a'], [700, 800, .8, BRASS]]) { const p = seg(t, hot + d, hot + d + .8); if (p > 0 && p < 1) gear((dx < 0 ? 60 : 1020) + dx * p * .5, 1350 + dy * p * .8, 50 + 200 * p * p, 14, p * 9, col, 10); }
-    for (let i = 0; i < 9; i++) { const s = (u * .35 + rand(i)) % 1; bill((i % 2 ? 880 : 0) + rand(i + 2) * 200, -200 + s * 1500, .36, s * 7 + i, s * 9); }
+  const vel = word(2, 2)[0], owner = word(2, 3)[0], stratoW = word(2, 4)[0], me = word(3, 0)[0], unreal = word(3, 1)[0], cool = word(3, 2)[0], my = word(3, 3)[0], resp = word(3, 4)[0], noM = word(3, 5)[0];
+  const up = eio(seg(t, owner - .1, owner + .55));
+  const z = t < owner ? lerp(1.0, 1.16, eio(seg(t, t0, vel + .4))) : t < cool - .15 ? lerp(1.25, .9, eio(seg(t, owner, stratoW + .7))) : t < resp ? lerp(1.3, 1.22, seg(t, cool, resp)) : lerp(1.02, .94, eio(seg(t, resp, t1)));
+  const cy = t < owner ? 880 : t < cool - .15 ? lerp(880, 980, up) : t < resp ? 800 : 960;
+  cam(540, cy, z * (1 + .016 * pulse(t)), t < owner ? .03 * Math.sin(t * 2) : .045 * Math.sin((t - DROP) / BAR * Math.PI), () => {
+    if (up > 0) strato(t);
+    if (up < 1) { ctx.save(); ctx.translate(0, up * 2700); factory(t); ctx.restore(); }
+    // червоне марево на «Вельзевул»
+    const hell = seg(t, vel, vel + .15) * (1 - up);
+    if (hell > 0) { burst(540, 800, t * .5, `rgba(255,70,30,${.3 * hell})`, 26); flames(t, back(hell)); }
+    if (t > unreal && t < resp) burst(540, 830, -t * .9, `rgba(${Math.floor(128 + 127 * Math.sin(t * 7))},120,230,.28)`, 22);
+    if (t > noM) { const k = eout(seg(t, noM, noM + .45));
+      for (let i = 0; i < 6; i++) { const y = 150 + i * 260, dir = i % 2 ? -1 : 1, x0 = dir > 0 ? -300 : 1380; at(x0, y, 1, dir * (i % 3 - 1) * .22, () => { const L = dir * 1800 * k; rect(Math.min(0, L), -34, Math.abs(L), 68, GOLDL, 7); for (let j = 1; j * 36 < Math.abs(L); j++) line(`M${dir * j * 36},-34 v${j % 5 ? 22 : 40}`, 5); gear(L, 0, 52, 10, t * 9 * dir, BRASS, 5); }); } }
+    const shade = seg(t, cool - .2, cool + .08);
+    const hl = kp(t, [[t0, { x: -300, y: 360, pose: 'point', rot: 1.5, flip: -1 }], [vel, { x: -500, y: -60, pose: 'open', rot: -.7 }], [stratoW, { x: -540, y: -40, pose: 'open', rot: -1.3 }],
+      [me, { x: -300, y: 340, pose: 'point', rot: 1.4, flip: -1 }], [unreal, { x: -500, y: 40, pose: 'open', rot: -.5 }], [cool, { x: -460, y: 100, pose: 'thumb', rot: -.2, flip: -1 }], [my, { x: -300, y: 340, pose: 'point', rot: 1.4, flip: -1 }], [resp, { x: -480, y: 110, pose: 'thumb', rot: -.1, flip: -1 }], [noM, { x: -540, y: -40, pose: 'open', rot: -1.1 }]], -1);
+    const hr = kp(t, [[t0, { x: 450, y: 260, pose: 'fist', rot: .2 }], [vel, { x: 500, y: -60, pose: 'open', rot: .7 }], [owner, { x: 440, y: 90, pose: 'grip', rot: .3, item: (x, y) => globe(x, y - 130, 125, t * 1.6) }],
+      [me, { x: 470, y: 200, pose: 'fist', rot: .2 }], [unreal, { x: 500, y: 40, pose: 'open', rot: .5 }], [cool, { x: 460, y: 100, pose: 'point', rot: .5 }], [resp, { x: 480, y: 110, pose: 'thumb', rot: .1, flip: 1 }], [noM, { x: 540, y: -40, pose: 'open', rot: 1.1 }]], 1);
+    const wob = t > unreal && t < cool ? Math.sin(t * 16) : 0;
+    capital({ t, x: 540 + wob * 16, y: 870 - 60 * Math.sin(up * Math.PI) + Math.sin(t * 2.6) * 14 * up, s: .8, hl, hr, horns: back(seg(t, vel, vel + .3)) * (1 - seg(t, me - .2, me)), shades: eout(shade), rot: wob * .05,
+      mood: t >= vel - .1 && t < owner ? 'angry' : t >= owner && t < me ? 'greed' : 'smug', brow: 14 * pulse(t, 5) + (t >= resp && t < noM ? 18 : 0), lid: t >= me && t < unreal ? .45 : .22,
+      tilt: t >= my && t < noM ? .12 * Math.sin((t - my) * 9) : .05 * Math.sin((t - DROP) / BEAT * Math.PI), spread: 34 * Math.abs(wob) + 20 * hit(t, vel, 3), pull: barPulse(t, 2), reelSpin: barPulse(t, 1.2), sy: 1 + .03 * pulse(t) });
+    // «мой респект»: натовп у циліндрах вклоняється, медалі
+    if (t > my - .2) { const rise = back(seg(t, my - .2, resp + .2)); for (let i = 0; i < 6; i++) { const x = [70, 230, 390, 690, 850, 1010][i]; bower(x, lerp(2300, 1720 + (i % 2) * 60, rise), .8, (x < 540 ? 1 : -1) * .7 * eio(seg(t, resp + i * .03, resp + .3 + i * .03))); } }
+    if (t > resp) for (let i = 0; i < 5; i++) { const k = back(seg(t, resp + i * .07, resp + .25 + i * .07)); at(540 - 176 + i * 88, 1215 + (i % 2) * 34, k, Math.sin(t * 6 + i) * .15, () => { path('M-20,-64 H20 L12,-12 H-12Z', [RED, JADE, PINK, '#5b6fc0', RED][i], 5); star(0, 16, 36, GOLD, 0, 5); }); }
+    // «без меры»: рулетки тікають за край, стрілки зашкалюють
+    if (t > noM) {
+      for (const [x, y, i] of [[150, 270, 0], [930, 270, 1], [110, 1420, 2], [970, 1420, 3]]) at(x, y, back(seg(t, noM + i * .05, noM + .25 + i * .05)), Math.sin(t * 40 + i) * .08, () => { gauge(0, 0, 96, (t * 5 + i * .3) % 1.4); }); }
+    boom(540, 1900, t, vel, { kind: 'mix', n: 30, v: 1200 }); boom(540, 1900, t, owner, { kind: 'gear', n: 24, v: 1300 });
+    boom(100, 1300, t, resp, { kind: 'conf', n: 30, v: 800 }); boom(980, 1300, t, resp, { kind: 'conf', n: 30, v: 800 });
   });
 }
