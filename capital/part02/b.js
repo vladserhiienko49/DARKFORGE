@@ -181,7 +181,7 @@ function p7(t) {
   const v = singAt(t), snapT = 91.58, zap = [92.57, 93.05], drop = ein(seg(t, 94.75, 95.22));
   const thunder = hit(t, snapT, 6) + hit(t, zap[0], 7) + hit(t, zap[1], 7);
   const c = { x: 540 + Math.sin(t * 2.4) * 24, y: 700 - 10 * pulse(t), s: .7 };
-  const [sx, sy, sz, sr] = shots(t, [[91.55, 540, 760, 1.32, -.05], [92.1, 540, 960, 1, .02], [92.55, 380, 1340, 1.42, -.09], [93.05, 730, 1330, 1.45, .09], [93.5, 540, 760, 1.14, -.03], [94.2, 540, 980, .9, .02]], .18);
+  const [sx, sy, sz, sr] = shots(t, [[91.55, 540, 760, 1.32, -.05], [92.1, 540, 960, 1, .02], [92.55, 420, 1130, 1.24, -.09], [93.05, 660, 1130, 1.25, .09], [93.5, 540, 760, 1.14, -.03], [94.2, 540, 980, .9, .02]], .18);
   cam(sx + Math.sin(t * 90) * 16 * hit(t, snapT, 5), sy + drop * 560, sz * (1 + .5 * drop), sr + .025 * Math.sin(t * 2.2), () => {
     skyBg('#141030', '#2b2250', '#4a3a68', '#6a5a7a'); halftone(-600, -600, 2300, 3100);
     for (let i = 0; i < 9; i++) puff(((rand(i) * 1500 + t * 26) % 1500) - 200, 80 + rand(i + 2) * 760, .7 + rand(i + 4) * .5, '#3a3054', '#4a3e6a');
@@ -195,6 +195,8 @@ function p7(t) {
     if (rain > 0) for (let i = 0; i < 70; i++) { const q = (t * (1.3 + rand(i) * .5) + rand(i + 2)) % 1; ctx.save(); ctx.globalAlpha = rain; coin(rand(i + 4) * 1140 - 30, 700 + q * 1100, 20 + rand(i + 6) * 12, rand(i), t * 9 + i); ctx.restore(); }
     // Капітал диригує двома парами рук
     const beatK = Math.sin(t * Math.PI / BEAT), snapping = t < 92.3;
+    // свині з парасольками злітають вихором — позаду нього, щоб не затуляти обличчя
+    for (let i = 0; i < 4; i++) { const a = t * (1.6 + i * .2) + i * 1.57; wpig(540 + Math.cos(a) * (430 + i * 25), 1080 + Math.sin(a) * 240 - i * 40, .34, t, i, Math.sin(a) * .5); }
     const smokeK = seg(t, 93.25, 93.5);
     capital({ t, ...c, arms: 0,
       hl: { x: -450, y: 40 + beatK * 90, pose: 'open', rot: -.5 - beatK * .2, s: 1.35 },
@@ -206,8 +208,6 @@ function p7(t) {
       if (u < .2) { bolt(x < 540 ? x - 110 : x + 110, 620, x, y, i * 17 + Math.floor(t * 30), 12); glow(x, y, 300, '255,245,180', .85); }
       boom(x, y, t, h, { kind: 'mix', n: 16, v: 760, s: .8, dur: .8 });
       at(x + u * (i % 2 ? 220 : -220), y - 560 * u + 800 * u * u, 1 - u * .3, u * 8, () => path('M-80,20 L0,-50 L80,20Z', RED, 8)); }
-    // свині з парасольками злітають вихором
-    for (let i = 0; i < 4; i++) { const a = t * (1.6 + i * .2) + i * 1.57, x = 540 + Math.cos(a) * (430 + i * 25), y = 1080 + Math.sin(a) * 240 - i * 40; if (Math.sin(a) < .2 || x < 200 || x > 880) wpig(x, y, .34, t, i, Math.sin(a) * .5); }
     // хмари під ним замість тіла
     for (const [x, y, s] of [[220, 1100, .95], [860, 1110, 1], [540, 1170, 1.15]]) puff(x, y + Math.sin(t * 3 + x) * 14, s, '#5a4e80', '#7a6c9c');
     if (t >= snapT && t < snapT + .3) { const [x, y] = CP(c, 440, -110); star(x, y, 150 * eout(seg(t, snapT, snapT + .12)), GOLDL, t * 6, 10); }
