@@ -13,7 +13,8 @@ function head(o) {
   for (const [s, v] of [[-1, 0], [1, 1]]) at(s * spread, 6 + (o.nod || 0) * .5, 1, s * (.04 + (o.fan || 0)), () => {
     if (s > 0) ctx.scale(-1, 1);
     const own = v ? o.visR : o.visL;
-    sideFace({ t, vis: own === undefined ? o.vis : own, sing: (v ? o.singR : o.singL) ?? o.sing, brow: o.brow, lid: o.fear ? 0 : v ? (o.sing > .4 ? .9 : .3) : .28, glance: o.glance }, v);
+    // коли співає середнє, бічні роти рухаються стриманіше, щоб не відтягувати увагу
+    sideFace({ t, vis: own === undefined ? o.vis && { ...o.vis, o: o.vis.o * .5 } : own, sing: (v ? o.singR : o.singL) ?? o.sing, brow: o.brow, lid: o.fear ? 0 : v ? (o.sing > .4 ? .9 : .3) : .28, glance: o.glance }, v);
   });
   at((o.yaw || 0) * 30, (o.nod || 0) + (o.pitch || 0) * 16, 1, (o.tilt || 0), () => {
     centerFace(o);
@@ -27,6 +28,9 @@ function head(o) {
   edit('ctx.save(); ctx.globalAlpha = .16;', 'if (!o.noMono) { ctx.save(); ctx.globalAlpha = .16;');
   edit('[3, 11]);', '[3, 11]); }');
   edit('else { ell(lx, ly, 23, 23', 'else if (o.fear) { ell(lx, ly, 10, 10, INK, 0); ell(lx + 3, ly - 3, 3, 3, \'#fff\', 0); } else { ell(lx, ly, 23, 23');
+  // середнє обличчя співає: щелепа й губи мають бути читабельні на телефоні
+  edit('clamp(o.vis.o) * 24', 'clamp(o.vis.o) * 36');
+  edit('lips(0, 152 + jaw * .25, o.vis)', 'lips(0, 152 + jaw * .25, o.vis, 1.08)');
   centerFace = new Function('return (' + src + ')')();
 })();
 

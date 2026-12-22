@@ -7,22 +7,37 @@ function p1(t) {
     ctx.save(); ctx.translate(540, 960); ctx.scale(z, z); ctx.translate(-540, -960); s9(t, barT(28), 68.8); ctx.restore();
     shade(seg(k, .55, 1), '28,18,16'); return;
   }
-  const u = seg(t, 69.36, 70.72), z = lerp(.74, 1.12, eio(u));
-  ctx.fillStyle = '#1c1210'; ctx.fillRect(0, 0, W, H);
-  cam(540, 900, z, .02 * Math.sin(t * 2), () => {
-    // стінки щілини й далекі монети летять назустріч
-    for (let i = 0; i < 9; i++) { const q = (u * 1.6 + i / 9) % 1, s = .25 + q * q * 3; ctx.save(); ctx.globalAlpha = .5 * (1 - q); at(540, 900, s, 0, () => { rect(-330, -520, 660, 1040, null, 16, 120); }); ctx.restore(); line(`M${540 - 330 * s},${900 - 520 * s + 120 * s} v${800 * s}`, 6, `rgba(216,155,69,${.45 * (1 - q)})`); line(`M${540 + 330 * s},${900 - 520 * s + 120 * s} v${800 * s}`, 6, `rgba(216,155,69,${.45 * (1 - q)})`); }
-    for (let i = 0; i < 26; i++) { const q = (u * 1.3 + rand(i)) % 1, a = rand(i + 4) * 6.28; ctx.save(); ctx.globalAlpha = .55 * q; coin(540 + Math.cos(a) * (180 + q * 900), 900 + Math.sin(a) * (300 + q * 1300), 14 + q * 34, a, t * 4 + i); ctx.restore(); }
-    const c = { x: 540, y: 900, s: .8 };
-    ctx.save(); ctx.filter = 'brightness(.14)'; capital({ t, ...c, arms: 0, sing: 0, mood: 'smug' }); ctx.filter = 'none'; ctx.restore();
-    const lit = (t0) => back(seg(t, t0, t0 + .18));
-    const eye = (lx, ly, rx, k, col) => { if (k <= 0) return; const [x, y] = CP(c, lx, ly); glow(x, y, 110 * k, '255,214,110', .55); ell(x, y, rx * c.s * k, 24 * c.s * k * (t > 70.45 && t < 70.55 ? .15 : 1), '#fff6e4', 5); ell(x + 6 * Math.sin(t * 5), y, 12 * k, 12 * k * (t > 70.45 && t < 70.55 ? .15 : 1), col, 0); ell(x + 6 * Math.sin(t * 5) + 4, y - 4, 4 * k, 4 * k, '#fff', 0); };
-    const mk = lit(69.42);
-    if (mk > 0) { const [x, y] = CP(c, 80, -32); glow(x, y, 240 * mk, '255,224,138', .5); monocle(x, y, c.s * mk, 0); }
-    for (const s of [-1, 1]) eye(s * 80, -32, 48, lit(69.76), '#8a5a2c');
-    for (const s of [-1, 1]) { eye(s * 298, -42, 36, lit(70.24), s < 0 ? '#5a3a22' : '#3f6b52'); eye(s * 359, -42, 16, lit(70.24), '#5a3a22'); }
-    if (t > 70.24) { const [x, y] = CP(c, 40, 165); sparkle(x, y, 34, t, 1); }
+  tunnel(t);
+}
+function gearRing(i, t, d) {
+  const col = [BRASS, GOLD2, STEEL, '#8a5a30'][i % 4];
+  const rr = () => { ctx.beginPath(); ctx.roundRect(-430, -660, 860, 1320, 190); };
+  rr(); ctx.lineWidth = 150; ctx.strokeStyle = INK; ctx.stroke(); rr(); ctx.lineWidth = 122; ctx.strokeStyle = col; ctx.stroke(); rr(); ctx.lineWidth = 10; ctx.strokeStyle = GOLDL; ctx.stroke();
+  for (const [x, y, k] of [[-430, -520, 1], [430, -300, -1], [-430, 380, -1], [430, 520, 1]]) gear(x, y, 130 + (i % 3) * 20, 12, k * t * 2.4 + i, k > 0 ? BRASS : STEEL, 9);
+  // водоспади монет по боках
+  for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) { const q = (t * 1.1 + k / 9 + i * .13) % 1; coin(sd * (335 + 16 * Math.sin(k * 2.3 + i)), -600 + q * 1200, 30 + rand(k + i) * 14, q * 6 + k, t * 8 + k); }
+  // карнизи: будинки з шестерень і клерки
+  rect(-370, 470, 240, 34, '#5a2f22', 8, 8); rect(130, -240, 240, 34, '#5a2f22', 8, 8);
+  if (i % 2) { house(-300, 470, 90, 130, '#8a5a9e', RED); house(-190, 470, 80, 90, '#3f8a80', DRED); courtier(250, -240, .42, i % 5, t + i, { i, happy: true, look: -1 }); }
+  else { house(190, -240, 90, 120, '#d9704a', '#453658'); house(300, -240, 80, 170, '#c9485a', DRED); courtier(-250, 470, .46, (i + 2) % 5, t + i, { i, bow: .5 * beatPhase(t), look: 1 }); }
+  gear(-250, -560, 70, 10, -t * 3, GOLD, 6); gear(280, 620, 90, 11, t * 3, BRASS, 7);
+}
+function tunnel(t) {
+  const u = seg(t, 69.36, 70.72), fly = u * .9 + u * u * .7;
+  ctx.fillStyle = rg(540, 900, 40, 1400, '#ffe9b0', '#d9704a', '#5d2440', '#1c1020'); ctx.fillRect(0, 0, W, H);
+  cam(540, 960, 1 + .05 * pulse(t), .5 * eio(u) - .12, () => {
+    burst(540, 900, t * .5, 'rgba(255,230,170,.16)', 24);
+    const N = 7, rings = Array.from({ length: N }, (_, i) => [i, ((i / N - fly) % 1 + 1) % 1]).sort((a, b) => b[1] - a[1]);
+    let shown = false;
+    const face = () => { shown = true; const s = .13 + .5 * ein(u); glow(540, 900, 900 * s, '255,240,190', .8); capital({ t, x: 540, y: 900, s, arms: 0, body: false, build: 4, mood: 'greed', brow: 14, look: [Math.sin(t * 5) * .5, 0] }); };
+    for (const [i, d] of rings) {
+      if (!shown && d < .45) face();
+      ctx.save(); ctx.globalAlpha = clamp((1 - d) * 3); at(540, 900, .075 / (d + .045) + .02, i * .09 * (i % 2 ? 1 : -1), () => gearRing(i, t, d)); ctx.restore();
+    }
+    if (!shown) face();
+    lensCoins(t, 69.45, 22, 540, 900, .75, 99);
   });
+  if (t < 69.5) shade(1 - seg(t, 69.36, 69.5), '28,18,16');
 }
 // 2. Падіння крізь пласти монет
 function strata(t, scroll, x0, w, seed, sp, col) {
@@ -33,14 +48,24 @@ function strata(t, scroll, x0, w, seed, sp, col) {
     for (let k = 0; k < 5; k++) coin(x0 + 24 + rand(id * 7 + k) * (w - 48), y + 30 + rand(id * 3 + k) * 116, 18 + rand(id + k) * 18, rand(k + id), rand(id * 5 + k) * 1.2);
   }
 }
+function belt(x, y, w, rot, t, seed, k = 1) {
+  at(x, y, k, rot, () => {
+    rect(-w / 2, 0, w, 80, '#3a3440', 9, 40);
+    for (let i = 0; i * 150 < w - 60; i++) gear(-w / 2 + 50 + i * 150, 40, 30, 9, t * 5, STEEL, 4);
+    for (let i = 0; i < Math.floor(w / 190); i++) { const px = ((i * 190 + t * 210) % (w - 80) + (w - 80)) % (w - 80) - w / 2 + 40, kind = (i + seed) % 4;
+      if (kind === 0) coin(px, -40, 42, 0, t * 4 + i); else if (kind === 1) goldBar(px, -30, .55, 0); else if (kind === 2) wpig(px, -44, .42, t, i); else courtier(px, 0, .3, (i + seed) % 5, t + i, { i, happy: true }); }
+  });
+}
 function p2(t) {
   const u = t - 70.72, sc = u * 1150 + 260 * u * u;
-  cam(540, 960, 1 + .02 * pulse(t), .03 * Math.sin(u * 1.7), () => {
+  const [cx0, cy0, cz, cr] = shots(t, [[70.72, 540, 960, 1.04, -.1], [72.1, 540, 1010, .9, .12], [72.63, 540, 880, 1.2, -.16], [73.57, 540, 970, .95, .1]]);
+  cam(cx0, cy0, cz * (1 + .02 * pulse(t)), cr + .07 * Math.sin(u * 2.4), () => {
     ctx.fillStyle = lg(0, 0, 0, H, '#f08a8a', '#7a2a6a', '#2b1648', '#1c1020'); ctx.fillRect(-300, -300, 1700, 2500);
     // щілина нагорі
     glow(540, -40, 640, '255,224,160', .85); rect(300, 30, 480, 70, '#fff6cc', 12, 35);
     for (let i = 0; i < 34; i++) { const y = ((rand(i) * 2300 - sc * (.35 + rand(i + 1) * .5)) % 2300 + 2300) % 2300 - 150; line(`M${120 + rand(i + 2) * 840},${y} v${60 + rand(i + 3) * 140}`, 5, 'rgba(255,230,190,.3)'); }
     strata(t, sc, -260, 420, 3, .5, ['#3a2448', '#452a50', '#33203c']); strata(t, sc, 920, 420, 11, .5, ['#3a2448', '#452a50', '#33203c']);
+    for (let i = 0; i < 4; i++) { const k = i % 2 ? .62 : .42, y = (((i * 690 - sc * k) % 2760) + 2760) % 2760 - 420; belt(i % 2 ? 760 : 320, y, 560, (i % 2 ? -1 : 1) * .2, t, i, k + .2); }
     strata(t, sc, -200, 290, 21, 1, ['#8a5a30', '#6b4a33', '#9a6a2a']); strata(t, sc, 990, 290, 33, 1, ['#8a5a30', '#6b4a33', '#9a6a2a']);
     // скелет динозавра з монетою (лівий пласт)
     const dy = 1000 - (t - 71.95) * 700, slap = 72.15, hurt = t > slap;
@@ -100,10 +125,13 @@ function mintItem(i, x, t, hit1, hit2) {
 function p3(t) {
   const u = t - 74.53, up = ein(seg(t, 78.02, 78.34));
   let punch = 0; for (const h of STAMPS) punch += .05 * hit(t, h, 8);
-  cam(540 + 16 * Math.sin(u * 1.4), 960 - up * 300, 1 + punch, .012 * Math.sin(u * 2), () => {
+  const [mx0, my0, mz, mr] = shots(t, [[74.53, 540, 960, 1, 0], [75.48, 480, 1180, 1.3, -.09], [76.43, 640, 640, 1.2, .08], [76.95, 540, 960, .94, 0], [77.38, 540, 1240, 1.38, .1], [77.86, 540, 940, 1.04, -.03]], .2);
+  cam(mx0 + 16 * Math.sin(u * 1.4), my0 - up * 300, mz * (1 + punch), mr + .012 * Math.sin(u * 2), () => {
     skyBg('#2b1648', '#5d3a50', '#9a5328', '#6b4a33'); burst(540, 560, t * .12, 'rgba(255,190,90,.14)', 24); halftone(-500, -500, 2100, 2900);
     for (const [x, y, r, d] of [[60, 300, 170, 1], [1030, 250, 140, -1], [1000, 930, 110, 1], [60, 1010, 130, -1]]) gear(x, y, r, 18, d * t * .9, d > 0 ? BRASS : STEEL, 8);
     for (const x of [40, 960]) { rect(x, -200, 90, 1700, lg(x, 0, x + 90, 0, '#5b6870', '#9aa7ad', '#3a4248'), 8); rivets(Array.from({ length: 14 }, (_, i) => [x + 45, -100 + i * 120]), 10); }
+    for (const [y, dir, i] of [[300, 1, 0], [640, -1, 2]]) belt(540, y, 1500, dir * .04, t * dir, i, .62);
+    for (let i = 0; i < 6; i++) { let j = 0; for (const h of STAMPS) j = Math.max(j, hit(t, h + .02 * i, 7)); courtier(150 + (i % 3) * 70 + (i > 2 ? 640 : 0), 1020 - (i % 3) * 34 - j * 90, .34, i % 5, t + i, { i, look: i > 2 ? -1 : 1, happy: j > .3 }); }
     // конвеєр
     rect(-300, 1450, 1700, 110, '#3a3440', 10, 55);
     for (let i = 0; i < 9; i++) gear(-160 + i * 180, 1505, 40, 9, -t * 5, STEEL, 5);
@@ -144,7 +172,8 @@ function cityPlate(x, y, s, t) {
 function p4(t) {
   const pull = eio(seg(t, 78.34, 80.6)), snap = back(seg(t, 82.15, 82.45)), point = seg(t, 83.55, 83.8);
   const z = lerp(1.5, 1, pull) + .1 * snap + .12 * eio(point);
-  cam(540, lerp(760, 980, pull) - 80 * snap, z, .018 * Math.sin((t - 78.34) * 1.3), () => {
+  const [bx, by, bz, br] = shots(t, [[78.34, 540, 760, 1.55, .06], [79.3, 540, 990, .98, -.04], [80.25, 640, 1180, 1.34, -.08], [81.2, 470, 830, 1.22, .07], [82.15, 540, 900, 1.1, 0], [83.3, 520, 1090, 1.2, 0]], .3);
+  cam(bx, by, bz * (1 + .012 * pulse(t)), br + .012 * Math.sin((t - 78.34) * 1.3), () => {
     skyBg('#3f7ab0', '#7fc0d8', '#f6c98a', '#f08a8a'); halftone(-500, -500, 2100, 2900);
     // «сонце» — щілина скарбнички, і ледь помітний порцеляновий шов
     glow(830, 320, 330, '255,240,190', .9); ell(830, 320, 120, 120, '#fff6cc', 8); rect(766, 306, 128, 28, INK, 0, 14);
@@ -171,6 +200,16 @@ function p4(t) {
     for (let y = 1280; y < 2100; y += 150) line(`M-200,${y} Q540,${y - 60} 1280,${y}`, 3, 'rgba(90,60,40,.3)', [14, 12]);
     ctx.restore();
     cityPlate(540, 1300, 1, t);
+    // крани-виделки знімають квартали з тарілки
+    for (const [sd, i, t0] of [[-1, 0, 79.1], [1, 1, 80.5], [-1, 2, 81.7]]) {
+      const q = seg(t, t0, t0 + 1.7); if (q <= 0) continue;
+      const down = eio(seg(q, 0, .35)), lift = eio(seg(q, .45, 1)), x = 540 + sd * (200 + lift * 250), y = lerp(-200, 1235, down) - lift * 460, ax = 540 + sd * 700;
+      line(`M${ax},1750 V180 L${x},120`, 40); line(`M${ax},1750 V180 L${x},120`, 24, GOLD); for (let k = 0; k < 9; k++) line(`M${lerp(ax, x, k / 9)},${180 - k * 7} l${(x - ax) / 9},18`, 6);
+      line(`M${x},122 V${y - 190}`, 7);
+      at(x, y, 1, Math.sin(t * 5 + i) * .08, () => { rect(-18, -200, 36, 120, STEEL, 8, 12); path('M-66,-90 H66 L60,40 H38 L34,-42 H16 L12,40 H-12 L-16,-42 H-34 L-38,40 H-60Z', STEEL, 8); if (q > .42) tower(0, 150, .8, .06 * Math.sin(t * 7)); });
+    }
+    // мешканці тікають на повітряних кульках
+    for (let i = 0; i < 9; i++) { const q = seg(t, 79.4 + i * .42, 83.4 + i * .42); if (q > 0 && q < 1) { const sd = i % 2 ? 1 : -1; balloon(lerp(540 + sd * (60 + (i * 47) % 200), 540 + sd * (400 + (i * 31) % 90), eout(clamp(q * 2.4))), lerp(1270, -200, ein(q * .8 + .2 * q * q)) - 60 * q, .46 + .4 * q, t, i); } }
     // мер виходить із білим прапором; прапор стає зубочисткою
     const mk = eout(seg(t, 80.1, 80.8));
     if (mk > 0 && t < 83.8) { const mx = lerp(540, 800, mk), my = lerp(1330, 1420, mk);

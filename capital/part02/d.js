@@ -9,7 +9,8 @@ function p10(t) {
   const v = singAt(t), pull = eout(seg(t, 113.74, 115.3)), z = lerp(1.5, .92, pull) + .03 * seg(t, 115.3, 118.26);
   const reach = eio(seg(t, 116.9, 117.9));
   const c = { x: 540, y: 780 - 6 * pulse(t), s: 1.0 };
-  cam(540, lerp(760, 900, pull), z, lerp(-.07, .05, eio(seg(t, 113.74, 118.26))), () => {
+  const [ox, oy, oz, or] = shots(t, [[113.74, 540, 780, 1.45, -.12, .0], [114.3, 540, 900, .94, .04], [115.25, 420, 760, 1.18, -.12], [116.2, 660, 980, 1.16, .12], [116.9, 540, 1060, 1.26, -.05], [117.7, 540, 880, .88, .03]], .34);
+  cam(ox, oy, oz * (1 + .012 * pulse(t)), or + .06 * Math.sin((t - 113.74) * 1.1), () => {
     space(t); glow(540, 700, 900, '240,140,110', .35); burst(540, 780, t * .09, 'rgba(255,200,140,.1)', 30);
     for (let i = 0; i < 5; i++) zeppelin(((rand(i) * 1500 + t * (30 + i * 9)) % 1600) - 260, 150 + i * 330, .28, t + i);
     // супутники-«мухи»: Земля й надкушений Марс
@@ -20,11 +21,17 @@ function p10(t) {
     if (Math.sin(a + 3.1) < 0) bitten();
     if (Math.sin(a) < 0 && reach === 0) orbiter();
     glow(c.x, c.y - 420, 420, '255,224,138', .3 + .35 * pulse(t));
-    const open = eout(seg(t, 113.74, 114.2)), long = seg(t, 113.9, 114.4) * (1 - seg(t, 116.5, 116.9));
+    // ракети злітають по боках, на кожну долю — салют
+    for (let i = 0; i < 6; i++) { const q = ((t - 113.74) * (.34 + rand(i) * .12) + i / 6) % 1, sd = i % 2 ? 1 : -1; rocket(540 + sd * (400 + rand(i + 2) * 190) + Math.sin(q * 9 + i) * 26, lerp(2100, -300, q), .55 + rand(i + 4) * .3, sd * -.08, t + i); }
+    for (let i = 0; i < 8; i++) skyRocket(t, 113.8 + i * BEAT, i % 2 ? 1000 : 80, 1700, [150, 930, 250, 820, 90, 990, 200, 880][i], 240 + (i % 3) * 190, i);
+    const orbit = front => { for (let i = 0; i < 5; i++) { const a = t * 1.25 + i * 1.257, y = 250 + Math.sin(a) * 130; if ((Math.sin(a) >= 0) === front) satellite(540 + Math.cos(a) * 500, y, .5 + .16 * Math.sin(a), t, i); } };
+    orbit(false);
+    const open = eout(seg(t, 113.74, 114.2)), long = seg(t, 114.3, 114.5) * (1 - seg(t, 114.75, 115.2));
     capital({ t, ...c, arms: 0,
       hl: { x: -430 - 80 * open, y: 200 - 210 * open + 30 * pulse(t), pose: 'open', rot: -.6, s: 1.35 },
       hr: reach > 0 ? { x: lerp(510, 320, reach), y: lerp(-10, 340, reach), pose: 'pinch', rot: lerp(.6, -.4, reach), s: 1.45, flip: -1 } : { x: 430 + 80 * open, y: 200 - 210 * open + 30 * pulse(t), pose: 'open', rot: .6, s: 1.35 },
       sing: v, mood: 'sing', lid: v > .6 ? .5 : .15, brow: 20 + 24 * v, pitch: -.8 * long, spread: 40 * long + 16 * pulse(t), fan: .06 * Math.sin(t * 2), look: reach > 0 ? [.9 * reach, .9 * reach] : [0, -.6 * long], nod: 6 * v, pull: barPulse(t, 2), reelSpin: barPulse(t, 1.3) });
+    orbit(true);
     // космонавт ставить прапорець, його здмухує звуком
     const land = eout(seg(t, 114.2, 114.7)), blow = ein(seg(t, 115.25, 116.0));
     if (land > 0 && blow < 1) { const [fx, fy] = CP(c, -130, -555); const x = fx - 60 - blow * 500, y = lerp(-100, fy, land) - blow * 380;
@@ -32,7 +39,7 @@ function p10(t) {
       if (t > 114.7) at(fx + 20 - blow * 200, fy + 60 - blow * 300, 1, -blow * 5, () => { line('M0,0 V-120', 8, CREAM); path(`M0,-120 q40,${-10 + Math.sin(t * 9) * 10} 84,0 v48 q-44,10 -84,0Z`, TEAL, 6); }); }
     if (Math.sin(a) >= 0 || reach > 0) orbiter();
     if (Math.sin(a + 3.1) >= 0) bitten();
-    for (let i = 0; i < 3; i++) { const q = ((t - 113.74) * .9 + i / 3) % 1; if (t < 116.74) { ctx.save(); ctx.globalAlpha = .5 * (1 - q); ell(540, 930, 120 + q * 760, 120 + q * 760, null, 14 * (1 - q)); ctx.restore(); } }
+    for (let i = 0; i < 3; i++) { const q = ((t - 113.74) * .9 + i / 3) % 1; if (t < 115.6) { ctx.save(); ctx.globalAlpha = .24 * (1 - q); ell(540, 930, 120 + q * 760, 120 + q * 760, null, 14 * (1 - q)); ctx.restore(); } }
   });
 }
 // 11. «Капитал!» №2: Земля -> монета -> у щілину свинки
@@ -43,7 +50,8 @@ function p11(t) {
   const press = eio(seg(t, 119.1, 119.7)), opened = back(seg(t, 119.76, 120.0));
   const pig = eout(seg(t, 120.0, 120.3)), over = eio(seg(t, 120.3, 120.68)), dropK = eio(seg(t, 120.74, 121.19));
   const zoom = eio(seg(t, 120.4, 120.85)) * (1 - .3 * eio(seg(t, 121.2, 121.4)));
-  cam(lerp(540, SLOT11[0], zoom), lerp(960, SLOT11[1] - 60, zoom), 1 + .75 * zoom + .012 * pulse(t), .015 * Math.sin(t * 2), () => {
+  const [ex0, ey0, ez0, er0] = shots(t, [[118.26, 540, 940, 1.22, -.1], [118.72, 540, 860, .96, .06], [119.1, 540, 1040, 1.34, -.06], [119.76, 540, 920, 1.02, .02]], .2);
+  cam(lerp(ex0, SLOT11[0], zoom), lerp(ey0, SLOT11[1] - 60, zoom), lerp(ez0, 1.75, zoom) + .012 * pulse(t), er0 * (1 - zoom) + .015 * Math.sin(t * 2), () => {
     space(t, 1); glow(540, 900, 800, '240,160,110', .3); burst(540, 1060, -t * .1, 'rgba(255,200,140,.1)', 30);
     const E = [540, 1080], r = lerp(165, 74, press);
     // руки: долоні стискають -> розкривають -> тримають свинку -> монета над щілиною
@@ -59,7 +67,13 @@ function p11(t) {
     if (t >= 120.0) { ll = HL(PIG11.x - 190, PIG11.y + 140 + (1 - pig) * 500, 'open', .9); lr = HL(PIG11.x + 190, PIG11.y + 140 + (1 - pig) * 500, 'open', -.9); }
     capital({ t, ...c, arms: 0, hl, hr, ll, lr, sing: v, mood: t >= 119.76 ? 'smug' : 'sing', lid: t > 120.0 && t < 120.3 ? .9 : .18, brow: 22 * v + 24 * hit(t, 119.76, 3), look: [0, .95], nod: 8 * v + 10 * press * (1 - opened), pitch: .35 });
     if (t < 119.76) {
+      // ракети-втікачі
+      for (let i = 0; i < 5; i++) { const q = seg(t, 118.5 + i * .17, 119.6 + i * .17); if (q > 0 && q < 1) { const a = [3.05, 3.5, 2.6, -.05, .4][i]; rocket(E[0] + Math.cos(a) * (r + q * 800), E[1] + Math.sin(a) * (r + q * 800), .42, a + 1.571, t + i); } }
       earth(E[0], E[1], r, t * .7);
+      // міста на поверхні тріщать і злітають
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * .25, t0 = 118.75 + rand(i + 3) * .75, u = Math.max(0, t - t0), d = r + u * 420, x = E[0] + Math.cos(a) * d, y = E[1] + Math.sin(a) * d + u * u * 900;
+        if (u < .9) at(x, y, .34 * (1 - u * .4), a + 1.571 + u * (i % 2 ? 9 : -9), () => { if (i % 3) tower(0, -90, 1, 0); else house(0, 0, 120, 130, '#e8a04a', RED); });
+        if (u > 0 && u < .35) boom(E[0] + Math.cos(a) * r, E[1] + Math.sin(a) * r, t, t0, { kind: 'conf', n: 6, v: 300, s: .4, dur: .35 }); }
       if (press > .4) for (let i = 0; i < 10; i++) { const a = i * .628 + t; const q = seg(press, .4, 1); star(E[0] + Math.cos(a) * (r + 40 + q * 90), E[1] + Math.sin(a) * (r + 40 + q * 90), 20, GOLDL, t * 7, 4); }
       // долоні спереду накривають планету
       if (press > .55) { const k = seg(press, .55, 1); for (const sd of [-1, 1]) hand(E[0] + sd * lerp(150, 40, k), E[1] + sd * 8, 1.05, -sd * 1.45, 'open', sd, t); }
@@ -96,7 +110,16 @@ function p12(t) {
   const [rx, ry] = CP(c, 0, 560);
   const z = lerp(1, 1.85, reg) * lerp(1, .86, far);
   cam(lerp(540, rx, reg), lerp(960, ry, reg), z, .03 * Math.sin(t * 2) * (1 - dark), () => {
-    space(t, 1 - dark); shade(dark, '12,7,10');
+    space(t, 1 - dark * .6); shade(dark * .42, '12,7,10');
+    // картонні декорації попередньої сцени
+    const stageSet = [[180, 520, 0, () => { rect(-160, -200, 320, 520, '#8a5a9e', 12, 6); for (let y = -160; y < 280; y += 80) for (let x = -120; x < 100; x += 76) rect(x, y, 44, 48, GOLDL, 4); path('M-180,-200 L0,-320 L180,-200Z', RED, 10); }],
+      [880, 420, 1, () => { ell(0, 0, 150, 150, '#fff6cc', 12); for (let i = 0; i < 12; i++) line(`M${Math.cos(i * .524) * 170},${Math.sin(i * .524) * 170} L${Math.cos(i * .524) * 230},${Math.sin(i * .524) * 230}`, 18, GOLD); }],
+      [900, 980, 2, () => { rect(-140, -320, 280, 640, '#3f8a80', 12, 6); for (let y = -270; y < 280; y += 90) for (let x = -100; x < 80; x += 70) rect(x, y, 42, 56, CREAM, 4); }],
+      [170, 1180, 3, () => { rect(-140, -180, 280, 360, GOLD, 10, 10); rect(-116, -156, 232, 312, RED, 6); burst(0, 0, 0, 'rgba(255,240,200,.25)', 12); coin(0, 0, 80, 0, 0); }],
+      [530, 210, 4, () => { cloud(0, 0, 1.5); }],
+      [870, 1560, 5, () => { path('M-300,200 L-60,-190 L60,10 L160,-110 L320,200Z', '#d9704a', 12); }],
+      [200, 1640, 6, () => { house(0, 100, 260, 220, '#e8a04a', RED); }]];
+    for (const [x, y, i, draw] of stageSet) cardboard(x, y, 1, seg(t, 121.66 + i * .05, 122.5 + i * .04), slot, i, () => { rect(-12, 120, 24, 420, '#8a5a30', 7); draw(); });
     // усе засмоктується в щілину
     if (t < 122.4) for (let i = 0; i < 34; i++) {
       const k = clamp(suck * 1.5 - rand(i + 3) * .5); if (k >= 1) continue;
@@ -104,8 +127,9 @@ function p12(t) {
       if (i === 0) ell(x, y, 120 * s, 120 * s, '#fdf6e0', 8); else if (i === 1) marsPlanet(x, y, 90 * s, t); else if (i === 2) poster(x, y, 200 * s, 250 * s, t, 3); else if (i === 3) poster(x, y, 180 * s, 220 * s, t, 5);
       else if (i % 3 === 0) bill(x, y, .8 * s, a, t * 9 + i); else if (i % 3 === 1) coin(x, y, 34 * s, a, t * 8 + i); else at(x, y, s, a, () => house(0, 30, 90, 70, '#e8a04a', RED));
     }
-    // світло, що лишилося навколо нього
-    glow(540, 900, 620, '150,110,120', .35 * dark);
+    // сцена під софітом
+    ctx.save(); ctx.globalAlpha = .2 * dark; path('M430,-300 H650 L1060,1620 H20Z', '#ffe9b0', 0); ctx.restore(); ell(540, 1620, 560, 90, `rgba(255,225,160,${.2 * dark})`, 0);
+    glow(540, 900, 700, '200,130,130', .45 * dark);
     const look = t < 122.2 ? [0, .9] : t < 122.9 ? [Math.sin((t - 122.2) * Math.PI / .35), .1] : t < 123.3 ? [0, 1] : [0, .7];
     const yaw = t >= 122.25 && t < 122.9 ? Math.sin((t - 122.25) * Math.PI / .33) * .9 : 0;
     const pass = eio(seg(t, 123.34, 123.62)), back1 = eio(seg(t, 123.66, 123.86));
@@ -139,11 +163,18 @@ function cracks(t) {
   if (k0 > 0) seamCrack(CRACK, k0, 14, '#fff6f8', pink);
 }
 function sweat(c, t, a) { if (a <= 0) return; for (let i = 0; i < 6; i++) { const q = (t * 1.3 + i / 6) % 1, sd = i % 2 ? 1 : -1; const [x, y] = CP(c, sd * (150 + (i % 3) * 110), -150 + q * 190); ctx.save(); ctx.globalAlpha = a * (1 - q * .6); path(`M${x},${y - 16} q14,22 0,32 q-14,-10 0,-32Z`, '#9fdcea', 4); ctx.restore(); } }
+function shard(x, y, s, rot, i) {
+  at(x, y, s, rot, () => { const d = 'M-40,-26 L18,-44 L46,6 L4,40 L-34,22Z'; path(d, lg(-40, -40, 40, 40, '#fff', '#cfc6b8'), 6); ctx.save(); ctx.clip(new Path2D(d)); for (let k = 0; k < 5; k++) ell((i % 3 - 1) * 16 + Math.cos(k * 1.256) * 13, (i % 2) * 14 + Math.sin(k * 1.256) * 13, 9, 9, '#3d6fb0', 2); ctx.restore(); });
+}
+function driftCoins(t, a) {
+  for (let i = 0; i < 14; i++) { const q = i / 14 * 6.283 + t * (.35 + rand(i) * .3), R = 420 + rand(i + 3) * 260, x = 540 + Math.cos(q) * R * .95, y = 930 + Math.sin(q) * R * .6 + (i % 3 - 1) * 260;
+    ctx.save(); ctx.globalAlpha = a; if (i % 3) coin(x, y, 20 + rand(i + 5) * 24, q, t * 3 + i); else bill(x, y, .55, q, t * 4 + i); ctx.restore(); }
+}
 function p13(t) {   // 124.04–125.95 стук і 125.95–127.85 тріщина
   const cracked = t >= 125.95, fear = eout(seg(t, 125.95, 126.1));
   let jolt = 0; for (const h of [124.04, 125.95, 126.9]) jolt += hit(t, h, 7);
   const jx = (rand(Math.floor(t * 30)) - .5) * 46 * jolt, jy = (rand(Math.floor(t * 30) + 7) - .5) * 46 * jolt;
-  const push = eio(seg(t, 124.04, 125.9)), climb = eio(seg(t, 126.5, 127.0)) * (1 - eio(seg(t, 127.5, 127.85)));
+  const push = eio(seg(t, 124.04, 125.9)), climb = eio(seg(t, 126.35, 126.75)) * (1 - eio(seg(t, 126.95, 127.25)));
   const z = cracked ? lerp(1.28, 1.02, eout(seg(t, 125.95, 126.5))) : lerp(.9, 1.3, push);
   const cy = cracked ? lerp(880, 620, climb) : lerp(960, 900, push);
   const c = { x: 540, y: 850, s: .62 };
@@ -155,6 +186,8 @@ function p13(t) {   // 124.04–125.95 стук і 125.95–127.85 тріщин�
     ctx.fillStyle = '#0c070a'; ctx.fillRect(-900, -900, W + 1800, H + 1800);
     ctx.save(); ctx.translate(jx, jy);
     dome(t, .22 + .2 * hit(t, 124.04, 2) + .65 * seg(t, 125.95, 126.2), seg(t, 126.9, 127.2)); cracks(t);
+    driftCoins(t, .75);
+    for (const h of [125.95, 126.9]) { const u = t - h; if (u < 0 || u > 1.2) continue; for (let i = 0; i < 26; i++) { const sx = i % 2 ? 560 - rand(i) * 380 : 540 + rand(i) * 380; shard(sx + (rand(i + 4) - .5) * 700 * u, 120 + rand(i + 9) * 420 + (rand(i + 2) - .8) * 500 * u + 1500 * u * u, .5 + rand(i + 6) * .9 + u * .5, u * (rand(i) - .5) * 12 + i, i); } }
     // пил сиплеться згори
     for (const h of [124.04, 125.95, 126.9]) { const u = t - h; if (u > 0 && u < 1.3) for (let i = 0; i < 34; i++) { const x = rand(i + h) * 1100 - 10, y = -40 + u * (260 + rand(i) * 340) + u * u * 500; ctx.save(); ctx.globalAlpha = .85 * (1 - u / 1.3); ell(x, y, 5 + rand(i + 2) * 9, 5 + rand(i + 2) * 9, '#e8dcc8', 0); ctx.restore(); } }
     ctx.restore();
@@ -187,7 +220,9 @@ function workerEye(t, open) {
   line(`M352,${372 - 110 * open} Q550,${230 - 100 * open} 756,${368 - 120 * open}`, 36, '#c8672c');
   ctx.restore(); path(HOLE, null, 12); line(HOLE, 5, '#fff6f8');
 }
-function p15(t) {
+// 127.25–128.70: та сама дія, що йшла 1,9 с, стиснута в 1,45 с
+function p15(t) { p15at(127.85 + (t - 127.25) * 1.317); }
+function p15at(t) {
   const hole = seg(t, 128.81, 128.83), fall = seg(t, 128.81, 129.12), eye = eio(seg(t, 129.05, 129.45)), into = ein(seg(t, 129.45, 129.76));
   const back1 = eio(seg(t, 129.1, 129.5));
   const c = { x: 540, y: 1040 + 70 * back1, s: .5 - .05 * back1 };
@@ -232,15 +267,15 @@ function insideHole(t, x, y, r) {
   ctx.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283, rr = r * (i % 2 ? 1.14 : .98); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7, true); ctx.fillStyle = '#f4ecdf'; ctx.fill('evenodd'); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
 }
 function p16(t) {
-  const pullK = eout(seg(t, 129.76, 130.12)), push = eio(seg(t, 130.25, 130.7)), fall = ein(seg(t, 130.36, 130.69));
+  const pullK = eout(seg(t, 128.7, 129.14)), push = eio(seg(t, 129.6, 130.7)), fall = ein(seg(t, 130.36, 130.69));
   const z = lerp(8, 1, pullK) * (1 + .34 * push);
   cam(lerp(HOLE16[0], lerp(540, 650, push), pullK), lerp(HOLE16[1], lerp(960, 1030, push), pullK), z, -.02 * push, () => {
     room(t);
     // Робітник за столом
-    const lift = back(seg(t, 129.98, 130.26));
+    const lift = back(seg(t, 129.45, 129.95));
     const wx = 400, wy = 700, ws = .6, L = 250;
     const W1 = [lerp(730, 690, lift), lerp(820, 700, lift)];            // зап'ястя: унизу -> замах
-    const wr = [lerp(W1[0], 778, fall), lerp(W1[1], 808, fall)];          // -> удар
+    const wr = [lerp(W1[0], 802, fall), lerp(W1[1], 985, fall)];          // -> удар
     const loc = [(wr[0] - wx) / ws, (wr[1] - wy) / ws];
     const sh = [232, 390], dx = loc[0] - sh[0], dy = loc[1] - sh[1], d = Math.hypot(dx, dy), h = Math.sqrt(Math.max(0, L * L - d * d / 4));
     const elbow = [sh[0] + dx / 2 + dy / d * h, sh[1] + dy / 2 - dx / d * h];
@@ -256,12 +291,12 @@ function p16(t) {
     porcPig(PIG16.x, PIG16.y, PIG16.s, { rot: Math.sin(t * 50) * .012 });
     insideHole(t, HOLE16[0], HOLE16[1], 76);
     // кіт підсуває ще більший молоток
-    const give = eout(seg(t, 130.15, 130.45));
+    const give = eout(seg(t, 129.25, 129.6));
     hammer(lerp(1200, 885, give), 1230, 1.06, lerp(.5, -.1, give));
     cat(lerp(1220, 935, give), 1190, .72, t);
     hammer(G[0], G[1], .82, rot);
     hand(G[0], G[1], .8, rot + 1.57, 'grip', -1, t, { col: SKIN, cuff: false, ring: false });
     if (fall > .4) for (let i = 0; i < 5; i++) { const a = rot - .12 - i * .11; ctx.save(); ctx.globalAlpha = .35 - i * .06; line(`M${G[0] + Math.sin(a) * 270},${G[1] - Math.cos(a) * 270} L${G[0] + Math.sin(a - .14) * 270},${G[1] - Math.cos(a - .14) * 270}`, 30, CREAM); ctx.restore(); }
   });
-  if (t < 129.9) shade(1 - seg(t, 129.76, 129.9), '28,18,16');
+  if (t < 128.84) shade(1 - seg(t, 128.7, 128.84), '28,18,16');
 }
