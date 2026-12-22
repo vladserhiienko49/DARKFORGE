@@ -34,6 +34,13 @@ function line(d, sw = 6, col = INK, dash) {
   ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = sw; ctx.lineCap = ctx.lineJoin = 'round';
   if (dash) ctx.setLineDash(dash); ctx.stroke(new Path2D(d)); ctx.restore();
 }
+// м'яка пляма світла/тіні (об'єм): rgb = 'r,g,b'
+function soft(x, y, rx, ry, rgb, a, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(rx, ry);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.55, `rgba(${rgb},${a * .62})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
+}
+const LIGHT = '255,224,188', DARK = '112,44,26';
 function ell(cx, cy, rx, ry, fill, sw = 7, rot = 0) { ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(0, rx), Math.max(0, ry), rot, 0, 7); fs(fill, sw); }
 function rect(x, y, w, h, fill, sw = 6, r = 0) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); fs(fill, sw); }
 function at(x, y, s, rot, fn, sy) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(s, sy === undefined ? s : sy); fn(); ctx.restore(); }

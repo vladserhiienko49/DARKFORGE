@@ -16,12 +16,23 @@ function noteFrame(t, col, dark, drawPortrait) {
 }
 function poster(x, y, s, rot, t, i) { at(x, y, s, rot, () => { rect(-260, -330, 520, 660, CREAM, 14, 18); rect(-232, -302, 464, 604, [RED, JADE, '#453658', GOLD][i % 4], 7); ctx.save(); ctx.beginPath(); ctx.rect(-232, -302, 464, 604); ctx.clip(); burst(0, 0, t * .6 + i, 'rgba(255,255,255,.25)', 14); at(0, 0, 1, 0, () => centerFace({ t: t + i, mood: i % 2 ? 'greed' : 'smug', lid: .2 })); ctx.restore(); }); }
 function camFlash(x, y, t, t0) { const k = seg(t, t0, t0 + .22); if (k > 0 && k < 1) { ctx.save(); ctx.globalAlpha = 1 - k; star(x, y, 60 + 200 * k, '#fff', t0, 8); ctx.restore(); } }
+// політ «підморгування» від ока до Маркса
+function winkFly(t, t0, x0, y0, x1, y1) {
+  for (let i = 0; i < 5; i++) { const k = seg(t, t0 + i * .07, t0 + .42 + i * .07); if (k <= 0 || k >= 1) continue;
+    const x = lerp(x0, x1, k), y = lerp(y0, y1, k) - Math.sin(k * Math.PI) * 110; star(x, y, (i ? 30 : 52) * (.6 + .4 * Math.sin(k * Math.PI)), i % 2 ? '#fff' : GOLDL, t * 9 + i, 4); }
+}
 function chorus(t, t0, t1, li, which) {
   const left = word(li, 1)[0], snick = word(li, 3)[0], right = word(li, 5)[0], mars = word(li, 7)[0];
   const my = word(li + 1, 0)[0], pr = word(li + 1, 1)[0], man = word(li + 1, 2)[0], karl = word(li + 1, 3)[0], mx = word(li + 1, 4)[0];
   const z = t < snick ? lerp(1.0, 1.08, seg(t, t0, snick)) : t < right ? 1.14 : t < mars ? 1.08 : t < my ? 1.12 : lerp(1.04, .96, eio(seg(t, my, t1)));
-  const cx = t >= snick && t < right ? 600 : t >= mars && t < my ? 480 : 540;
-  cam(cx, 920, z * (1 + .02 * pulse(t)), (t >= snick && t < right ? .035 : t >= mars && t < my ? -.035 : .02 * Math.sin(t * 2)), () => {
+  // Маркс: ліворуч у першому приспіві, праворуч у другому
+  const side = which ? 1 : -1;
+  const turn = which ? man + .02 : man + .2, w0 = which ? karl + .05 : mx - .08, w1 = which ? mx + .36 : mx + .78, back0 = which ? w1 : w1 + .12;
+  const see = eio(seg(t, turn, turn + .34)) * (1 - eio(seg(t, back0, back0 + .24)));
+  const wink = eio(seg(t, w0, w0 + .14)) * (1 - eio(seg(t, w1 - .12, w1)));
+  const mX = which ? 865 : 215, mY = which ? 1425 : 1395, joy = seg(t, w0 + .4, w0 + .5) * (1 - seg(t, w1 + .3, w1 + .45));
+  const cx = (t >= snick && t < right ? 600 : t >= mars && t < my ? 480 : 540) + side * 30 * see;
+  cam(cx, 920 + 26 * see, z * (1 + .05 * see) * (1 + .02 * pulse(t)), (t >= snick && t < right ? .035 : t >= mars && t < my ? -.035 : .02 * Math.sin(t * 2)), () => {
     if (which === 0) { skyBg('#7a1f2a', '#c8423a', '#f39a52', '#f6cf5a'); burst(540, 860, t * .14, 'rgba(255,240,180,.3)', 26); }
     else { skyBg('#0f4a45', '#2b8a8a', '#e8578a', '#f6b25a'); burst(540, 860, -t * .16, 'rgba(255,230,200,.28)', 30); }
     halftone(-500, -500, 2100, 2900);
@@ -37,21 +48,28 @@ function chorus(t, t0, t1, li, which) {
       [mars + .7, { x: -440, y: 90, pose: 'grip', rot: -.1, item: barS('MARS') }], [pr, { x: -520, y: -10, pose: 'grip', rot: -.4, item: barS('MARS') }]], -1);
     pig(580, 2000, .8, t, { walk: t * 6 });
     const bob = Math.abs(Math.sin((t - DROP) / BEAT * Math.PI));
-    capital({ t, x: 540 + 22 * Math.sin((t - DROP) / BAR * Math.PI * 2), y: 920 - 22 * bob, s: .8, hl, hr,
-      mood: t >= mx && t < mx + .7 ? 'greed' : 'smug', brow: 16 * hit(t, snick, 3) + 16 * hit(t, mars, 3) + 10 * pulse(t),
-      lid: t >= karl && t < mx ? .85 : .2, look: t >= left && t < right ? [.9, .1] : t >= right && t < my ? [-.9, .1] : t >= man ? [-.6, .9] : [0, 0],
-      tilt: t >= left && t < right ? .09 : t >= right && t < my ? -.09 : .07 * Math.sin((t - DROP) / BEAT * Math.PI), spread: 18 * barPulse(t, 3), pull: barPulse(t, 2), reelSpin: barPulse(t, 1.4) });
+    const bodyX = 540 + 22 * Math.sin((t - DROP) / BAR * Math.PI * 2) * (1 - see) + side * 26 * see, bodyY = 920 - 22 * bob * (1 - .7 * see);
+    // нижня рука з боку Маркса показує на нього «пальцем-пістолетом»
+    const recoil = 40 * hit(t, w0 + .08, 7);
+    const aim = see > .05 ? { x: side * lerp(330, 455, see), y: lerp(700, 290, see) - recoil, pose: 'point', rot: side < 0 ? 3.5 : 2.78, flip: side, s: 1.4, wx: side * lerp(300, 430, see), wy: lerp(740, 222, see) - recoil, cx: side * 600, cy: 520 } : null;
+    capital({ t, x: bodyX, y: bodyY, s: .8, hl, hr, ll: side < 0 ? aim : null, lr: side > 0 ? aim : null,
+      yaw: side * see, pitch: see, wink, winkSide: -1,
+      mood: 'smug', brow: 16 * hit(t, snick, 3) + 16 * hit(t, mars, 3) + 10 * pulse(t),
+      lid: .2, look: see > .1 ? [side, .95] : t >= left && t < right ? [.9, .1] : t >= right && t < my ? [-.9, .1] : [0, 0],
+      tilt: side * .13 * see + (1 - see) * (t >= left && t < right ? .09 : t >= right && t < my ? -.09 : .07 * Math.sin((t - DROP) / BEAT * Math.PI)), spread: 18 * barPulse(t, 3) * (1 - see), pull: barPulse(t, 2), reelSpin: barPulse(t, 1.4) });
     boom(975, 800, t, snick, { kind: 'conf', n: 22, v: 620 }); boom(105, 800, t, mars, { kind: 'conf', n: 22, v: 620 });
     camFlash(120, 560, t, pr + .1); camFlash(970, 640, t, pr + .32); camFlash(180, 1300, t, man + .1); camFlash(940, 1260, t, mx);
     // Карл Маркс з рупором
     if (t > man - .25) {
       const k = back(seg(t, man - .25, man + .15)), grow = back(seg(t, karl, karl + .3));
-      if (which === 0) marx(215, lerp(2500, 1520, k) - 40 * grow, .66 + .16 * grow, t, { horn: 1, talk: t > karl && t < mx + .4 ? pulse(t * 2) : 0 });
+      if (which === 0) marx(215, lerp(2500, 1520, k) - 40 * grow, .66 + .16 * grow, t, { horn: 1, talk: t > karl && t < w0 ? pulse(t * 2) : 0, look: see > .3 ? [1, -1] : [0, 0], joy });
       else {   // другий раз — на банкноті, що виїжджає знизу, і сам маркс з іншого боку
-        marx(865, lerp(2500, 1540, k), .7, t, { horn: -1, talk: pulse(t * 2) });
+        marx(865, lerp(2500, 1540, k), .7, t, { horn: -1, talk: t < w0 ? pulse(t * 2) : 0, look: see > .3 ? [-1, -1] : [0, 0], joy });
         if (t > karl - .2) at(230, lerp(2500, 1570, back(seg(t, karl - .2, karl + .2))), .46, -.12 + .04 * Math.sin(t * 6), () => noteFrame(t, '#9fbd7a', '#4e7a48', () => marx(0, -90, 1.3, t)));
       }
     }
+    winkFly(t, w0 + .24, bodyX + side * 190, bodyY + 40, mX, mY);
+    if (joy > 0) for (let i = 0; i < 3; i++) { const k = (t * 1.6 + i / 3) % 1; ctx.save(); ctx.globalAlpha = joy * (1 - k); star(mX + (i - 1) * 110, mY - 120 - k * 130, 30, '#e8577a', t * 3 + i, 5); ctx.restore(); }
     for (let i = 0; i < 10; i++) { const q = (t * .3 + rand(i + 2)) % 1; coin((i % 2 ? 930 : 0) + rand(i + 9) * 150, -250 + q * 2400, 24 + rand(i) * 22, 0, q * 16 + i); }
   });
 }

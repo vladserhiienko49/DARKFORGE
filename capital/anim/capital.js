@@ -6,6 +6,14 @@ function sideFace(o, v) {
   const t = o.t || 0, open = o.sing || 0, lid = o.lid ?? .35;
   const face = 'M40,-205 C-35,-212 -92,-188 -110,-140 C-122,-108 -128,-90 -116,-72 C-104,-56 -108,-44 -120,-20 C-142,30 -128,80 -122,118 C-132,150 -124,170 -108,182 C-96,232 -50,262 -6,248 C50,226 100,170 126,100 L130,-170Z';
   path(face, rg(-60, -60, 20, 330, SKINL, SKIN, SKIN3), 9);
+  ctx.save(); ctx.clip(new Path2D(face));
+  soft(150, 30, 190, 320, '80,26,14', .72);                                  // голова йде за середнє обличчя
+  soft(-62, -152, 62, 40, LIGHT, .65); soft(-72, -52, 52, 34, DARK, .34);    // лоб і очна западина
+  soft(-58, 26, 52, 40, LIGHT, .8, -.3); soft(-52, 40, 34, 24, '214,82,62', .26);   // вилиця
+  soft(-30, 100, 40, 62, DARK, .42, .5); soft(-92, 188, 30, 24, LIGHT, .22);  // щока й підборіддя
+  soft(20, 214, 110, 30, DARK, .46, -.62);                                   // низ щелепи
+  ctx.restore();
+  line('M-96,222 C-56,238 -8,224 36,188 C64,162 84,128 92,94', 5, 'rgba(100,40,24,.6)');   // лінія щелепи
   hatch(face, 1.05, 10, 'rgba(120,60,40,.26)', 2.5, 420, 150, 80);
   line('M-86,-168 q42,-14 86,-4 M-78,-148 q34,-8 66,0', 3, SKIN3);
   // брова, око, дальнє око
@@ -20,9 +28,12 @@ function sideFace(o, v) {
     line(`M${ex - ew},-48 Q${ex},-78 ${ex + ew},-50`, 7);
   }
   line('M-88,-14 q34,16 70,-2 M-78,-2 q26,10 50,0', 4, SKIN3);
+  // волосся й скроня
+  const top = 'M-100,-160 C-104,-214 -40,-250 36,-248 C100,-248 146,-206 152,-130 L128,-74 C116,-132 96,-158 62,-166 C44,-140 16,-182 -16,-158 C-40,-178 -72,-160 -100,-160Z';
+  path(top, lg(0, -250, 0, -90, '#4a332c', HAIRD), 8); line('M-70,-196 q40,-30 96,-26 M-30,-176 q50,-24 104,0', 3, HAIRL);
   // ніс, що виступає за контур
   path('M-86,-52 C-96,-6 -142,26 -166,48 C-182,66 -160,88 -136,80 C-126,96 -102,96 -94,80 C-78,86 -70,70 -76,56', lg(-170, 40, -70, 70, SKIN, SKINL, SKIN2), 8);
-  ell(-112, 72, 12, 6, SKIN3, 0); ell(-150, 58, 9, 12, '#fbd9bb', 0);
+  soft(-146, 60, 24, 20, LIGHT, .95); soft(-110, 82, 34, 18, DARK, .55); ell(-112, 74, 12, 6, '#7a3a28', 0); line('M-96,46 q-18,18 -4,38', 5, SKIN3);
   // рот
   const mo = open * 64;
   if (o.vis) lips(-84, 134 + open * 10, o.vis, .62);
@@ -41,7 +52,7 @@ function sideFace(o, v) {
     line('M-124,112 q22,-20 44,-4 q26,-14 56,6 q16,12 26,-6', 9, HAIRD);
   } else { // праве: співак, пірсинг брови, татуювання-монета, піт
     ell(-106, -118, 8, 8, null, 4); ell(-20, -122, 8, 8, null, 4);
-    at(14, 42, 1, .1, () => { ell(0, 0, 28, 28, 'rgba(47,138,128,.25)', 0); ell(0, 0, 28, 28, null, 3); text('$', 0, 2, 34, '#2c5c55'); });
+    at(86, 42, 1, .1, () => { ell(0, 0, 28, 28, 'rgba(47,138,128,.25)', 0); ell(0, 0, 28, 28, null, 3); if (v) ctx.scale(-1, 1); text('$', 0, 2, 34, '#2c5c55'); });
     const k = (t * .8) % 1; path(`M16,${-170 + k * 90} q18,30 0,40 q-18,-10 0,-40Z`, '#9fdcea', 4);
   }
 }
@@ -68,39 +79,67 @@ function lips(cx, cy, vis, sc = 1) {
 
 function centerFace(o) {
   const t = o.t || 0, sing = o.sing || 0, lid = o.lid ?? .26, br = o.brow || 0, mood = o.mood || 'smug';
-  const jaw = o.vis ? clamp(o.vis.o) * 24 : 0;
-  const face = `M-180,-70 C-186,-205 -90,-232 0,-232 C90,-232 186,-205 180,-70 C186,20 176,100 134,${172 + jaw * .4} C96,${226 + jaw} 44,${258 + jaw} 0,${258 + jaw} C-44,${258 + jaw} -96,${226 + jaw} -134,${172 + jaw * .4} C-176,100 -186,20 -180,-70Z`;
-  ctx.save(); ctx.shadowColor = 'rgba(60,20,10,.55)'; ctx.shadowBlur = 40; path(face, SKINFILL(), 0); ctx.restore(); path(face, null, 10);
-  hatch('M96,-190 C170,-120 192,20 134,172 C100,224 50,256 0,258 C60,210 126,130 130,20 C134,-70 118,-140 96,-190Z', .9, 9, 'rgba(120,55,35,.4)', 3);
-  hatch('M-178,-60 C-184,20 -170,100 -134,172 C-120,110 -150,20 -140,-90Z', -.9, 10, 'rgba(120,55,35,.25)', 2.5);
+  const jaw = o.vis ? clamp(o.vis.o) * 24 : 0, yaw = o.yaw || 0, pitch = o.pitch || 0, wink = o.wink || 0, ws = o.winkSide || -1;
+  const face = `M-182,-72 C-188,-208 -92,-236 0,-236 C92,-236 188,-208 182,-72 C190,-22 196,34 180,86 C172,124 150,146 128,${178 + jaw * .4} C104,${218 + jaw * .8} 68,${262 + jaw} 24,${264 + jaw} Q0,${256 + jaw} -24,${264 + jaw} C-68,${262 + jaw} -104,${218 + jaw * .8} -128,${178 + jaw * .4} C-150,146 -172,124 -180,86 C-196,34 -190,-22 -182,-72Z`;
+  ctx.save(); ctx.shadowColor = 'rgba(40,10,5,.75)'; ctx.shadowBlur = 58; path(face, SKINFILL(), 0); ctx.restore();
+  ctx.save(); ctx.clip(new Path2D(face));
+  // бічні грані голови йдуть у тінь (світло зліва згори)
+  ctx.fillStyle = lg(-190, 0, 190, 0, 'rgba(120,48,28,.46)', 'rgba(120,48,28,.08)', 'rgba(120,48,28,0)', 'rgba(120,48,28,0)', 'rgba(120,48,28,.2)', 'rgba(105,36,20,.66)'); ctx.fillRect(-220, -260, 440, 580);
+  soft(-34, -158, 116, 62, LIGHT, .62);                                   // лоб
+  for (const s of [-1, 1]) {
+    soft(s * 80, -52, 82, 50, DARK, .34);                                  // очні западини
+    soft(s * 142, 108, 46, 86, DARK, .5, s * .5);                          // западина під вилицею
+    soft(s * 114, 34, 66, 52, LIGHT, s < 0 ? .72 : .5, s * -.3);           // вилиця
+    soft(s * 108, 58, 50, 34, '214,82,62', .24);                           // рум'янець
+  }
+  soft(yaw * 24, 118, 34, 56, DARK, .14);
+  soft(-6, 232 + jaw, 50, 28, LIGHT, .55); soft(0, 268 + jaw, 120, 34, DARK, .5);   // підборіддя
+  ctx.restore();
+  path(face, null, 10);
+  hatch('M126,-150 C180,-90 196,20 178,96 C170,130 150,146 128,180 C104,220 68,262 24,264 C84,216 140,150 150,80 C160,10 152,-80 126,-150Z', .9, 9, 'rgba(120,55,35,.4)', 3);
+  hatch('M-180,-50 C-192,20 -184,90 -150,148 C-146,90 -158,20 -144,-70Z', -.9, 10, 'rgba(120,55,35,.25)', 2.5);
+  line(`M-112,194 C-90,232 -60,256 -30,${256 + jaw}`, 5, 'rgba(255,238,214,.55)');   // рефлекс по краю щелепи
+  ctx.save(); ctx.translate(yaw * 34, pitch * 20);   // поворот голови: риси зміщуються
   line('M-92,-168 q46,-16 92,-2 q44,-14 90,4 M-64,-146 q64,-14 128,0', 3.5, SKIN3); line('M-16,-106 q-8,-20 0,-34 M16,-106 q10,-18 2,-32', 4, SKIN3);
   // щетина штрихами
-  ctx.save(); ctx.globalAlpha = .3; path('M-148,98 C-122,190 -70,252 0,258 C70,252 122,190 148,98 C122,128 96,108 70,104 C40,88 -40,88 -70,104 C-96,108 -122,128 -148,98Z', '#3a2826', 0); ctx.restore();
-  for (let i = 0; i < 170; i++) { const x = -118 + rand(i) * 236, y = 190 + rand(i + 300) * 66 - (x / 118) ** 2 * 54; line(`M${x},${y} l${x / 40},6`, 2.4, '#3a2826'); }
+  ctx.save(); ctx.globalAlpha = .26; path('M-138,100 C-116,186 -66,248 0,256 C66,248 116,186 138,100 C118,128 96,108 70,104 C40,88 -40,88 -70,104 C-96,108 -118,128 -138,100Z', '#3a2826', 0); ctx.restore();
+  for (let i = 0; i < 170; i++) { const x = -112 + rand(i) * 224, y = 188 + rand(i + 300) * 64 - (x / 112) ** 2 * 54; line(`M${x},${y} l${x / 40},6`, 2.4, '#3a2826'); }
   for (const s of [-1, 1]) {
     const x = s * 80, y = -32, e = `M${x - 56},${y} Q${x},${y - 52} ${x + 56},${y - 4} Q${x},${y + 36} ${x - 56},${y}Z`;
     line(`M${x - 66},${y - 22} Q${x},${y - 78} ${x + 66},${y - 28}`, 5, SKIN3);
-    path(e, '#fff6e4', 6); ctx.save(); ctx.clip(new Path2D(e));
+    const wk = s === ws ? wink : 0, lidK = Math.min(1, lid + wk * 1.1);
+    if (wk > .72) {   // заплющене з усмішкою
+      soft(x, y - 4, 62, 34, DARK, .22);
+      line(`M${x - 56},${y - 2} Q${x},${y + 30} ${x + 56},${y - 8}`, 11); for (let i = 0; i < 5; i++) line(`M${x + s * (6 + i * 11)},${y + 14 - i * 3.5} l${s * 7},${15 - i}`, 3.5);
+      line(`M${x - 50},${y - 28} Q${x},${y - 8} ${x + 50},${y - 32}`, 4, SKIN3);
+      for (const [dy, l] of [[-16, 30], [2, 36], [20, 26]]) line(`M${x + s * 66},${y + dy} l${s * l},${dy * .7}`, 4, SKIN3);
+      soft(x + s * 14, y + 58, 58, 30, LIGHT, .8); line(`M${x - 44},${y + 56} q44,-26 88,-4`, 5, SKIN3);
+    } else {
+    path(e, '#fff6e4', 6); ctx.save(); ctx.clip(new Path2D(e)); soft(x - s * 10, y + 8, 62, 40, '255,255,255', .6); soft(x, y - 34, 68, 30, DARK, .45); soft(x + s * 52, y - 4, 26, 30, DARK, .35);
     const [lx0, ly0] = o.look || [Math.sin(t * .9) * .7, 0], lx = x + lx0 * 15, ly = y - 3 + ly0 * 9;
     if (mood === 'greed') { ell(x, y - 4, 28, 28, GOLD, 4); ell(x, y - 4, 20, 20, null, 2); text('$', x, y - 2, 40); }
     else { ell(lx, ly, 23, 23, '#3a2312', 0); ell(lx, ly, 19, 19, '#8a5a2c', 0); for (let i = 0; i < 10; i++) line(`M${lx},${ly} l${Math.cos(i * .63) * 18},${Math.sin(i * .63) * 18}`, 2, '#5a3718'); ell(lx, ly, 10, 10, INK, 0); ell(lx + 8, ly - 8, 6, 6, '#fff', 0); ell(lx - 7, ly + 7, 3, 3, '#fff', 0); }
-    path(`M${x - 62},${y - 62} L${x + 62},${y - 62} L${x + 62},${y - 40 + lid * 54} Q${x},${y - 64 + lid * 64} ${x - 62},${y - 36 + lid * 54}Z`, lg(0, y - 50, 0, y, SKIN, SKIN2), 6); ctx.restore();
-    line(`M${x - 56},${y} Q${x},${y - 52} ${x + 56},${y - 4}`, 9);
+    path(`M${x - 62},${y - 62} L${x + 62},${y - 62} L${x + 62},${y - 40 + lidK * 54} Q${x},${y - 64 + lidK * 64} ${x - 62},${y - 36 + lidK * 54}Z`, lg(0, y - 50, 0, y, SKIN, SKIN2), 6); ctx.restore();
+    line(`M${x - 56},${y} Q${x},${y - 52} ${x + 56},${y - 4}`, 9); line(`M${x - 48},${y + 8} Q${x},${y + 42} ${x + 48},${y + 2}`, 5, 'rgba(255,236,214,.75)');
     for (let i = 0; i < 4; i++) line(`M${x + s * (30 + i * 8)},${y - 24 + i * 6} l${s * 12},${-9 + i * 2}`, 3.5);
     line(`M${x - 46},${y + 36} q46,20 92,-4`, 4, SKIN3); line(`M${x - 34},${y + 50} q34,12 66,0`, 3, SKIN2);
+    }
   }
   const angry = mood === 'angry' ? 1 : 0;
   for (const s of [-1, 1]) {
-    const up = s > 0 && mood === 'smug' ? 24 : 0;
-    at(s * 85, -108 - br * (s > 0 ? 1.4 : 1) - up, 1, angry * -s * .4 - (up ? .1 : 0), () => {
+    const up = (wink > .3 ? s !== ws : s > 0) && mood === 'smug' ? 24 + wink * 12 : 0;
+    at(s * 85, -108 - br * (s > 0 ? 1.4 : 1) - up + (s === ws ? wink * 22 : 0), 1, angry * -s * .4 - (up ? .1 : 0), () => {
       ctx.scale(-s, 1); path('M-72,16 C-46,-24 22,-28 68,2 L64,24 C24,6 -28,8 -72,16Z', HAIRD, 5);
       for (let i = 0; i < 13; i++) line(`M${-58 + i * 9.5},${8 - Math.sin(i / 12 * 3.14) * 24} l13,-14`, 3, i % 3 ? HAIRD : HAIRL);
     });
   }
-  // ніс
-  path('M-20,-50 C-18,8 -30,44 -50,66 C-70,90 -44,110 -22,100 C-12,118 12,118 22,100 C44,110 70,90 50,66 C30,44 18,8 20,-50', lg(-50, 40, 50, 80, SKINL, SKIN, SKIN2), 0);
-  line('M-20,-50 C-18,8 -30,44 -50,66 C-70,90 -44,110 -22,100 C-12,118 12,118 22,100 C44,110 70,90 50,66 C30,44 18,8 20,-50', 8);
-  ell(8, 68, 13, 20, '#fbd9bb', 0); ell(-28, 94, 10, 5, SKIN3, 0); ell(28, 94, 10, 5, SKIN3, 0); line('M-62,92 q-22,30 -30,56 M62,92 q22,28 30,46', 5, SKIN3);
+  // ніс: тінь під ним і збоку, світло по спинці, кулястий кінчик
+  soft(30, 106, 74, 30, DARK, .62, .25); soft(32, 24, 24, 80, DARK, .5, -.16);
+  path('M-20,-50 C-18,8 -30,44 -50,66 C-70,90 -44,110 -22,100 C-12,118 12,118 22,100 C44,110 70,90 50,66 C30,44 18,8 20,-50', lg(-50, 40, 60, 90, SKINL, SKIN, SKIN3), 0);
+  soft(-44, 84, 28, 24, LIGHT, .5); soft(46, 86, 28, 24, DARK, .45); soft(-4, 78, 34, 32, LIGHT, .75); soft(-7, 14, 12, 68, LIGHT, .9, .05);
+  line('M22,-46 C20,8 30,44 50,66 C70,90 44,110 22,100 C12,118 -12,118 -22,100 C-44,110 -70,90 -50,66', 8); line('M-20,-40 C-20,0 -26,28 -34,46', 4, SKIN3);
+  line('M-44,72 q-8,14 6,22 M44,72 q8,14 -6,22', 5, SKIN3); ell(-11, 62, 9, 13, '#ffe6cc', 0, .3); ell(-28, 97, 11, 6, '#7a3a28', 0); ell(28, 97, 11, 6, '#6a3022', 0);
+  line('M-62,92 q-22,30 -30,56 M62,92 q22,28 30,46', 5, SKIN3); line('M-8,116 q-2,10 -4,16 M8,116 q2,10 4,16', 3, SKIN2);
   // рот
   const o2 = sing * 70;
   if (o.vis) lips(0, 152 + jaw * .25, o.vis);
@@ -115,11 +154,14 @@ function centerFace(o) {
     path('M-66,154 Q-20,172 26,158 Q58,148 76,131 L66,154 Q32,172 -10,175 Q-46,175 -66,154Z', '#fff6e0', 3); for (const x of [-36, -14, 8, 52]) line(`M${x},162 v12`, 2.5, '#b9a588'); rect(28, 153, 22, 18, GOLD, 3);
     line('M-80,148 Q-30,130 -2,144 Q36,130 88,114', 12, '#a84f4c'); line('M-50,194 Q0,210 50,182', 10, '#c0685f'); line('M94,102 q16,14 8,34 M-92,138 q-6,14 4,26', 6);
   }
-  line('M-22,226 q22,8 44,0', 4, SKIN3);
+  soft(0, 212 + jaw, 48, 18, DARK, .42); line(`M-22,${226 + jaw * .6} q22,8 44,0`, 4, SKIN3); line(`M0,${238 + jaw} v16`, 4, SKIN3);
+  if (wink > .5 && !o.vis) line(`M${ws * 84},134 q${ws * 20},-6 ${ws * 24},-26`, 6);
   // волосся: хвиля з пасмами
   const hair = 'M-182,-58 C-198,-214 -108,-250 0,-250 C108,-250 198,-214 182,-58 L162,-50 C166,-108 150,-142 120,-156 C84,-128 46,-186 6,-150 C-24,-184 -72,-132 -124,-156 C-152,-142 -166,-108 -162,-50Z';
+  ctx.restore(); ctx.save(); ctx.translate(yaw * 14, 0);
   path(hair, lg(0, -250, 0, -100, '#4a332c', HAIRD), 8);
   ctx.save(); ctx.clip(new Path2D(hair)); for (let i = 0; i < 46; i++) { const x = -190 + i * 8.4; line(`M${x},-60 q${-x * .12},-110 ${-x * .5},-190`, 2.5, i % 4 ? '#5c4038' : '#9a7058'); } ctx.restore();
+  ctx.restore(); ctx.save(); ctx.translate(yaw * 34, pitch * 20);
   // механічний монокль: зубчастий обід, гвинти, змінні лінзи, ланцюжок
   ctx.save(); ctx.globalAlpha = .16; ell(80, -32, 76, 74, '#bdf', 0); ctx.restore();
   ell(80, -32, 80, 77, null, 26); ctx.strokeStyle = BRASS; ctx.lineWidth = 16; ctx.stroke(); ell(80, -32, 80, 77, null, 3); ctx.strokeStyle = GOLDL; ctx.stroke();
@@ -127,6 +169,7 @@ function centerFace(o) {
   line('M44,-70 q20,-18 44,-14 M112,12 q8,-6 12,-14', 8, '#fff');
   at(152, -76, 1, -.3 + Math.sin(t * 1.7) * .25, () => { line('M0,0 L46,-26', 10, BRASS); for (const [k, c] of [[0, 'rgba(200,54,44,.45)'], [1, 'rgba(70,180,210,.45)']]) { ell(52 + k * 24, -30 - k * 30, 24 - k * 4, 24 - k * 4, c, 6); } gear(0, 0, 14, 8, t * 2, BRASS, 3); });
   line(`M156,-14 C${204 + Math.sin(t * 4) * 18},70 188,180 150,330`, 7, GOLD, [3, 11]);
+  ctx.restore();
 }
 
 function halo(t, k) {
@@ -196,17 +239,20 @@ function earpieces(t) {
 }
 
 function head(o) {
-  const t = o.t || 0, spread = 194 + (o.spread || 0), sp = o.spin || 0;
+  const t = o.t || 0, spread = 246 + (o.spread || 0), sp = o.spin || 0;
   halo(t, back(clamp(o.build ?? 4)));
   // спільна грива позаду трьох облич
   const mane = `M-232,-30 C-290,-190 -150,-262 0,-262 C150,-262 290,-190 232,-30 C262,40 222,70 250,${130 + Math.sin(t * 3) * 8} C190,128 176,70 160,40 L-160,40 C-176,70 -190,128 -250,${130 + Math.sin(t * 3 + 1) * 8} C-222,70 -262,40 -232,-30Z`;
   path(mane, HAIRD, 9); hatch(mane, 1.4, 12, '#5c4038', 3);
-  path('M-124,150 L124,150 L150,340 L-150,340Z', lg(0, 180, 0, 340, SKIN3, SKIN2), 9);
+  const neck = 'M-122,150 C-116,230 -122,290 -152,340 L152,340 C122,290 116,230 122,150Z', yaw = o.yaw || 0;
+  path(neck, lg(-150, 0, 150, 0, SKIN3, SKIN2, SKIN, SKIN2, '#8a4a34'), 9);
+  ctx.save(); ctx.clip(new Path2D(neck)); soft(yaw * 40, 236, 190, 88, '70,22,12', .78); soft(-30, 312, 30, 46, LIGHT, .18); ctx.restore();
+  line(`M${-84 + yaw * 20},236 Q-52,300 -16,338 M${84 + yaw * 20},236 Q52,300 16,338`, 5, 'rgba(110,46,28,.55)');
   for (const [s, v] of [[-1, 0], [1, 1]]) at(s * spread, 6 + (o.nod || 0) * .5, 1 - .5 * Math.abs(Math.sin(sp)) , s * (.04 + (o.fan || 0)), () => {
     if (s > 0) ctx.scale(-1, 1);
     sideFace({ t, vis: o.vis, sing: (v ? o.singR : o.singL) ?? o.sing, brow: o.brow, lid: v ? (o.sing > .4 ? .9 : .3) : .28, glance: o.glance }, v);
   });
-  at(0, o.nod || 0, 1, o.tilt || 0, () => {
+  at((o.yaw || 0) * 30, (o.nod || 0) + (o.pitch || 0) * 16, 1, (o.tilt || 0), () => {
     ctx.save(); ctx.scale(Math.cos(sp), 1); centerFace(o); ctx.restore();
     earpieces(t); crown(t, o.build ?? 4);
     horns(o.horns || 0, t); shades(o.shades || 0, t);
@@ -279,7 +325,7 @@ function capital(o) {
     // верхні руки: ліва підкидає монету, права тримає жезл-вишку
     let flipY = 0;
     const front = [];
-    const gest = (g, sx, sy, cx, cy) => { suitArm(sx, sy, cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, cy ?? (sy + g.y) / 2 + 190, g.x, g.y + 70); front.push(() => { if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); }); };
+    const gest = (g, sx, sy) => { suitArm(sx, sy, g.cx ?? (sx + g.x) / 2 + Math.sign(sx) * 210, g.cy ?? (sy + g.y) / 2 + 190, g.wx ?? g.x, g.wy ?? g.y + 70); front.push(() => { if (g.item && !g.front) g.item(g.x, g.y); hand(g.x, g.y, g.s || 1.15, g.rot || 0, g.pose || 'open', g.flip || Math.sign(sx) || 1, t); if (g.item && g.front) g.item(g.x, g.y); }); };
     if (body && o.hl) gest(o.hl, -220, 390);
     if (body && !o.hl && k(0) > 0) {
       const toss = Math.sin(clamp((((t - DROP) / (BEAT * 2)) % 1 + 1) % 1) * Math.PI); flipY = toss;
