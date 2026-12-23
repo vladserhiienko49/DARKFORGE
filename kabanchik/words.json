@@ -1,0 +1,1674 @@
+[
+{
+"section": "v1",
+"line": 0,
+"word": "У",
+"start": 17.311,
+"end": 17.331,
+"score": 0.69
+},
+{
+"section": "v1",
+"line": 0,
+"word": "мене",
+"start": 17.471,
+"end": 17.751,
+"score": 0.99
+},
+{
+"section": "v1",
+"line": 0,
+"word": "налитий",
+"start": 17.851,
+"end": 18.692,
+"score": 0.83
+},
+{
+"section": "v1",
+"line": 0,
+"word": "самогон",
+"start": 18.832,
+"end": 19.393,
+"score": 0.97
+},
+{
+"section": "v1",
+"line": 0,
+"word": "стаканчик",
+"start": 19.433,
+"end": 20.253,
+"score": 0.86
+},
+{
+"section": "v1",
+"line": 1,
+"word": "Біля",
+"start": 20.534,
+"end": 20.794,
+"score": 0.98
+},
+{
+"section": "v1",
+"line": 1,
+"word": "хати",
+"start": 20.854,
+"end": 21.154,
+"score": 0.83
+},
+{
+"section": "v1",
+"line": 1,
+"word": "бродить",
+"start": 21.194,
+"end": 21.815,
+"score": 0.98
+},
+{
+"section": "v1",
+"line": 1,
+"word": "молодий",
+"start": 21.895,
+"end": 22.576,
+"score": 0.7
+},
+{
+"section": "v1",
+"line": 1,
+"word": "кабанчик",
+"start": 22.636,
+"end": 23.437,
+"score": 0.88
+},
+{
+"section": "v1",
+"line": 2,
+"word": "Скоро",
+"start": 23.597,
+"end": 23.957,
+"score": 0.97
+},
+{
+"section": "v1",
+"line": 2,
+"word": "буде",
+"start": 24.057,
+"end": 24.277,
+"score": 0.99
+},
+{
+"section": "v1",
+"line": 2,
+"word": "свято",
+"start": 24.358,
+"end": 24.938,
+"score": 0.99
+},
+{
+"section": "v1",
+"line": 2,
+"word": "весела",
+"start": 25.038,
+"end": 25.759,
+"score": 0.94
+},
+{
+"section": "v1",
+"line": 2,
+"word": "гулянка",
+"start": 25.839,
+"end": 26.56,
+"score": 0.65
+},
+{
+"section": "v1",
+"line": 3,
+"word": "Ой",
+"start": 26.9,
+"end": 27.06,
+"score": 0.86
+},
+{
+"section": "v1",
+"line": 3,
+"word": "яка",
+"start": 27.08,
+"end": 27.34,
+"score": 0.71
+},
+{
+"section": "v1",
+"line": 3,
+"word": "ж",
+"start": 27.401,
+"end": 27.461,
+"score": 0.29
+},
+{
+"section": "v1",
+"line": 3,
+"word": "чудова",
+"start": 27.461,
+"end": 28.141,
+"score": 0.89
+},
+{
+"section": "v1",
+"line": 3,
+"word": "гарна",
+"start": 28.241,
+"end": 28.742,
+"score": 0.96
+},
+{
+"section": "v1",
+"line": 3,
+"word": "буде",
+"start": 28.862,
+"end": 29.102,
+"score": 0.98
+},
+{
+"section": "v1",
+"line": 3,
+"word": "п'янка",
+"start": 29.162,
+"end": 29.743,
+"score": 0.79
+},
+{
+"section": "v1",
+"line": 4,
+"word": "Скоро",
+"start": 30.043,
+"end": 30.383,
+"score": 0.15
+},
+{
+"section": "v1",
+"line": 4,
+"word": "буде",
+"start": 30.484,
+"end": 30.724,
+"score": 0.02
+},
+{
+"section": "v1",
+"line": 4,
+"word": "свято",
+"start": 30.804,
+"end": 31.384,
+"score": 0.01
+},
+{
+"section": "v1",
+"line": 4,
+"word": "весела",
+"start": 31.485,
+"end": 32.185,
+"score": 0.01
+},
+{
+"section": "v1",
+"line": 4,
+"word": "гулянка",
+"start": 32.265,
+"end": 32.966,
+"score": 0.01
+},
+{
+"section": "v1",
+"line": 5,
+"word": "Ой",
+"start": 33.326,
+"end": 33.486,
+"score": 0.0
+},
+{
+"section": "v1",
+"line": 5,
+"word": "яка",
+"start": 33.507,
+"end": 33.747,
+"score": 0.01
+},
+{
+"section": "v1",
+"line": 5,
+"word": "ж",
+"start": 33.807,
+"end": 33.867,
+"score": 0.0
+},
+{
+"section": "v1",
+"line": 5,
+"word": "чудова",
+"start": 33.867,
+"end": 34.548,
+"score": 0.01
+},
+{
+"section": "v1",
+"line": 5,
+"word": "гарна",
+"start": 34.648,
+"end": 35.168,
+"score": 0.01
+},
+{
+"section": "v1",
+"line": 5,
+"word": "буде",
+"start": 35.268,
+"end": 35.529,
+"score": 0.0
+},
+{
+"section": "v1",
+"line": 5,
+"word": "п'янка",
+"start": 35.609,
+"end": 36.97,
+"score": 0.01
+},
+{
+"section": "c1",
+"line": 0,
+"word": "Наливай",
+"start": 36.451,
+"end": 37.152,
+"score": 0.81
+},
+{
+"section": "c1",
+"line": 0,
+"word": "куме",
+"start": 37.252,
+"end": 37.753,
+"score": 0.97
+},
+{
+"section": "c1",
+"line": 0,
+"word": "горілки",
+"start": 37.853,
+"end": 38.554,
+"score": 0.81
+},
+{
+"section": "c1",
+"line": 0,
+"word": "стаканчик",
+"start": 38.614,
+"end": 39.455,
+"score": 0.88
+},
+{
+"section": "c1",
+"line": 1,
+"word": "Бігає",
+"start": 39.675,
+"end": 40.156,
+"score": 0.76
+},
+{
+"section": "c1",
+"line": 1,
+"word": "по",
+"start": 40.276,
+"end": 40.356,
+"score": 0.91
+},
+{
+"section": "c1",
+"line": 1,
+"word": "полю",
+"start": 40.477,
+"end": 40.997,
+"score": 0.88
+},
+{
+"section": "c1",
+"line": 1,
+"word": "весело",
+"start": 41.077,
+"end": 41.758,
+"score": 0.92
+},
+{
+"section": "c1",
+"line": 1,
+"word": "кабанчик",
+"start": 41.858,
+"end": 42.64,
+"score": 0.82
+},
+{
+"section": "c1",
+"line": 2,
+"word": "Наливай",
+"start": 42.86,
+"end": 43.561,
+"score": 0.81
+},
+{
+"section": "c1",
+"line": 2,
+"word": "куме",
+"start": 43.661,
+"end": 44.142,
+"score": 0.95
+},
+{
+"section": "c1",
+"line": 2,
+"word": "горілки",
+"start": 44.242,
+"end": 44.943,
+"score": 0.82
+},
+{
+"section": "c1",
+"line": 2,
+"word": "стаканчик",
+"start": 45.003,
+"end": 45.844,
+"score": 0.86
+},
+{
+"section": "c1",
+"line": 3,
+"word": "Бігає",
+"start": 46.085,
+"end": 46.545,
+"score": 0.74
+},
+{
+"section": "c1",
+"line": 3,
+"word": "по",
+"start": 46.665,
+"end": 46.745,
+"score": 0.81
+},
+{
+"section": "c1",
+"line": 3,
+"word": "полю",
+"start": 46.886,
+"end": 47.406,
+"score": 0.78
+},
+{
+"section": "c1",
+"line": 3,
+"word": "весело",
+"start": 47.487,
+"end": 48.168,
+"score": 0.89
+},
+{
+"section": "c1",
+"line": 3,
+"word": "кабанчик",
+"start": 48.268,
+"end": 49.069,
+"score": 0.87
+},
+{
+"section": "v2",
+"line": 0,
+"word": "Куме",
+"start": 62.01,
+"end": 62.351,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 0,
+"word": "не",
+"start": 62.431,
+"end": 62.511,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 0,
+"word": "тушуйтесь",
+"start": 62.631,
+"end": 63.492,
+"score": 0.73
+},
+{
+"section": "v2",
+"line": 0,
+"word": "та",
+"start": 63.672,
+"end": 63.752,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 0,
+"word": "заходьте",
+"start": 63.852,
+"end": 64.353,
+"score": 0.82
+},
+{
+"section": "v2",
+"line": 0,
+"word": "зліва",
+"start": 64.413,
+"end": 64.913,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 1,
+"word": "А",
+"start": 65.214,
+"end": 65.234,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 1,
+"word": "я",
+"start": 65.454,
+"end": 65.534,
+"score": 0.86
+},
+{
+"section": "v2",
+"line": 1,
+"word": "підкрадуся",
+"start": 65.634,
+"end": 66.555,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 1,
+"word": "із",
+"start": 66.855,
+"end": 66.995,
+"score": 0.51
+},
+{
+"section": "v2",
+"line": 1,
+"word": "за",
+"start": 67.035,
+"end": 67.136,
+"score": 0.98
+},
+{
+"section": "v2",
+"line": 1,
+"word": "нашой",
+"start": 67.256,
+"end": 67.536,
+"score": 0.71
+},
+{
+"section": "v2",
+"line": 1,
+"word": "сливи",
+"start": 67.596,
+"end": 68.157,
+"score": 0.97
+},
+{
+"section": "v2",
+"line": 2,
+"word": "Відганяйте",
+"start": 68.457,
+"end": 69.157,
+"score": 0.87
+},
+{
+"section": "v2",
+"line": 2,
+"word": "куме",
+"start": 69.258,
+"end": 69.738,
+"score": 0.99
+},
+{
+"section": "v2",
+"line": 2,
+"word": "хряка",
+"start": 69.918,
+"end": 70.359,
+"score": 0.76
+},
+{
+"section": "v2",
+"line": 2,
+"word": "від",
+"start": 70.459,
+"end": 70.599,
+"score": 0.98
+},
+{
+"section": "v2",
+"line": 2,
+"word": "дороги",
+"start": 70.659,
+"end": 71.32,
+"score": 0.8
+},
+{
+"section": "v2",
+"line": 3,
+"word": "Ой",
+"start": 71.62,
+"end": 71.74,
+"score": 0.48
+},
+{
+"section": "v2",
+"line": 3,
+"word": "тримайте",
+"start": 71.8,
+"end": 72.341,
+"score": 0.86
+},
+{
+"section": "v2",
+"line": 3,
+"word": "звіра",
+"start": 72.421,
+"end": 72.961,
+"score": 0.98
+},
+{
+"section": "v2",
+"line": 3,
+"word": "хапайте",
+"start": 73.262,
+"end": 73.782,
+"score": 0.83
+},
+{
+"section": "v2",
+"line": 3,
+"word": "за",
+"start": 73.862,
+"end": 73.942,
+"score": 0.93
+},
+{
+"section": "v2",
+"line": 3,
+"word": "ноги",
+"start": 74.042,
+"end": 74.563,
+"score": 0.62
+},
+{
+"section": "v2",
+"line": 4,
+"word": "Відганяйте",
+"start": 74.883,
+"end": 75.564,
+"score": 0.87
+},
+{
+"section": "v2",
+"line": 4,
+"word": "куме",
+"start": 75.684,
+"end": 76.164,
+"score": 0.96
+},
+{
+"section": "v2",
+"line": 4,
+"word": "хряка",
+"start": 76.385,
+"end": 76.845,
+"score": 0.73
+},
+{
+"section": "v2",
+"line": 4,
+"word": "від",
+"start": 76.925,
+"end": 77.045,
+"score": 0.97
+},
+{
+"section": "v2",
+"line": 4,
+"word": "дороги",
+"start": 77.105,
+"end": 77.746,
+"score": 0.76
+},
+{
+"section": "v2",
+"line": 5,
+"word": "Ой",
+"start": 78.046,
+"end": 78.166,
+"score": 0.49
+},
+{
+"section": "v2",
+"line": 5,
+"word": "тримайте",
+"start": 78.246,
+"end": 78.747,
+"score": 0.86
+},
+{
+"section": "v2",
+"line": 5,
+"word": "звіра",
+"start": 78.827,
+"end": 79.327,
+"score": 0.98
+},
+{
+"section": "v2",
+"line": 5,
+"word": "хапайте",
+"start": 79.628,
+"end": 80.148,
+"score": 0.82
+},
+{
+"section": "v2",
+"line": 5,
+"word": "за",
+"start": 80.268,
+"end": 80.368,
+"score": 0.92
+},
+{
+"section": "v2",
+"line": 5,
+"word": "ноги",
+"start": 80.469,
+"end": 81.59,
+"score": 0.83
+},
+{
+"section": "c2",
+"line": 0,
+"word": "Наливай",
+"start": 81.251,
+"end": 81.952,
+"score": 0.77
+},
+{
+"section": "c2",
+"line": 0,
+"word": "куме",
+"start": 82.052,
+"end": 82.553,
+"score": 0.92
+},
+{
+"section": "c2",
+"line": 0,
+"word": "горілки",
+"start": 82.653,
+"end": 83.354,
+"score": 0.75
+},
+{
+"section": "c2",
+"line": 0,
+"word": "стаканчик",
+"start": 83.414,
+"end": 84.255,
+"score": 0.85
+},
+{
+"section": "c2",
+"line": 1,
+"word": "Бігає",
+"start": 84.475,
+"end": 84.956,
+"score": 0.75
+},
+{
+"section": "c2",
+"line": 1,
+"word": "по",
+"start": 85.076,
+"end": 85.156,
+"score": 0.9
+},
+{
+"section": "c2",
+"line": 1,
+"word": "полю",
+"start": 85.277,
+"end": 85.797,
+"score": 0.79
+},
+{
+"section": "c2",
+"line": 1,
+"word": "весело",
+"start": 85.877,
+"end": 86.558,
+"score": 0.86
+},
+{
+"section": "c2",
+"line": 1,
+"word": "кабанчик",
+"start": 86.658,
+"end": 87.44,
+"score": 0.75
+},
+{
+"section": "c2",
+"line": 2,
+"word": "Наливай",
+"start": 87.66,
+"end": 88.341,
+"score": 0.74
+},
+{
+"section": "c2",
+"line": 2,
+"word": "куме",
+"start": 88.441,
+"end": 88.942,
+"score": 0.79
+},
+{
+"section": "c2",
+"line": 2,
+"word": "горілки",
+"start": 89.042,
+"end": 89.743,
+"score": 0.71
+},
+{
+"section": "c2",
+"line": 2,
+"word": "стаканчик",
+"start": 89.803,
+"end": 90.644,
+"score": 0.76
+},
+{
+"section": "c2",
+"line": 3,
+"word": "Бігає",
+"start": 90.865,
+"end": 91.345,
+"score": 0.56
+},
+{
+"section": "c2",
+"line": 3,
+"word": "по",
+"start": 91.465,
+"end": 91.545,
+"score": 0.51
+},
+{
+"section": "c2",
+"line": 3,
+"word": "полю",
+"start": 91.686,
+"end": 92.206,
+"score": 0.53
+},
+{
+"section": "c2",
+"line": 3,
+"word": "весело",
+"start": 92.287,
+"end": 92.968,
+"score": 0.73
+},
+{
+"section": "c2",
+"line": 3,
+"word": "кабанчик",
+"start": 93.068,
+"end": 93.869,
+"score": 0.81
+},
+{
+"section": "v3",
+"line": 0,
+"word": "Цілий",
+"start": 106.831,
+"end": 107.191,
+"score": 0.81
+},
+{
+"section": "v3",
+"line": 0,
+"word": "день",
+"start": 107.251,
+"end": 107.391,
+"score": 0.99
+},
+{
+"section": "v3",
+"line": 0,
+"word": "в",
+"start": 107.431,
+"end": 107.451,
+"score": 0.0
+},
+{
+"section": "v3",
+"line": 0,
+"word": "городі",
+"start": 107.471,
+"end": 108.172,
+"score": 0.95
+},
+{
+"section": "v3",
+"line": 0,
+"word": "кабана",
+"start": 108.412,
+"end": 108.933,
+"score": 0.97
+},
+{
+"section": "v3",
+"line": 0,
+"word": "ловили",
+"start": 109.053,
+"end": 109.773,
+"score": 0.93
+},
+{
+"section": "v3",
+"line": 1,
+"word": "У",
+"start": 110.054,
+"end": 110.074,
+"score": 0.71
+},
+{
+"section": "v3",
+"line": 1,
+"word": "мене",
+"start": 110.254,
+"end": 110.574,
+"score": 0.97
+},
+{
+"section": "v3",
+"line": 1,
+"word": "і",
+"start": 110.734,
+"end": 110.754,
+"score": 0.37
+},
+{
+"section": "v3",
+"line": 1,
+"word": "кума",
+"start": 110.874,
+"end": 111.355,
+"score": 0.99
+},
+{
+"section": "v3",
+"line": 1,
+"word": "вже",
+"start": 111.615,
+"end": 111.755,
+"score": 0.73
+},
+{
+"section": "v3",
+"line": 1,
+"word": "немає",
+"start": 111.875,
+"end": 112.336,
+"score": 0.75
+},
+{
+"section": "v3",
+"line": 1,
+"word": "сили",
+"start": 112.456,
+"end": 112.997,
+"score": 0.98
+},
+{
+"section": "v3",
+"line": 2,
+"word": "Годі",
+"start": 113.217,
+"end": 113.557,
+"score": 0.86
+},
+{
+"section": "v3",
+"line": 2,
+"word": "вже",
+"start": 113.597,
+"end": 113.777,
+"score": 0.99
+},
+{
+"section": "v3",
+"line": 2,
+"word": "ловити",
+"start": 113.897,
+"end": 114.578,
+"score": 0.99
+},
+{
+"section": "v3",
+"line": 2,
+"word": "забіяку",
+"start": 114.858,
+"end": 115.559,
+"score": 0.89
+},
+{
+"section": "v3",
+"line": 2,
+"word": "хряка",
+"start": 115.619,
+"end": 116.2,
+"score": 0.94
+},
+{
+"section": "v3",
+"line": 3,
+"word": "Бо",
+"start": 116.48,
+"end": 116.56,
+"score": 0.97
+},
+{
+"section": "v3",
+"line": 3,
+"word": "завиєм",
+"start": 116.68,
+"end": 117.161,
+"score": 0.79
+},
+{
+"section": "v3",
+"line": 3,
+"word": "скоро",
+"start": 117.221,
+"end": 117.821,
+"score": 0.96
+},
+{
+"section": "v3",
+"line": 3,
+"word": "як",
+"start": 118.042,
+"end": 118.282,
+"score": 0.95
+},
+{
+"section": "v3",
+"line": 3,
+"word": "оті",
+"start": 118.322,
+"end": 118.542,
+"score": 0.95
+},
+{
+"section": "v3",
+"line": 3,
+"word": "собаки",
+"start": 118.642,
+"end": 119.363,
+"score": 0.8
+},
+{
+"section": "v3",
+"line": 4,
+"word": "Годі",
+"start": 119.663,
+"end": 119.983,
+"score": 0.74
+},
+{
+"section": "v3",
+"line": 4,
+"word": "вже",
+"start": 120.023,
+"end": 120.204,
+"score": 0.83
+},
+{
+"section": "v3",
+"line": 4,
+"word": "ловити",
+"start": 120.324,
+"end": 120.984,
+"score": 0.74
+},
+{
+"section": "v3",
+"line": 4,
+"word": "забіяку",
+"start": 121.285,
+"end": 121.965,
+"score": 0.63
+},
+{
+"section": "v3",
+"line": 4,
+"word": "хряка",
+"start": 122.025,
+"end": 122.606,
+"score": 0.61
+},
+{
+"section": "v3",
+"line": 5,
+"word": "Бо",
+"start": 122.906,
+"end": 122.986,
+"score": 0.38
+},
+{
+"section": "v3",
+"line": 5,
+"word": "завиєм",
+"start": 123.086,
+"end": 123.567,
+"score": 0.23
+},
+{
+"section": "v3",
+"line": 5,
+"word": "скоро",
+"start": 123.607,
+"end": 124.188,
+"score": 0.25
+},
+{
+"section": "v3",
+"line": 5,
+"word": "як",
+"start": 124.448,
+"end": 124.668,
+"score": 0.22
+},
+{
+"section": "v3",
+"line": 5,
+"word": "оті",
+"start": 124.708,
+"end": 124.928,
+"score": 0.34
+},
+{
+"section": "v3",
+"line": 5,
+"word": "собаки",
+"start": 125.028,
+"end": 126.37,
+"score": 0.4
+},
+{
+"section": "c3",
+"line": 0,
+"word": "Наливай",
+"start": 126.051,
+"end": 126.752,
+"score": 0.44
+},
+{
+"section": "c3",
+"line": 0,
+"word": "куме",
+"start": 126.852,
+"end": 127.353,
+"score": 0.68
+},
+{
+"section": "c3",
+"line": 0,
+"word": "горілки",
+"start": 127.453,
+"end": 128.154,
+"score": 0.61
+},
+{
+"section": "c3",
+"line": 0,
+"word": "стаканчик",
+"start": 128.214,
+"end": 129.055,
+"score": 0.74
+},
+{
+"section": "c3",
+"line": 1,
+"word": "Бігає",
+"start": 129.275,
+"end": 129.756,
+"score": 0.59
+},
+{
+"section": "c3",
+"line": 1,
+"word": "по",
+"start": 129.876,
+"end": 129.956,
+"score": 0.73
+},
+{
+"section": "c3",
+"line": 1,
+"word": "полю",
+"start": 130.077,
+"end": 130.597,
+"score": 0.66
+},
+{
+"section": "c3",
+"line": 1,
+"word": "весело",
+"start": 130.677,
+"end": 131.358,
+"score": 0.68
+},
+{
+"section": "c3",
+"line": 1,
+"word": "кабанчик",
+"start": 131.458,
+"end": 132.24,
+"score": 0.59
+},
+{
+"section": "c3",
+"line": 2,
+"word": "Наливай",
+"start": 132.46,
+"end": 133.161,
+"score": 0.58
+},
+{
+"section": "c3",
+"line": 2,
+"word": "куме",
+"start": 133.261,
+"end": 133.742,
+"score": 0.72
+},
+{
+"section": "c3",
+"line": 2,
+"word": "горілки",
+"start": 133.862,
+"end": 134.543,
+"score": 0.57
+},
+{
+"section": "c3",
+"line": 2,
+"word": "стаканчик",
+"start": 134.603,
+"end": 135.444,
+"score": 0.55
+},
+{
+"section": "c3",
+"line": 3,
+"word": "Бігає",
+"start": 135.665,
+"end": 136.145,
+"score": 0.28
+},
+{
+"section": "c3",
+"line": 3,
+"word": "по",
+"start": 136.265,
+"end": 136.366,
+"score": 0.32
+},
+{
+"section": "c3",
+"line": 3,
+"word": "полю",
+"start": 136.486,
+"end": 137.006,
+"score": 0.34
+},
+{
+"section": "c3",
+"line": 3,
+"word": "весело",
+"start": 137.087,
+"end": 137.768,
+"score": 0.56
+},
+{
+"section": "c3",
+"line": 3,
+"word": "кабанчик",
+"start": 137.868,
+"end": 138.669,
+"score": 0.67
+},
+{
+"section": "v4",
+"line": 0,
+"word": "Хочеться",
+"start": 151.651,
+"end": 152.151,
+"score": 0.76
+},
+{
+"section": "v4",
+"line": 0,
+"word": "поїсти",
+"start": 152.251,
+"end": 152.972,
+"score": 0.91
+},
+{
+"section": "v4",
+"line": 0,
+"word": "ковбаси",
+"start": 153.252,
+"end": 153.733,
+"score": 0.87
+},
+{
+"section": "v4",
+"line": 0,
+"word": "свинини",
+"start": 153.813,
+"end": 154.553,
+"score": 0.9
+},
+{
+"section": "v4",
+"line": 1,
+"word": "Потекла",
+"start": 154.854,
+"end": 155.394,
+"score": 0.8
+},
+{
+"section": "v4",
+"line": 1,
+"word": "у",
+"start": 155.494,
+"end": 155.514,
+"score": 0.22
+},
+{
+"section": "v4",
+"line": 1,
+"word": "кума",
+"start": 155.654,
+"end": 156.175,
+"score": 0.99
+},
+{
+"section": "v4",
+"line": 1,
+"word": "і",
+"start": 156.555,
+"end": 156.575,
+"score": 0.98
+},
+{
+"section": "v4",
+"line": 1,
+"word": "у",
+"start": 156.695,
+"end": 156.715,
+"score": 0.25
+},
+{
+"section": "v4",
+"line": 1,
+"word": "мене",
+"start": 156.836,
+"end": 157.116,
+"score": 0.94
+},
+{
+"section": "v4",
+"line": 1,
+"word": "слина",
+"start": 157.176,
+"end": 157.777,
+"score": 0.97
+},
+{
+"section": "v4",
+"line": 2,
+"word": "Але",
+"start": 158.097,
+"end": 158.357,
+"score": 0.96
+},
+{
+"section": "v4",
+"line": 2,
+"word": "як",
+"start": 158.437,
+"end": 158.577,
+"score": 0.96
+},
+{
+"section": "v4",
+"line": 2,
+"word": "здуріла",
+"start": 158.617,
+"end": 159.338,
+"score": 0.81
+},
+{
+"section": "v4",
+"line": 2,
+"word": "звірюка",
+"start": 159.578,
+"end": 160.119,
+"score": 0.9
+},
+{
+"section": "v4",
+"line": 2,
+"word": "хвостата",
+"start": 160.179,
+"end": 160.96,
+"score": 0.89
+},
+{
+"section": "v4",
+"line": 3,
+"word": "Все",
+"start": 161.18,
+"end": 161.32,
+"score": 0.67
+},
+{
+"section": "v4",
+"line": 3,
+"word": "перевернула",
+"start": 161.46,
+"end": 162.601,
+"score": 0.81
+},
+{
+"section": "v4",
+"line": 3,
+"word": "і",
+"start": 162.922,
+"end": 162.942,
+"score": 0.88
+},
+{
+"section": "v4",
+"line": 3,
+"word": "город",
+"start": 163.082,
+"end": 163.482,
+"score": 0.66
+},
+{
+"section": "v4",
+"line": 3,
+"word": "і",
+"start": 163.522,
+"end": 163.542,
+"score": 0.08
+},
+{
+"section": "v4",
+"line": 3,
+"word": "хату",
+"start": 163.642,
+"end": 164.183,
+"score": 0.79
+},
+{
+"section": "v4",
+"line": 4,
+"word": "Але",
+"start": 164.503,
+"end": 164.763,
+"score": 0.81
+},
+{
+"section": "v4",
+"line": 4,
+"word": "як",
+"start": 164.843,
+"end": 164.984,
+"score": 0.88
+},
+{
+"section": "v4",
+"line": 4,
+"word": "здуріла",
+"start": 165.024,
+"end": 165.764,
+"score": 0.73
+},
+{
+"section": "v4",
+"line": 4,
+"word": "звірюка",
+"start": 166.005,
+"end": 166.525,
+"score": 0.68
+},
+{
+"section": "v4",
+"line": 4,
+"word": "хвостата",
+"start": 166.585,
+"end": 167.386,
+"score": 0.67
+},
+{
+"section": "v4",
+"line": 5,
+"word": "Все",
+"start": 167.586,
+"end": 167.766,
+"score": 0.43
+},
+{
+"section": "v4",
+"line": 5,
+"word": "перевернула",
+"start": 167.906,
+"end": 169.008,
+"score": 0.53
+},
+{
+"section": "v4",
+"line": 5,
+"word": "і",
+"start": 169.268,
+"end": 169.288,
+"score": 0.33
+},
+{
+"section": "v4",
+"line": 5,
+"word": "город",
+"start": 169.468,
+"end": 169.788,
+"score": 0.34
+},
+{
+"section": "v4",
+"line": 5,
+"word": "і",
+"start": 169.928,
+"end": 169.948,
+"score": 0.13
+},
+{
+"section": "v4",
+"line": 5,
+"word": "хату",
+"start": 170.049,
+"end": 170.589,
+"score": 0.4
+},
+{
+"section": "c4",
+"line": 0,
+"word": "Наливай",
+"start": 170.851,
+"end": 171.552,
+"score": 0.55
+},
+{
+"section": "c4",
+"line": 0,
+"word": "куме",
+"start": 171.652,
+"end": 172.153,
+"score": 0.73
+},
+{
+"section": "c4",
+"line": 0,
+"word": "горілки",
+"start": 172.273,
+"end": 172.954,
+"score": 0.6
+},
+{
+"section": "c4",
+"line": 0,
+"word": "стаканчик",
+"start": 173.014,
+"end": 173.855,
+"score": 0.76
+},
+{
+"section": "c4",
+"line": 1,
+"word": "Бігає",
+"start": 174.075,
+"end": 174.556,
+"score": 0.52
+},
+{
+"section": "c4",
+"line": 1,
+"word": "по",
+"start": 174.676,
+"end": 174.756,
+"score": 0.62
+},
+{
+"section": "c4",
+"line": 1,
+"word": "полю",
+"start": 174.877,
+"end": 175.397,
+"score": 0.52
+},
+{
+"section": "c4",
+"line": 1,
+"word": "весело",
+"start": 175.477,
+"end": 176.158,
+"score": 0.58
+},
+{
+"section": "c4",
+"line": 1,
+"word": "кабанчик",
+"start": 176.258,
+"end": 177.04,
+"score": 0.5
+},
+{
+"section": "c4",
+"line": 2,
+"word": "Наливай",
+"start": 177.26,
+"end": 177.961,
+"score": 0.46
+},
+{
+"section": "c4",
+"line": 2,
+"word": "куме",
+"start": 178.061,
+"end": 178.542,
+"score": 0.53
+},
+{
+"section": "c4",
+"line": 2,
+"word": "горілки",
+"start": 178.662,
+"end": 179.343,
+"score": 0.46
+},
+{
+"section": "c4",
+"line": 2,
+"word": "стаканчик",
+"start": 179.403,
+"end": 180.244,
+"score": 0.55
+},
+{
+"section": "c4",
+"line": 3,
+"word": "Бігає",
+"start": 180.465,
+"end": 180.945,
+"score": 0.4
+},
+{
+"section": "c4",
+"line": 3,
+"word": "по",
+"start": 181.065,
+"end": 181.166,
+"score": 0.39
+},
+{
+"section": "c4",
+"line": 3,
+"word": "полю",
+"start": 181.286,
+"end": 181.806,
+"score": 0.33
+},
+{
+"section": "c4",
+"line": 3,
+"word": "весело",
+"start": 181.887,
+"end": 182.568,
+"score": 0.54
+},
+{
+"section": "c4",
+"line": 3,
+"word": "кабанчик",
+"start": 182.668,
+"end": 183.469,
+"score": 0.59
+}
+]
