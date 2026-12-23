@@ -3,7 +3,8 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
-const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'final/CAPITAL_FULL_v2.mp4'), OUT = path.join(ROOT, 'final/CAPITAL_FULL_v3.mp4');
+const ROOT = path.resolve(__dirname, '..');
+const [SRC, OUT] = ['final/CAPITAL_FULL_v2.mp4', 'final/CAPITAL_FULL_v3.mp4'].map((d, i) => path.resolve(ROOT, process.argv[2 + i] || d));
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'intro-')), at = f => path.join(tmp, f);
