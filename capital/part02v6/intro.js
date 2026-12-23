@@ -1,5 +1,5 @@
 // Вставка на початку повного кліпу:  node part02v6/intro.js   (з capital/)  -> final/CAPITAL_FULL_v3.mp4
-// Накладена на перші 1.45 с (пісня грає без паузи). Перекодовуються лише кадри 0..59, решта копіюється.
+// Накладена на перші 1.5 с (пісня грає без паузи). Перекодовуються лише кадри 0..59, решта копіюється.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -19,16 +19,21 @@ const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'final/CAPITAL
     const plate = (y, h, fill) => { g.fillStyle = fill; g.strokeStyle = '#1d120f'; g.lineWidth = 10; g.beginPath(); g.roundRect(-410, y, 820, h, 26); g.fill(); g.stroke(); };
     window.intro = t => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 1080, 1920);
-      const out = Math.max(0, Math.min(1, (t - 1.1) / .35)), k = 1 + .08 * Math.pow(1 - Math.min(1, t / .25), 3);
+      const out = Math.max(0, Math.min(1, (t - 1.3) / .2)), k = 1 + .08 * Math.pow(1 - Math.min(1, t / .25), 3);
       g.globalAlpha = 1 - out; g.fillStyle = 'rgba(29,18,15,.72)'; g.fillRect(0, 0, 1080, 1920);
       g.translate(540, 800); g.rotate(-.035); g.scale(k, k);
       txt('КАПИТАЛ', 0, -190, 188, '#f0b23a', 40);
-      plate(-40, 200, '#c8362c'); txt('ПОВНА ВЕРСІЯ', 0, 25, 84, '#f6ead0', 12); txt('від мене', 0, 112, 56, '#ffe08a', 9);
-      plate(200, 200, '#2f5f8a'); txt('ПОЛНАЯ ВЕРСИЯ', 0, 265, 84, '#f6ead0', 12); txt('от меня', 0, 352, 56, '#ffe08a', 9);
+      const block = (top, color, name, from, rec1, rec2) => {
+        plate(top, 286, color);
+        txt(name, 0, top + 62, 82, '#f6ead0', 12); txt(from, 0, top + 134, 46, '#ffe08a', 8);
+        txt(rec1, 0, top + 198, 40, '#f6ead0', 8); txt(rec2, 0, top + 244, 40, '#f6ead0', 8);
+      };
+      block(-50, '#c8362c', 'ПОВНА ВЕРСІЯ', 'від мене', 'Рекомендовано дивитися до кінця', 'в чистому режимі екрана');
+      block(264, '#2f5f8a', 'ПОЛНАЯ ВЕРСИЯ', 'от меня', 'Рекомендуется смотреть до конца', 'в режиме чистого экрана');
       return c.toDataURL('image/png').split(',')[1];
     };
   }, fonts);
-  for (let n = 0; n < 44; n++) fs.writeFileSync(at(`i${String(n).padStart(3, '0')}.png`), Buffer.from(await p.evaluate(t => intro(t), n / 30), 'base64'));
+  for (let n = 0; n < 46; n++) fs.writeFileSync(at(`i${String(n).padStart(3, '0')}.png`), Buffer.from(await p.evaluate(t => intro(t), n / 30), 'base64'));
   await b.close();
   const run = a => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a]);
   run(['-i', SRC, '-framerate', '30', '-i', at('i%03d.png'), '-filter_complex', '[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[i];[0:v][i]overlay=0:0:eof_action=pass,format=yuv420p[v]',
