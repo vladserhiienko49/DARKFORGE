@@ -3,7 +3,7 @@
 (() => {
   window.OLDVIS = visAt;
   visAt = function (t) {
-    const x = (t + .033) * 100, i = Math.floor(x), a = LIPTRACK[i], b = LIPTRACK[i + 1];   // губи на кадр випереджають звук
+    const x = (t + .016) * 100, i = Math.floor(x), a = LIPTRACK[i], b = LIPTRACK[i + 1];   // середина кадру + ледь помітне випередження
     const p = a || b; if (!p) return null;
     const q = b || a, k = x - i, n = k < .5 ? p : q;
     return { o: lerp(p[0], q[0], k), w: lerp(p[1], q[1], k), r: lerp(p[2], q[2], k), m: n[3], f: n[4], l: n[5], teeth: n[6] };

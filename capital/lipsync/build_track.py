@@ -139,7 +139,7 @@ for n, (t0, t1, k, gain) in enumerate(segs):
     o = min(1, o * gain)
     flags = (1 if k == 'M' else 0, 1 if k == 'F' else 0, 1 if k == 'L' else (.5 if k == 'T' else 0), TEETH.get(k, 1))
     if k in VOW:
-        inn, out_ = min(.055, d * .35), min(.05, d * .25)
+        inn, out_ = min(.05, d * .3), min(.015, d * .1)
         keys.append((t0 + inn, o, w, r, *flags, 1))
         step = t0 + inn + .12
         while step < t1 - out_ - .06:   # довга нота: рот живе разом із голосом
@@ -147,7 +147,7 @@ for n, (t0, t1, k, gain) in enumerate(segs):
         if t1 - out_ > t0 + inn + .02:
             keys.append((t1 - out_, o * .9, w, r, *flags, 1))
     elif k in 'MF':
-        keys.append((t0 + .012, o, w, r, *flags, 0)); keys.append((max(t0 + .045, t1 - .012), o, w, r, *flags, 0))
+        keys.append((t0 + .012, o, w, r, *flags, 0)); keys.append((max(t0 + .045, t1), o, w, r, *flags, 0))
     else:
         keys.append(((t0 + t1) / 2, o, w, r, *flags, 0))
 keys.sort()
@@ -159,7 +159,8 @@ for s in segs:
         phr[-1][1] = max(phr[-1][1], s[1])
     else:
         phr.append([s[0], s[1]])
-track, ki = [None] * (int(END * FPS) + 1), 0
+track = [None] * (int(END * FPS) + 1)
+shuts = [(s[0] + .008, max(s[0] + .045, s[1])) for s in segs if s[2] == 'M']
 kt = [k[0] for k in keys]
 for a, b in phr:
     for i in range(int((a - .07) * FPS), int((b + .2) * FPS) + 1):
@@ -177,8 +178,9 @@ for a, b in phr:
         o *= 1 - vd + vd * (.74 + .34 * e ** .7)        # гучніше — ширше
         if a <= t <= b:
             o *= 1 - vd + vd * min(1, max(0, (max(E(t + d / FPS) for d in range(-7, 8)) - .04) / .12))   # голос мовчить — рот прикривається
-        if near[4]:
+        shut = any(x <= t <= y for x, y in shuts)   # губи зімкнені лише поки звучить М/Б/П
+        if shut:
             o = 0
-        track[i] = [round(min(1, o), 3), round(w, 3), round(r, 2), near[4], near[5], near[6], near[7]]
+        track[i] = [round(min(1, o), 3), round(w, 3), round(r, 2), 1 if shut else 0, near[5], near[6], near[7]]
 out = '// згенеровано lipsync/build_track.py: [o, w, r, m, f, l, teeth] 100 разів/с від 0 с; 0 = рот веде сцена\nconst LIPTRACK = ' + json.dumps([v or 0 for v in track], separators=(',', ':')) + ';\n'
 open('lipsync/track.js', 'w', encoding='utf-8').write(out)
