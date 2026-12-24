@@ -1,0 +1,4 @@
+.venv/
+model/
+out/
+__pycache__/

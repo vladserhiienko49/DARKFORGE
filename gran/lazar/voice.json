@@ -1,16 +1,28 @@
 {
   "name": "Лазарь",
   "chosen": "2026-12-24, кандидат №2 (Qwen C6)",
-  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
-  "model_revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "engine": "Qwen3-TTS Base, voice clone, x_vector_only_mode",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "model_revision": "fd4b254389122332181a7c3db7f27e918eec64e3",
   "license": "Apache-2.0",
   "language": "Russian",
   "reference_audio": "reference.wav",
   "reference_sha256": "4f5d8f23a61d93125bcebea83fd869351b689c526ec13a0b0d86db62931b30c4",
   "reference_text": "Ты думаешь, я не заметил? Здесь что-то не так. Дверь была закрыта. А теперь скажи мне… кто открыл её изнутри?",
-  "origin_design_instruct": "Adult man, about 30, native Russian. Medium pitch, slightly rough, crisp articulation. Documentary storyteller: energetic but calm, fast pace, clear phrase endings.",
-  "origin_seed": 6,
   "max_new_tokens": 600,
-  "sampling": {},
-  "base_instruct": ""
+  "takes": 3,
+  "min_similarity": 0.7,
+  "min_similarity_short": 0.55,
+  "f0_hz": [90, 165],
+  "moods": {
+    "calm": {"tempo": 0.97, "gain_db": 0},
+    "tense": {"tempo": 1.07, "gain_db": 0},
+    "cold": {"tempo": 0.91, "gain_db": -1},
+    "aggr": {"tempo": 1.05, "gain_db": 3}
+  },
+  "origin": {
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "instruct": "Adult man, about 30, native Russian. Medium pitch, slightly rough, crisp articulation. Documentary storyteller: energetic but calm, fast pace, clear phrase endings.",
+    "seed": 6
+  }
 }
