@@ -381,6 +381,24 @@ def set_camera(cam_ob, pos, target, lens, fstop, focus=None, roll=0.0):
     cam_ob.data.dof.focus_distance = (Vector(focus if focus is not None else target) - Vector(pos)).length
 
 
+def use_gpu(sc):
+    """Вмикає відеокарту для Cycles, якщо вона є. Повертає тип (OPTIX, CUDA...) або None."""
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind
+            sc.cycles.device = "GPU"
+            sc.cycles.denoising_use_gpu = True
+            return kind
+    return None
+
+
 def render_settings(sc, width=720, samples=20):
     sc.render.engine = "CYCLES"
     cy = sc.cycles

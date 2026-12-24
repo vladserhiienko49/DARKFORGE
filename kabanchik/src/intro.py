@@ -2,7 +2,8 @@
 
 python3 intro.py --stills 0.6,2.8,4.4 --out DIR
 python3 intro.py --frames 0 518 --out DIR      (вже готові кадри пропускаються)
-Зборка відео: ../build_intro.sh DIR вихід.mp4
+Фінал 1080×1920 30 fps: --frames 0 518 --width 1080 --samples 8 --threshold 0.15 [--gpu]
+Зборка відео: ../build_intro.sh DIR вихід.mp4 аудіо.mp3
 """
 import argparse
 import math
@@ -400,10 +401,15 @@ def main():
     ap.add_argument("--step", type=int, default=1)
     ap.add_argument("--width", type=int, default=540)
     ap.add_argument("--samples", type=int, default=12)
+    ap.add_argument("--threshold", type=float, default=0.1)
+    ap.add_argument("--gpu", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     s = Intro(a.width, a.samples)
+    s.sc.cycles.adaptive_threshold = a.threshold
+    if a.gpu:
+        print("GPU:", C.use_gpu(s.sc) or "не знайдено, рендер на CPU")
     s.bake()
     if a.stills:
         frames = [int(round(float(x) * C.FPS)) for x in a.stills.split(",")]
