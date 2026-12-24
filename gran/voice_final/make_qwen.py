@@ -12,9 +12,8 @@ import soundfile as sf
 from qwen_lock import LockedVoice
 
 HERE = Path(__file__).resolve().parent
-SEARCH = HERE.parent / "voice_search"
-# Зразки голосу: оригінальні записи кандидатів (не змінювати).
-REFS = {"C6": SEARCH / "raw" / "qwen_C6.wav", "A9": SEARCH / "raw" / "qwen_A9.wav"}
+# Паспорт голосу: копії оригінальних записів кандидатів. Не змінювати й не перегенеровувати.
+REFS = {"C6": HERE / "refs" / "qwen_C6.wav", "A9": HERE / "refs" / "qwen_A9.wav"}
 REF_TEXT = (
     "Ты думаешь, я не заметил? Здесь что-то не так. Дверь была закрыта. "
     "А теперь скажи мне… кто открыл её изнутри?"
