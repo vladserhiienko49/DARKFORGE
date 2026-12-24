@@ -15,7 +15,7 @@ import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSModel
 
-OUT = Path(__file__).resolve().parent / "out"
+OUT = Path(__file__).resolve().parent / "raw"  # чернетки, не в git
 TEXT = (
     "Ты думаешь, я не заметил? Здесь что-то не так. Дверь была закрыта. "
     "А теперь скажи мне… кто открыл её изнутри?"
