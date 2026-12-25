@@ -81,7 +81,7 @@ func _process(dt: float) -> void:
 			while pi_ < path.size() and Vector2(path[pi_].x - P.global_position.x, path[pi_].z - P.global_position.z).length() < .6: pi_ += 1
 			var w: Vector3 = path[pi_] if pi_ < path.size() else dest; var d = (w - P.global_position); d.y = 0; d = Basis(Vector3.UP, deg_to_rad(-P.yaw)) * d.normalized(); P.move = Vector2(d.x, d.z); P.t_sprint = best == null; if best == null: look = w + Vector3.UP * 1.5
 			stuck += dt; if stuck > 3:
-				if P.global_position.distance_to(last) < .8: P.t_jump = true; print("STUCK ", P.global_position, " -> ", w, " dest ", dest, " path ", path.size())
+				if P.global_position.distance_to(last) < .8: P.t_jump = true; var sq := PhysicsShapeQueryParameters3D.new(); var sh := SphereShape3D.new(); sh.radius = .6; sq.shape = sh; sq.collision_mask = 1; sq.transform.origin = P.global_position + Vector3.UP * .8; print("  біля: ", L.get_world_3d().direct_space_state.intersect_shape(sq, 6).map(func(q): return [q.collider.name, q.collider.global_position if q.collider is Node3D else null, q.shape, q.collider.shape_owner_get_shape(q.collider.shape_find_owner(q.shape), 0).get_class(), q.collider.shape_owner_get_transform(q.collider.shape_find_owner(q.shape)).origin])); print("STUCK ", P.global_position, " -> ", w, " dest ", dest, " path ", path.size())
 				stuck = 0; last = P.global_position
 		elif best == null and L.step < L.steps.size() and L.steps[L.step].kind == "use": look = dest + Vector3.UP * .8
 	elif bd < 6: P.move = Vector2(0, .7)

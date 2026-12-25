@@ -67,7 +67,7 @@ func atmosphere(o: Dictionary) -> void:
 		for k in ["top", "horizon", "ground", "cloud", "glow", "cover"]: if o.has(k): sm.set_shader_parameter(k, Vector3(o[k].r, o[k].g, o[k].b) if o[k] is Color else o[k])
 		var sk := Sky.new(); sk.sky_material = sm; sk.radiance_size = Sky.RADIANCE_SIZE_128; sk.process_mode = Sky.PROCESS_MODE_INCREMENTAL; env.sky = sk; env.background_mode = Environment.BG_SKY; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	else: env.background_mode = Environment.BG_COLOR; env.background_color = o.fog; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = o.amb; env.ambient_light_energy = o.get("ambe", 1.0); env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = o.get("exp", 1.1); env.tonemap_white = 6
+	env.ambient_light_color = o.amb; env.ambient_light_energy = o.get("ambe", 1.0) * (1.0 if fp else 1.6); env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = o.get("exp", 1.1); env.tonemap_white = 6
 	env.fog_enabled = true; env.fog_light_color = o.fog; env.fog_density = o.get("fogd", .012); env.fog_sky_affect = o.get("fogsky", .35); env.fog_aerial_perspective = .3 if o.has("top") else 0.0; if o.has("fogh"): env.fog_height = o.fogh; env.fog_height_density = .12
 	env.glow_enabled = q > 0; env.glow_intensity = .55; env.glow_bloom = .04; env.glow_hdr_threshold = 1.05; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.ssao_enabled = fp and q > 0; env.ssao_radius = .9; env.ssao_intensity = 2.2; env.adjustment_enabled = true; env.adjustment_contrast = 1.08; env.adjustment_saturation = o.get("sat", .88)
