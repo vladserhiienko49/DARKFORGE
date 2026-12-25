@@ -94,7 +94,7 @@ func _show(n: Node3D, at: Vector3) -> void:
 func _process(dt: float) -> void:
 	t += dt; var tg: Array = CAMS.get(scr, CAMS[""]);
 	if scr == "base" and Game.s.base_owned and base_seen: tg = [BCAM[base_i][0] + Vector3(0, 0, -120), BCAM[base_i][1] + Vector3(0, 0, -120)]
-	 var far := cam.position.distance_to(tg[0]) > 30; if far: cam.position = tg[0]; ct = tg[1]
+	var far := cam.position.distance_to(tg[0]) > 30; if far: cam.position = tg[0]; ct = tg[1]
 	var k := 1 - exp(-3.2 * dt); var shift := Vector3(sin(t * .31) * .05, cos(t * .23) * .03, 0) * (.3 if scr in ["arsenal", "squad", "database"] else 1.0); cam.position = cam.position.lerp(tg[0] + shift, k); ct = ct.lerp(tg[1], k); cam.look_at(ct); W.update_lamps(dt)
 	for w in walkers: w.position.z += dt * w.get_meta("s"); if w.position.z > -6.5: w.position.z = -30 - randf() * 6
 	if is_instance_valid(stand) and not drag and scr in ["arsenal", "database"]: spin += dt * .35
