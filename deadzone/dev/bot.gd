@@ -11,12 +11,14 @@ var pi_ := 0
 var rp := 0.0
 var last := Vector3.ZERO
 var stuck := 0.0
+var feat
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	for a in OS.get_cmdline_user_args(): var q: PackedStringArray = a.split("="); o[q[0]] = q[1] if q.size() > 1 else "1"
 	L = get_parent()
 	if L is Level:
-		P = L.player; if o.has("touch"): o.tour = "1"; P.god = true; _touch(); return
+		P = L.player; if o.has("feat"): feat = load("res://dev/feat.gd").new(); feat.run(self, L, o.feat); set_process(false); return
+		if o.has("touch"): o.tour = "1"; P.god = true; _touch(); return
 		P.god = o.has("god"); P.use_touch = true; if o.has("tour"): _tour()
 	else: _menu()
 func shot(nm := "") -> void:
@@ -28,7 +30,10 @@ func _menu() -> void:
 	if o.has("rich"): Game.s = Game.fresh(); Game.s.merge({credits=60000, scrap=5000, intel=9, unlocked=5}, true)
 	for s in only: s = "" if s == "main" else s; L.go(s); await _w(2.2); await shot("menu_" + (s if s != "" else "main"))
 	if o.has("rich"):
-		L.go("base"); await _w(1.5); _press("ВИКУПИТИ БАЗУ"); assert(Game.s.base_owned); await _w(.6); await shot("menu_base1")
+		L.go("base"); await _w(1.5); _press("ВИКУПИТИ БАЗУ")
+		if o.has("cine"): for i in 11: await _w(1.7); await shot("base_%02d" % i)
+		if o.has("cine"): print("BASE CINE ui=", L.ui.visible, " seen=", Game.seen("base")); get_tree().quit(); return
+		assert(Game.s.base_owned); await _w(.6); await shot("menu_base1")
 		for id in DB.BUILDING_ORDER:
 			L.base_i = id; L.base_seen = true; L.open()
 			for k in 3: _press("ЗБУДУВАТИ" if k == 0 else "ПОКРАЩИТИ ДО РІВНЯ %d" % (k + 1))
@@ -60,6 +65,7 @@ func _tour() -> void:
 func _process(dt: float) -> void:
 	if not L is Level or o.has("tour") or P == null or not is_instance_valid(P): return
 	t += dt; next -= dt; if next <= 0: next = float(o.get("every", "6")); shot(); print("t=%d step=%d n=%s hp=%d en=%d kills=%d pos=%s fps=%d heat=%.2f mag=%d" % [t, L.step, L.steps[L.step].n if L.step < L.steps.size() else -1, P.hp, get_tree().get_nodes_in_group("enemy").size(), L.stat.kills, str(P.global_position.round()), Engine.get_frames_per_second(), L.heat, P.gun.w().mag])
+	if o.has("who") and next == float(o.get("every", "6")): for z in get_tree().get_nodes_in_group("enemy"): print("    ", z.name, " ", z.kind, " ", z.st, " ", z.global_position.round(), " ", z.get_meta("stuck", -1), " hp=", int(z.hp))
 	if t > float(o.get("dur", "60")) or L.over:
 		print("BOT END over=", L.over, " result=", Game.last_result, " steps=", L.step, " by=", L.stat.by_type); set_process(false); if L.over: await _w(4.5); get_tree().quit()
 		else: get_tree().quit()
@@ -87,7 +93,7 @@ func _process(dt: float) -> void:
 	elif bd < 6: P.move = Vector2(0, .7)
 	if look != Vector3.INF:
 		var v := look - e; var ty := rad_to_deg(atan2(-v.x, -v.z)); var tp := rad_to_deg(atan2(v.y, Vector2(v.x, v.z).length())); P.yaw += wrapf(ty - P.yaw, -180, 180) * minf(1, dt * 12); P.pitch = lerpf(P.pitch, tp, minf(1, dt * 12)); if best and absf(wrapf(ty - P.yaw, -180, 180)) < 3: P.t_fire = P.gun.w().def.auto or fmod(t, .25) < .12
-	P.set_meta("t_use", P.focus != null and best == null or P.focus != null and bd > 8); if P.hp < P.max_hp * .5: P.heal()
+	P.set_meta("t_use", P.focus != null and not P.focus is Npc and (best == null or bd > 8)); if P.hp < P.max_hp * .5: P.heal()
 
 ## Перевірка сенсорного керування справжніми подіями дотику.
 func _ev(i: int, p: Vector2, on: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = p * L.hud.S; e.pressed = on; L.get_viewport().push_input(e, true)

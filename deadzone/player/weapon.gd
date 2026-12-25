@@ -27,14 +27,19 @@ var held := false
 var played := {}
 
 func w() -> Dictionary: return slots[cur]
+## Готує слот зброї; give() міняє зброю просто у вилазці (купівля в торговця).
+func _slot(id: String) -> Dictionary:
+	var d: Dictionary = Game.weapon(id); var n: Node3D = load("res://assets/weapons/%s.glb" % id).instantiate(); Mat.apply(n, 58.0); add_child(n); n.visible = false; var P := {}
+	for c in n.find_children("*", "Node3D", true, false): P[String(c.name)] = c
+	for mi in n.find_children("*", "MeshInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3.ONE * -2, Vector3.ONE * 4); mi.layers = 2
+	var rest := {}; for k in P: rest[k] = P[k].position
+	return {def=d, mag=d.mag, reserve=d.reserve, node=n, parts=P, rest=rest}
+func give(id: String) -> void:
+	var i := 1 if DB.WEAPONS[id].slot == "secondary" else 0; var o: Dictionary = slots[i]; if o.def.id == id: return
+	o.node.queue_free(); slots[i] = _slot(id); state = "ready"; next_slot = -1; cur = i; w().node.visible = true; ammo_changed.emit()
 func setup(p: Player, ids: Array) -> void:
 	pl = p; arms = ViewArms.new(); add_child(arms)
-	for id in ids:
-		var d: Dictionary = Game.weapon(id); var n: Node3D = load("res://assets/weapons/%s.glb" % id).instantiate(); Mat.apply(n, 58.0); add_child(n); n.visible = false; var P := {}
-		for c in n.find_children("*", "Node3D", true, false): P[String(c.name)] = c
-		for mi in n.find_children("*", "MeshInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3.ONE * -2, Vector3.ONE * 4); mi.layers = 2
-		var rest := {}; for k in P: rest[k] = P[k].position
-		slots.append({def=d, mag=d.mag, reserve=d.reserve, node=n, parts=P, rest=rest})
+	for id in ids: slots.append(_slot(id))
 	flash = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(.25, .25); var m := FX.pmat("muzzle", Color(1, .85, .6), true, 3.0); m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED; m.use_z_clip_scale = true; m.z_clip_scale = .25; m.use_fov_override = true; m.fov_override = 58; q.material = m; flash.mesh = q; flash.visible = false; flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(flash)
 	dot = flash.duplicate(); q = QuadMesh.new(); q.size = Vector2(.0042, .0042); m = m.duplicate(); m.albedo_texture = FX.pt("glow"); m.albedo_color = Color(4, .35, .2); q.material = m; dot.mesh = q; add_child(dot)
 	for i in 2:

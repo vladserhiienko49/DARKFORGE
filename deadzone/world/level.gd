@@ -39,7 +39,11 @@ var land: Outland
 var poi := {}                  ## тип -> {p, r, yaw, seen}
 var safe: Array = []           ## [[центр, радіус]] — безпечні табори
 var poi_t := 0.0
-var in_k := -1.0
+var in_k := 0.0
+var busy := false             ## катсцена або розмова
+var qitems := {}
+var cine_t := 3.0
+var frozen: Array = []
 const POI := {village="ПОКИНУТЕ СЕЛО", farm="СТАРА ФЕРМА", depot="ЗАЛІЗНИЧНИЙ СКЛАД", milbase="ВІЙСЬКОВИЙ БЛОКПОСТ", substation="ПІДСТАНЦІЯ", crash="МІСЦЕ АВАРІЇ", ruins="РУЇНИ КВАРТАЛУ", cemetery="ЦВИНТАР", gas="АЗС", bandits="ТАБІР МАРОДЕРІВ", camp="ТАБІР ВИЖИВШИХ"}
 
 func _ready() -> void:
@@ -52,9 +56,84 @@ func _ready() -> void:
 	var i := 0; for a in Game.active_squad(): var n := Ally.new(); n.setup(self, a, i, nav_near(start + Basis(Vector3.UP, deg_to_rad(start_yaw)) * Vector3(1.6 - i * 1.6, 0, 2.0)) + Vector3.UP * .1); add_child(n); i += 1
 	if Game.mode == "horde": steps = [{text="Протримайся 10 хвиль", n=0, need=10, points=[], kind="wave"}]; bonus = []; wave_t = 8
 	else: _populate()
+	if Game.mode != "horde": _people()
 	Cfg.changed.connect(live_settings); bonus_setup(); ready_ = true; Sfx.play_music(""); hud.title(info.name, info.place); hud.refresh()
 	if Game.mode == "horde": _open_exit(false)
-	if OS.get_cmdline_user_args().has("--bot"): add_child(load("res://dev/bot.gd").new())
+	var bot := OS.get_cmdline_user_args().has("--bot"); Cine.on = not bot or OS.get_cmdline_user_args().has("cine")
+	if info.id == "city" and Game.mode != "horde": story("intro", Scenes.intro)
+	if bot: add_child(load("res://dev/bot.gd").new())
+
+# --- люди, катсцени, відкритий світ ---
+func _people() -> void:
+	if open: Folk.camp(self, Transform3D(Basis(Vector3.UP, deg_to_rad(poi.camp.yaw)), poi.camp.p)); Folk.roamers(self)
+	elif sm.has("camp_at"): Folk.camp(self, sm.camp_at); Folk.tunnel(self)
+	Quest.place(self)
+## Гру завмирає, а вогонь, світло й частинки живуть далі.
+func freeze(v: bool) -> void:
+	busy = v
+	if v:
+		player.set_meta("god0", player.god); player.god = true; player.move = Vector2.ZERO; hud._release(); hud.visible = false; player.visible = false; player.gun.visible = false; frozen = [player, hud]
+		for g in ["enemy", "npc", "ally", "turret", "corpse", "shot"]: for n in get_tree().get_nodes_in_group(g): if not n in frozen: frozen.append(n)
+		for n in frozen: n.process_mode = Node.PROCESS_MODE_DISABLED
+	else:
+		for n in frozen: if is_instance_valid(n): n.process_mode = Node.PROCESS_MODE_INHERIT
+		hud.process_mode = Node.PROCESS_MODE_ALWAYS; frozen = []; player.god = player.get_meta("god0"); hud.visible = not over; player.visible = true; player.gun.visible = true; player.cam.current = true
+		if not Cfg.touch and not over: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+## Катсцена, що показується один раз за проходження.
+func story(id: String, fn: Callable, extra := []) -> void:
+	if not Cine.on or Game.seen(id) or busy or over and not id.begins_with("fin_"): return
+	Game.mark_seen(id); await Cine.run(self, func(c): await fn.callv([c, self] + extra)); if not over: Sfx.play_music("music_combat" if boss else "", -4)
+func _world_tick() -> void:
+	var p := player.global_position
+	for k in poi:
+		var q: Dictionary = poi[k]; var d: float = p.distance_to(q.p)
+		if d < 92 and not q.has("live"): q.live = true; _wake(k, q)
+		if d < q.r + 4 and not q.seen:
+			q.seen = true; stat.places = stat.get("places", 0) + 1; hud.title(POI[k], "нове місце · +%d кр" % (40 + idx * 10)); player.loot.credits += 40 + idx * 10; Sfx.play("objective", -8); if k != "camp": Quest.event(self, "explore")
+	if sm.has("lair") and not sm.lair.who.is_empty() and sm.lair.mood == "warn": _lair_tick(sm.lair, p)
+	for q in safe:
+		if p.distance_to(q[0]) < q[1] and sm.has("camp"): story("camp", Scenes.camp); heat = maxf(0, heat - .05)
+	for z in get_tree().get_nodes_in_group("enemy"):   # далекі сплячі вороги не їдять процесор
+		if z is Zombie and not z.cfg.has("boss") and open and z.global_position.distance_to(p) > 125: z.queue_free()
+	for z in get_tree().get_nodes_in_group("enemy"):   # хто застряг далеко від очей — повертається в бій з іншого боку
+		if not z is Zombie or z.st != "chase" or z.cfg.has("boss"): continue
+		var q: Vector3 = z.get_meta("at", Vector3.INF); if q.distance_to(z.global_position) > 2.0: z.set_meta("at", z.global_position); z.set_meta("stuck", 0.0); continue
+		z.set_meta("stuck", z.get_meta("stuck", 0.0) + .5)
+		if z.get_meta("stuck") > 9 and z.global_position.distance_to(p) > 12 and not z.sees(player): var n := _spawn_point(18, 45); if n != Vector3.INF: z.global_position = n + Vector3.UP * .1; z.velocity = Vector3.ZERO; z.set_meta("stuck", 0.0)
+	if cine_t <= 0: for z in get_tree().get_nodes_in_group("enemy"): if z is Zombie and z.kind in ["brute", "stalker"] and not Game.seen("m_" + z.kind) and z.global_position.distance_to(p) < 24 and z.st == "chase" and z.sees(player): story("m_" + z.kind, Scenes.monster, [z]); break
+	if is_instance_valid(sm.get("captive")) and sm.captive.d.role == "freed" and in_safe(sm.captive.global_position, -8) and sm.captive.band.escort: var c: Npc = sm.captive; c.band.escort = false; c.d.post = c.global_position; c.d.hold = false; hud.msg("Данило вдома. Поговори з Оленою.", Color(.5, 1, .6))
+func _lair_tick(l: Dictionary, p: Vector3) -> void:
+	var d: float = p.distance_to(l.at)
+	if d < 34 and not Game.seen("bandits"): story("bandits", Scenes.bandits)
+	if d > 30: return
+	l.t -= .5
+	if not l.has("hail"): l.hail = true; hud.msg("БУГАЙ: Стояти! Підійди й говори, або забирайся.", Color(1, .6, .4)); hud.mark(l.who[0], "Бугай", 25)
+	if l.t <= 0 or d < 5 and l.t < 14: l.who[0].provoke(); hud.msg("МАРОДЕРИ ВІДКРИЛИ ВОГОНЬ", Color(1, .35, .25))
+func _wake(k: String, q: Dictionary) -> void:
+	if k == "camp": return
+	if k == "bandits": Folk.lair(self, q); return
+	for i in randi_range(3, 5) + idx / 2: var a := randf() * TAU; var p := nav_at(q.p + Vector3(cos(a), 0, sin(a)) * randf_range(4, q.r)); if p.distance_to(q.p) < q.r + 6 and get_tree().get_nodes_in_group("enemy").size() < Cfg.max_enemies() + 6: spawn(_pick_kind(), p)
+	if k in ["milbase", "crash", "ruins"] and randf() < .5 + idx * .1: spawn("brute", nav_at(q.p + Vector3(6, 0, 4)))
+func _indoor(dt: float) -> void:
+	if not sm.has("indoor"): return
+	var k: float = move_toward(in_k, sm.indoor.call(get_viewport().get_camera_3d().global_position), dt * 1.4); if k == in_k: return
+	if (k > .5) != (in_k > .5): Sfx.ambience("amb_lab" if k > .5 else "amb_forest", -3)
+	in_k = k; var a: Array = sm.out; var b: Array = sm["in"]; env.ambient_light_color = a[0].lerp(b[0], k); env.ambient_light_energy = lerpf(a[1], b[1], k); env.fog_light_color = a[2].lerp(b[2], k); env.fog_density = lerpf(a[3], b[3], k); env.tonemap_exposure = lerpf(a[4], b[4], k); sun.light_energy = lerpf(a[5], b[5], k); sun.visible = k < .95
+func on_human_kill(n: Npc, src) -> void:
+	if src is Npc or src == null or src is Zombie: return
+	stat.humans = stat.get("humans", 0) + 1; if n.band.fac == "bandit": player.loot.credits += n.cfg.reward + idx * 10; hud.kill(n); Quest.event(self, "bandit"); Game.s.rep += int(stat.humans % 4 == 0)
+	else: Game.s.rep -= 1
+	drop(n.global_position, "ammo" if randf() < .7 else "med")
+## Рідкісний орган: рівно 5% (плюс навичка) з кожного вбитого гравцем чи загоном мутанта.
+func organ_roll(z: Zombie) -> String: return organ_roll_kind(z.kind)
+func organ_roll_kind(kind: String) -> String:
+	if randf() >= Shop.chance(): return ""
+	var T: Array = DB.ORGAN_DROP[kind]; var sum := 0; for t in T: sum += t[1]
+	var r := randi() % sum; for t in T: r -= t[1]; if r < 0: return t[0]
+	return T[0][0]
+func drop_organ(k: String, p: Vector3) -> void:
+	var o: Dictionary = DB.ORGANS[k]; var u := usable(o.prop, nav_near(p) + Vector3.UP * .04, randf() * 360, "ЗАБРАТИ: " + o.name, func(_p, me): me.visible = false; player.loot.organs[k] = player.loot.organs.get(k, 0) + 1; Sfx.play("organ"); hud.organ(k); me.queue_free(), .5, .15, false)
+	var l := OmniLight3D.new(); l.light_color = Color(1, .35, .25); l.light_energy = 1.4; l.omni_range = 2.6; l.position.y = .5; u.add_child(l); hud.mark(u, o.name, 90); Sfx.play("organ", -8, .8)
 
 func bonus_setup() -> void:
 	if Game.mode == "horde": return
@@ -73,6 +152,8 @@ func progress(p: Node3D = null) -> void:
 	else: Sfx.play("loot")
 	hud.refresh()
 	if step < steps.size() and sm.has("on%d" % step): var c: Callable = sm["on%d" % step]; sm.erase("on%d" % step); c.call()
+	if step == 1 and Game.mode != "horde" and info.id in ["industrial", "metro"]: story("ev_" + info.id, {industrial=Scenes.event_industrial, metro=Scenes.event_metro}[info.id])
+	if step == 2 and Game.mode != "horde" and info.id in ["city", "lab"]: story("ev_" + info.id, {city=Scenes.event_city, lab=Scenes.event_lab}[info.id])
 func step_active(i: int) -> bool: return step == i
 func _main_done() -> void: stat.main_done = true; hud.msg("ГОЛОВНЕ ЗАВДАННЯ ВИКОНАНО — ЕВАКУАЦІЯ ВІДКРИТА", Color(.5, 1, .6)); _open_exit(true); heat = 1.0; wave_t = 6
 func _open_exit(called: bool) -> void:
@@ -117,8 +198,8 @@ func _director(dt: float) -> void:
 	var alive := get_tree().get_nodes_in_group("enemy").size(); heat = maxf(0, heat - dt * .018); wave_t -= dt; calm -= dt; if calm < 0 and frenzy: frenzy = false; if boss == null: Sfx.play_music("")
 	if Game.mode == "horde": _horde_mode(alive)
 	elif wave_t <= 0:
-		wave_t = lerpf(26, 11, heat) * (1.0 - idx * .06); if alive < Cfg.max_enemies() * lerpf(.45, 1, heat): for i in int(lerpf(1, 5, heat)) + int(idx * .5): pend.append(_pick_kind())
-	grid_t -= dt
+		wave_t = lerpf(26, 11, heat) * (1.7 if open and heat < .3 else 1.0) * (1.0 - idx * .06); if alive < Cfg.max_enemies() * lerpf(.45, 1, heat): for i in int(lerpf(1, 5, heat)) + int(idx * .5): pend.append(_pick_kind())
+	grid_t -= dt; if in_safe(player.global_position): pend = []; return
 	if not pend.is_empty() and grid_t <= 0 and alive < Cfg.max_enemies(): 
 		grid_t = .35; var p := _spawn_point()
 		if p == Vector3.INF: p = _spawn_point(14, 200)
@@ -138,9 +219,9 @@ func _horde_mode(alive: int) -> void:
 		for i in stat.wave / 3: pend.append("brute")
 	if stat.wave == 10: pend.append("titan")
 func noise(p: Vector3, r: float, soft := false) -> void:
-	for z: Zombie in get_tree().get_nodes_in_group("enemy"): if z.global_position.distance_to(p) < r * z.cfg.hear * (.75 if absf(z.global_position.y - p.y) > 3 else 1.0): z.hear(p, not soft)
+	for z in get_tree().get_nodes_in_group("enemy"): if z.global_position.distance_to(p) < r * z.cfg.hear * (.75 if absf(z.global_position.y - p.y) > 3 else 1.0): z.hear(p, not soft)
 	if not soft: heat = minf(1, heat + r * .00007)
-func near(z: Zombie) -> Array:
+func near(z) -> Array:
 	var c := Vector2i(floori(z.global_position.x / 3), floori(z.global_position.z / 3)); var out := []
 	for i in range(-1, 2): for j in range(-1, 2): for o in cells.get(c + Vector2i(i, j), []): if o != z and is_instance_valid(o): out.append(o)
 	return out
@@ -148,7 +229,7 @@ func near(z: Zombie) -> Array:
 # --- бій ---
 func shoot(o: Vector3, dir: Vector3, wd: Dictionary, src, muzzle: Vector3) -> void:
 	var mx := 200.0; var sp := get_world_3d().direct_space_state; var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * mx, 1)); var end: Vector3 = r.position if r else o + dir * mx; var L := o.distance_to(end); var hits := []
-	for z: Zombie in get_tree().get_nodes_in_group("enemy"): var h := z.ray_test(o, dir, L); if not h.is_empty(): hits.append([h[0], h[1], h[2], z])
+	for z in get_tree().get_nodes_in_group("enemy"): var h = z.ray_test(o, dir, L); if not h.is_empty(): hits.append([h[0], h[1], h[2], z])
 	hits.sort_custom(func(a, b): return a[0] < b[0]); var n: int = wd.get("pierce", 1); var dm := 1.0; var stop := end
 	for h in hits:
 		if n <= 0: break
@@ -159,17 +240,20 @@ func shoot(o: Vector3, dir: Vector3, wd: Dictionary, src, muzzle: Vector3) -> vo
 	if muzzle != Vector3.INF: FX.tracer(muzzle, end)
 func explode(p: Vector3, r: float, dmg: float, src) -> void:
 	FX.explosion(p, r); noise(p, 75); heat = minf(1, heat + .08); player.shake(clampf(1.4 - player.global_position.distance_to(p) / 22, 0, 1))
-	for z: Zombie in get_tree().get_nodes_in_group("enemy"):
+	for z in get_tree().get_nodes_in_group("enemy"):
 		var c = z.global_position + Vector3.UP * z.cfg.scale; var d = c.distance_to(p); if d > r + z.cfg.radius: continue
 		var dir = (c - p).normalized(); var k := 1 - clampf(d / r, 0, 1) * .75; if d < r * .5 and z.kind != "titan": z.take_hit(dmg * k * .5, c, dir, ["leg_l", "leg_r", "arm_l", "arm_r"][randi() % 4], src)
-		if z.st != "dead": var res := z.take_hit(dmg * k, c, dir, "torso", src); if src == player: hud.hit(res)
+		if z.st != "dead": var res = z.take_hit(dmg * k, c, dir, "torso", src); if src == player: hud.hit(res)
 	for n in get_tree().get_nodes_in_group("friend"): var d: float = n.global_position.distance_to(p); if d < r * .7 and not n.dead: n.damage(70 * (1 - d / r), p)
 func projectile(k: String, p: Vector3, t: Node3D, dmg: float, off := 0.0) -> void:
 	var q := Projectile.new(); q.kind = k; q.level = self; q.dmg = dmg; q.tgt = t; q.position = p; var to := t.global_position + Vector3.UP * 1.1 - p
 	if k == "orb": q.vel = to.normalized().rotated(Vector3.UP, off) * 11
 	else: var T := clampf(to.length() / 19, .5, 2.2); q.vel = to / T + Vector3.UP * 6.5 * T
 	add_child(q)
-func on_kill(z: Zombie, _hs: bool) -> void:
+func on_kill(z: Zombie, _hs: bool, src = null) -> void:
+	if src is Npc and not src.band.get("escort", false): return
+	var og := organ_roll(z); if og != "": drop_organ(og, z.global_position)
+	Quest.event(self, "kill"); if z.kind == "brute": Quest.event(self, "brute")
 	stat.kills += 1; stat.by_type[z.kind] = stat.by_type.get(z.kind, 0) + 1; player.loot.credits += z.cfg.reward; bonus_add("kill"); if z.kind in ["brute", "subject_x"]: bonus_add(z.kind)
 	hud.kill(z); if z == boss: boss = null; hud.boss(null); Sfx.play_music(""); player.loot.scrap += 80; if sm.has("boss"): sm.boss.call()
 	if randf() < .13 or z.kind == "brute": drop(z.global_position, "ammo" if randf() < .75 else "med")
@@ -210,7 +294,7 @@ func blackout(t: float) -> void:
 	power = false; black_t = t
 func _events(dt: float) -> void:
 	if black_t > 0: black_t -= dt; if black_t <= 0 and not sm.get("no_power", false): power = true; Sfx.play("power_on", -4)
-	if Game.mode == "horde" or boss: return
+	if Game.mode == "horde" or boss or in_safe(player.global_position, 15): return
 	ev_t -= dt; if ev_t > 0: return
 	ev_t = randf_range(70, 120) - idx * 6
 	match randi() % 4:
@@ -221,17 +305,20 @@ func _events(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	if not ready_ or over: return
+	_indoor(dt); nav_step(); if busy: update_lamps(dt); cells.clear(); _rotor(dt); return
+	cine_t -= dt; poi_t -= dt; if poi_t <= 0: poi_t = .5; _world_tick()
 	stat.time += dt; update_lamps(dt); _director(dt); _events(dt); cells.clear()
-	for z: Zombie in get_tree().get_nodes_in_group("enemy"):
+	for z in get_tree().get_nodes_in_group("enemy"):
 		var c := Vector2i(floori(z.global_position.x / 3), floori(z.global_position.z / 3)); if not cells.has(c): cells[c] = []
 		cells[c].append(z)
-	if exit_node and exit_kind == "heli": var r := exit_node.get_node("Rotor"); r.rotation.y += dt * 22
+	_rotor(dt)
 	if step < steps.size():
 		var s: Dictionary = steps[step]
 		if s.kind == "hold" and not s.points.is_empty():
 			if player.global_position.distance_to(s.points[0].global_position) < 13: s.t -= dt; hud.obj_t = s.t; if s.t <= 0: hud.obj_t = -1; progress(s.points[0])
 	if exit_open:
 		var near_ := player.global_position.distance_to(exit_p) < 5.5 and (exit_node == null or exit_node.position.distance_to(exit_p) < 1.0); exit_in = exit_in + dt if near_ else maxf(0, exit_in - dt * 2); hud.exit_k = exit_in / 5.0; if exit_in >= 5.0: _finish(true)
+func _rotor(dt: float) -> void: if exit_node and exit_kind == "heli": exit_node.get_node("Rotor").rotation.y += dt * 22
 ## Гравець сам вирішує, коли виходити: дострокова евакуація без головної нагороди.
 func early_exit() -> void: if not exit_open: hud.msg("Евакуацію викликано достроково. Нагороди за місію не буде.", Color(1, .8, .4)); _open_exit(true); heat = minf(1, heat + .4)
 func _lose() -> void:
@@ -239,6 +326,8 @@ func _lose() -> void:
 	over = true; Sfx.play_music(""); var t := get_tree().create_timer(2.8); await t.timeout; _done(false)
 func _finish(ok: bool) -> void:
 	if over: return
-	over = true; player.god = true; _done(ok)
+	over = true; player.god = true; hud.visible = false
+	if ok and stat.main_done and Game.mode != "horde": await story("fin_" + info.id, Scenes.finale); player.god = true
+	_done(ok)
 func _done(ok: bool) -> void: Game.finish(ok, player.loot, stat); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; Game.goto("res://ui/result.tscn")
 func abandon() -> void: if not over: over = true; _done(false)

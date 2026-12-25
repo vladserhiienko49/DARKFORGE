@@ -1,7 +1,7 @@
 extends Node3D
 ## Головне меню: одна 3D-сцена з п'ятьма зонами, камера переїжджає між ними; усі екрани робочі.
-const NAV := [["play", "ГРАТИ"], ["base", "БАЗА"], ["arsenal", "АРСЕНАЛ"], ["squad", "ЗАГІН"], ["upgrades", "НАВИЧКИ"], ["database", "БАЗА ДАНИХ"], ["settings", "НАЛАШТУВАННЯ"]]
-const CAMS := {"": [Vector3(1.2, 1.65, 9.5), Vector3(-1.4, 1.55, 0)], "play": [Vector3(3.4, 2.1, 7.5), Vector3(-.4, 1.7, -4)], "base": [Vector3(-7, 11.5, -92), Vector3(4.5, .5, -121)], "arsenal": [Vector3(99.75, 1.52, 1.35), Vector3(99.75, 1.32, 0)], "squad": [Vector3(59.5, 1.45, 4.9), Vector3(59.5, 1.12, 0)], "upgrades": [Vector3(2.6, 1.8, 4.2), Vector3(-1.2, 1.5, -2)], "database": [Vector3(139.2, 1.5, 4.6), Vector3(139.2, 1.15, 0)], "settings": [Vector3(-1.6, 1.7, 8.2), Vector3(2, 1.6, -4)]}
+const NAV := [["play", "ГРАТИ"], ["base", "БАЗА"], ["arsenal", "АРСЕНАЛ"], ["squad", "ЗАГІН"], ["trade", "ТОРГОВЕЦЬ"], ["upgrades", "НАВИЧКИ"], ["database", "БАЗА ДАНИХ"], ["settings", "НАЛАШТУВАННЯ"]]
+const CAMS := {"": [Vector3(1.2, 1.65, 9.5), Vector3(-1.4, 1.55, 0)], "play": [Vector3(3.4, 2.1, 7.5), Vector3(-.4, 1.7, -4)], "trade": [Vector3(3.0, 1.9, 5.4), Vector3(-1.0, 1.5, -2)], "base": [Vector3(-7, 11.5, -92), Vector3(4.5, .5, -121)], "arsenal": [Vector3(99.75, 1.52, 1.35), Vector3(99.75, 1.32, 0)], "squad": [Vector3(59.5, 1.45, 4.9), Vector3(59.5, 1.12, 0)], "upgrades": [Vector3(2.6, 1.8, 4.2), Vector3(-1.2, 1.5, -2)], "database": [Vector3(139.2, 1.5, 4.6), Vector3(139.2, 1.15, 0)], "settings": [Vector3(-1.6, 1.7, 8.2), Vector3(2, 1.6, -4)]}
 ## Ракурс на обрану будівлю бази (локально до base_n).
 const BCAM := {"armory": [Vector3(-1, 4.6, 3), Vector3(-7.6, .8, -6.5)], "medbay": [Vector3(0, 4.6, 1), Vector3(10.5, .8, -8.5)], "workshop": [Vector3(1, 5, 10), Vector3(-7.6, .8, 2.5)], "barracks": [Vector3(0, 4.6, 9), Vector3(12, .8, 2)], "storage": [Vector3(-1, 6, 1), Vector3(4.6, .8, -11)], "defense": [Vector3(-3, 8, 27), Vector3(2, 1, 9)]}
 var W: World
@@ -30,7 +30,7 @@ var t := 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; FX.setup(self); _world(); cam = Camera3D.new(); add_child(cam); cam.fov = 48; cam.near = .05; cam.far = 260; cam.position = CAMS[""][0]; ct = CAMS[""][1]; cam.look_at(ct); cam.current = true; mis = clampi(Game.s.unlocked - 1, 0, 4)
 	Sfx.ambience("amb_city", -14); Sfx.play_music("music_menu", -7); _ui(); Game.progress_changed.connect(_purse)
-	var a := OS.get_cmdline_user_args(); if a.has("--bot"): add_child(load("res://dev/bot.gd").new())
+	var a := OS.get_cmdline_user_args(); if a.has("--bot"): Cine.on = a.has("cine"); add_child(load("res://dev/bot.gd").new())
 	elif not Game.last_result.is_empty() and Game.s.base_owned: go("base")
 
 # --- 3D ---
@@ -140,6 +140,7 @@ func open() -> void:
 		"arsenal": _arsenal()
 		"squad": _squad()
 		"upgrades": _perks()
+		"trade": var sh := Shop.new(); sh.inline = true; sh.seller = "Степан"; var pn := UI.panel(sh); pn.custom_minimum_size = Vector2(760, 420); pn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; body.add_child(pn)
 		"database": _database()
 		"settings": var p := UI.panel(SettingsPanel.new()); p.custom_minimum_size.x = 640; p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; body.add_child(p)
 func _right(w := 400) -> VBoxContainer:
@@ -167,11 +168,16 @@ func _play() -> void:
 	c.add_child(UI.button("НА ВИЛАЗКУ", func(): _start("raid"), 270, 54, true)); c.add_child(UI.button("ОРДА · 10 ХВИЛЬ", func(): _start("horde"), 270, 44))
 func _start(md: String) -> void: Game.mission = mis; Game.mode = md; Game.goto("res://world/level.tscn", DB.MISSIONS[mis].name)
 
+func _bought() -> void:
+	if not Game.s.base_owned: return
+	if Game.seen("base") or not Cine.on: _base(); return
+	Game.mark_seen("base"); ui.visible = false; await Cine.run(self, func(c): await Scenes.base(c, self)); ui.visible = true; _base(); Sfx.play_music("music_menu", -7)
+
 # --- БАЗА ---
 func _base_scr() -> void:
 	if not Game.s.base_owned:
 		var v := _right(400); v.add_child(UI.label("ЗАНЕДБАНИЙ БУНКЕР", 30, UI.INK, UI.head)); v.add_child(UI.label("Старий укриття-склад цивільної оборони. Розчистити завали, запустити генератор — і це буде твій дім. Тут будуються арсенал, медпункт, казарми та оборона.", 18, UI.DIM, null, true)); v.add_child(UI.spacer()); var P := DB.BASE_PRICE
-		v.add_child(UI.label("Ціна: " + UI.money(P.credits, P.scrap), 20, UI.AMB, UI.bold)); v.add_child(UI.button("ВИКУПИТИ БАЗУ", func(): buy(P.credits, P.scrap, func(): Game.s.base_owned = true, "База твоя. Час відбудовувати."); _base(), 0, 56, true)); return
+		v.add_child(UI.label("Ціна: " + UI.money(P.credits, P.scrap), 20, UI.AMB, UI.bold)); v.add_child(UI.button("ВИКУПИТИ БАЗУ", func(): buy(P.credits, P.scrap, func(): Game.s.base_owned = true, "База твоя. Час відбудовувати."); _bought(), 0, 56, true)); return
 	var r := _right(430); r.add_child(UI.label("БАЗА", 30, UI.INK, UI.head)); var gr := GridContainer.new(); gr.columns = 2; gr.add_theme_constant_override("h_separation", 6); gr.add_theme_constant_override("v_separation", 6); r.add_child(gr)
 	for id in DB.BUILDING_ORDER: var l: int = Game.s.buildings[id]; gr.add_child(UI.grow(UI.tog(UI.button("%s  %d/3" % [DB.BUILDINGS[id].name, l], func(): base_i = id; base_seen = true; open(), 0, 44), id == base_i)))
 	var B: Dictionary = DB.BUILDINGS[base_i]; var lv: int = Game.s.buildings[base_i]; r.add_child(UI.gap(4)); r.add_child(UI.label(B.name, 24, UI.INK, UI.head)); r.add_child(UI.label(B.desc, 17, UI.DIM, null, true))

@@ -11,7 +11,7 @@ var _fade: ColorRect
 var _label: Label
 
 func fresh() -> Dictionary:
-	return {version=VERSION, credits=600, scrap=20, intel=0, unlocked=1, done=[], weapons={glock17={dmg=0, mag=0, stab=0}, ak74={dmg=0, mag=0, stab=0}}, loadout=["ak74", "glock17"], base_owned=false, buildings={armory=0, medbay=0, workshop=0, barracks=0, storage=0, defense=0}, perks={}, squad=[], kills={}, stats={raids=0, extracted=0, deaths=0, kills=0, best_wave=0}, news=[]}
+	return {version=VERSION, credits=600, scrap=20, intel=0, unlocked=1, done=[], weapons={glock17={dmg=0, mag=0, stab=0}, ak74={dmg=0, mag=0, stab=0}}, loadout=["ak74", "glock17"], base_owned=false, buildings={armory=0, medbay=0, workshop=0, barracks=0, storage=0, defense=0}, perks={}, squad=[], kills={}, stats={raids=0, extracted=0, deaths=0, kills=0, best_wave=0}, news=[], organs={}, quests={}, story=[], rep=0, supply={med=0, gren=0, armor=0}}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -65,6 +65,15 @@ func grenades() -> int: return 2 + b("workshop")
 func squad_slots() -> int: return b("barracks")
 func active_squad() -> Array: return s.squad.filter(func(a): return a.active and not a.wounded).slice(0, squad_slots())
 
+## Гроші у вилазці: спершу знайдене, потім рахунок.
+func wallet(L = null) -> int: return s.credits + (L.player.loot.credits if L else 0)
+func spend(c: int, L = null) -> bool:
+	if wallet(L) < c: return false
+	if L: var a: int = mini(L.player.loot.credits, c); L.player.loot.credits -= a; c -= a
+	s.credits -= c; save_game(); return true
+func seen(id: String) -> bool: return id in s.story
+func mark_seen(id: String) -> void: if not id in s.story: s.story.append(id); save_game()
+
 # --- результат вилазки ---
 func finish(success: bool, loot: Dictionary, stat: Dictionary) -> void:
 	var m: Dictionary = DB.MISSIONS[mission]; var keep := 1.0 if success else 0.3; var news := []
@@ -80,7 +89,8 @@ func finish(success: bool, loot: Dictionary, stat: Dictionary) -> void:
 			if s.unlocked == mission + 1 and s.unlocked < DB.MISSIONS.size(): s.unlocked += 1; r.unlocked = true
 		r.reward_c += int(m.reward.credits * 0.3) * stat.get("bonus", 0)
 	else: s.stats.deaths += 1
-	s.credits += r.credits + r.reward_c; s.scrap += r.scrap + r.reward_s + [0, 10, 25, 45][b("storage")]; s.intel += r.intel
+	s.credits += r.credits + r.reward_c; s.scrap += r.scrap + r.reward_s + [0, 10, 25, 45][b("storage")]; s.intel += r.intel; r.organs = loot.get("organs", {}) if success else {}
+	for k in r.organs: s.organs[k] = s.organs.get(k, 0) + r.organs[k]
 	for a in s.squad:
 		if a.wounded and b("medbay") > 0: a.wounded = false; news.append("%s одужав у медпункті." % a.name)
 	for n in stat.get("wounded", []):

@@ -17,7 +17,7 @@ var reload_t := 0.0
 var skill_cd := 6.0
 var order := "follow"          ## follow | hold | attack
 var post := Vector3.ZERO
-var target: Zombie
+var target: Node3D
 var think := 0.0
 var path: PackedVector3Array = []
 var pi_ := 0
@@ -38,7 +38,7 @@ const WD := {assault=[1.0, 0], sniper=[1.0, 0]}
 func setup(l, a: Dictionary, i: int, pos: Vector3) -> void:
 	level = l; data = a; role = a.role; cfg = DB.ALLIES[role]; slot = i; position = pos; max_hp = cfg.hp * (1 + .10 * (a.lvl - 1)); hp = max_hp; armor = 40.0 * a.armor; mag = cfg.mag
 func _ready() -> void:
-	add_to_group("friend"); add_to_group("ally"); add_to_group("usable"); collision_layer = 8; collision_mask = 1; floor_snap_length = .4
+	add_to_group("friend"); add_to_group("prey"); add_to_group("ally"); add_to_group("usable"); collision_layer = 8; collision_mask = 1; floor_snap_length = .4
 	var m: Node3D = load("res://assets/characters/ally_%s.glb" % role).instantiate(); add_child(m); Mat.apply(m); sk = m.find_children("*", "Skeleton3D", true, false)[0]; ap = m.find_children("*", "AnimationPlayer", true, false)[0]; for i in sk.get_bone_count(): bi[sk.get_bone_name(i)] = i
 	for n in ["idle", "aim", "walk", "run", "walk_aim"]: ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	for q in m.find_children("*", "MeshInstance3D", true, false): q.extra_cull_margin = 1
@@ -62,7 +62,7 @@ func heal(a: float) -> void: hp = minf(max_hp, hp + a)
 func _physics_process(dt: float) -> void:
 	hit_t -= dt
 	if dead:
-		bleed -= dt; if bleed <= 0 and not lost: lost = true; level.stat.wounded.append(data.name); level.hud.msg("%s евакуйовано важкопораненим" % data.name, Color(1, .4, .3)); remove_from_group("friend"); visible = false
+		bleed -= dt; if bleed <= 0 and not lost: lost = true; level.stat.wounded.append(data.name); level.hud.msg("%s евакуйовано важкопораненим" % data.name, Color(1, .4, .3)); remove_from_group("friend"); remove_from_group("prey"); visible = false
 		return
 	think -= dt; cd -= dt; repath -= dt; skill_cd -= dt; dodge -= dt; var p: Player = level.player
 	if think <= 0: think = randf_range(.2, .35); _pick()
@@ -73,7 +73,7 @@ func _physics_process(dt: float) -> void:
 		"attack": dest = target.global_position if is_instance_valid(target) and global_position.distance_to(target.global_position) > cfg.range * .5 else (post if not is_instance_valid(target) else global_position); tight = 2.5
 	if role == "medic": var w := _wounded(); if w: dest = w.global_position; tight = 1.6; if global_position.distance_to(dest) < 2.2: _treat(w, dt)
 	if is_instance_valid(target) and target.st != "dead":   # відступати від близьких
-		var q := global_position - target.global_position; if q.length() < 3.4: dest = level.nav_near(global_position + q.normalized() * 4); tight = .3
+		var q: Vector3 = global_position - target.global_position; if q.length() < 3.4: dest = level.nav_near(global_position + q.normalized() * 4); tight = .3
 	var dd := Vector2(dest.x - global_position.x, dest.z - global_position.z).length(); var run := dd > 6 or (is_instance_valid(target) and tight < .5)
 	if dd > tight: mv = _follow(dest, cfg.speed if run else 2.6)
 	var fd := mv; var shooting := false
@@ -103,10 +103,10 @@ func _follow(d: Vector3, s: float) -> Vector3:
 	return ((path[pi_] - global_position) * Vector3(1, 0, 1)).normalized() * s if pi_ < path.size() else Vector3.ZERO
 func _los(z: Node3D) -> bool: return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 1.45, z.global_position + Vector3.UP * 1.1 * z.cfg.scale, 1)).is_empty()
 func _pick() -> void:
-	var best: Zombie = null; var bs := 1e9
-	for z: Zombie in get_tree().get_nodes_in_group("enemy"):
-		var d := global_position.distance_to(z.global_position); if d > cfg.range or (z.cloaked and d > 7) or (z.st in ["idle", "wander"] and d > 14 and order != "attack"): continue
-		var s := d - (z.max_hp * .02 if role == "sniper" else 0.0) - (6 if z == target else 0) - (8 if z.target == level.player else 0); if s < bs and _los(z): bs = s; best = z
+	var best: Node3D = null; var bs := 1e9
+	for z in get_tree().get_nodes_in_group("enemy"):
+		var d: float = global_position.distance_to(z.global_position); if d > cfg.range or (z.cloaked and d > 7) or (z.st in ["idle", "wander"] and d > 14 and order != "attack"): continue
+		var s: float = d - (z.max_hp * .02 if role == "sniper" else 0.0) - (6 if z == target else 0) - (8 if z.target == level.player else 0); if s < bs and _los(z): bs = s; best = z
 	if best and target == null and randf() < .15: say(["Контакт!", "Бачу ціль.", "Вогонь!", "Вони йдуть!"][randi() % 4])
 	target = best
 func _shoot(fd: Vector3) -> void:
@@ -115,7 +115,7 @@ func _shoot(fd: Vector3) -> void:
 	var wd: Dictionary = DB.WEAPONS[cfg.weapon].duplicate(); wd.id = cfg.weapon; wd.dmg *= cfg.dmg * (.55 + .13 * data.lvl) * (1 + .18 * data.gun); wd.ally = true; if role == "sniper" and target.cfg.hp > 500: wd.dmg *= 1 + .2 * data.skill
 	burst -= 1; mag -= 1; cd = cfg.fire
 	var part := "Head" if role == "sniper" or randf() < .12 + .05 * data.lvl else "Chest"; var o := muzzle.global_position; if o.distance_to(global_position) > 3: o = global_position + Vector3.UP * 1.4
-	var e := global_position + Vector3.UP * 1.45; var a: float = deg_to_rad(cfg.acc) * (1 - .1 * data.lvl); var dir := (target.bpos(part) + Vector3.UP * (.08 if part == "Head" else 0.0) - e).normalized()
+	var e := global_position + Vector3.UP * 1.45; var a: float = deg_to_rad(cfg.acc) * (1 - .1 * data.lvl); var dir: Vector3 = (target.bpos(part) + Vector3.UP * (.08 if part == "Head" else 0.0) - e).normalized()
 	for i in wd.pellets: level.shoot(e, (dir + Vector3(randfn(0, a), randfn(0, a), randfn(0, a)) * (.6 if wd.pellets == 1 else 1.3)).normalized(), wd, self, o)
 	FX.flash(o, Color(1, .75, .42), 2.2, 7); Sfx.at("shot_" + cfg.weapon, o, -5, randf_range(.95, 1.05), 120); level.noise(global_position, 22)
 func _wounded() -> Node3D:

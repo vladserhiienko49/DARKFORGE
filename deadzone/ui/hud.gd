@@ -49,7 +49,7 @@ func msg(t: String, col := UI.INK) -> void:
 func refresh() -> void: pass
 func hit(r: Dictionary) -> void:
 	hm = .22; hm_kill = r.kill; hm_head = r.head or r.get("core", false); Sfx.play("killmark" if r.kill else "hitmark", -9, 1.25 if hm_head else 1.0)
-func kill(z: Zombie) -> void: kills.append([z.cfg.name, z.cfg.reward, 2.6]); if kills.size() > 4: kills.pop_front()
+func kill(z) -> void: kills.append([z.cfg.name, z.cfg.reward, 2.6]); if kills.size() > 4: kills.pop_front()
 func boss(z) -> void: bz = z; bz_k = 1.0
 func pick(n: String, k: int) -> void: picks.append(["+%d %s" % [k, n] if k > 0 else "+ " + n, 2.4]); if picks.size() > 5: picks.pop_front()
 func mark(n: Node3D, l: String, t: float) -> void: marks.append([n, l, t])
@@ -64,6 +64,10 @@ func _process(dt: float) -> void:
 	if is_instance_valid(bz): bz_k = lerpf(bz_k, bz.hp / bz.max_hp, 1 - exp(-6 * dt))
 	if Cfg.touch: _touch(dt)
 	c.queue_redraw()
+## Показує знайдений орган: іконка, назва, ціна.
+func organ(k: String) -> void:
+	var o: Dictionary = DB.ORGANS[k]; var h := UI.hbox(14); var r := TextureRect.new(); r.texture = load("res://assets/ui/%s.png" % o.prop); r.custom_minimum_size = Vector2(76, 76); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; h.add_child(r)
+	var d := UI.label(o.desc, 15, UI.DIM, null, true); d.custom_minimum_size.x = 300; h.add_child(UI.vbox(1, [UI.label("РІДКІСНИЙ ОРГАН", 13, UI.AMB, UI.bold), UI.label(o.name, 22, UI.INK, UI.head), d, UI.label("Торговці дають близько %d кр" % Shop.organ_price(k), 14, UI.GRN)])); var p := UI.panel(h); p.theme = UI.theme; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(p); p.position = Vector2(26 + sf[0], get_viewport().get_visible_rect().size.y * .5); var t := p.create_tween(); t.tween_interval(5); t.tween_property(p, "modulate:a", 0.0, .5); t.tween_callback(p.queue_free)
 
 # --- малювання ---
 func T(p: Vector2, t: String, s := 16, col := UI.INK, al := 0, f: Font = null) -> void:
@@ -86,8 +90,8 @@ func _cross(m: Vector2) -> void:
 	for q in arcs:
 		var to: Vector3 = q[0] - pl.global_position; if Vector2(to.x, to.z).length() < .1: continue
 		_arc(m, to, 118, Color(.95, .16, .08, clampf(q[1], 0, 1) * .9), .30, 7)
-	var i := 0; for z: Zombie in get_tree().get_nodes_in_group("enemy"):
-		var to := z.global_position - pl.global_position; if to.length() > 9 or z.st in ["idle", "wander"] or i > 5 or z.cloaked: continue
+	var i := 0; for z in get_tree().get_nodes_in_group("enemy"):
+		var to: Vector3 = z.global_position - pl.global_position; if to.length() > 9 or z.st in ["idle", "wander"] or i > 5 or z.cloaked: continue
 		if absf(wrapf(_rel(to), -PI, PI)) > .75: _arc(m, to, 150, Color(1, .55, .15, .55 * (1 - to.length() / 11)), .10, 5); i += 1
 var aim_red := false
 func _rel(to: Vector3) -> float: return wrapf(atan2(to.x, -to.z) + deg_to_rad(pl.yaw), -PI, PI)
@@ -111,6 +115,7 @@ func _targets() -> Array:
 	var o := []; if level.step < level.steps.size() and Game.mode != "horde": for p in level.steps[level.step].points: if is_instance_valid(p): o.append([p.global_position + Vector3.UP * 1.2, "", UI.AMB])
 	if level.exit_open: o.append([level.exit_p + Vector3.UP * 1.6, "ЕВАКУАЦІЯ", UI.GRN])
 	for m in marks: if is_instance_valid(m[0]): o.append([m[0].global_position + Vector3.UP, m[1], UI.BLU])
+	for m in Quest.marks(level): o.append([m[0], m[1], Color(.45, .85, 1)])
 	for a in get_tree().get_nodes_in_group("ally"): if a.dead and not a.lost: o.append([a.global_position + Vector3.UP * .8, "%s · %d с" % [a.data.name, int(a.bleed)], UI.RED.lightened(.2)])
 	return o
 func _markers(m: Vector2) -> void:
@@ -124,6 +129,11 @@ func _markers(m: Vector2) -> void:
 		var p2: Vector3 = al.global_position + Vector3.UP * 2.05; if pl.cam.is_position_behind(p2) or p2.distance_to(pl.global_position) > 40: continue
 		var s2 := pl.cam.unproject_position(p2) / S; T(s2, al.data.name, 13, Color(UI.BLU, .85), 1); B(s2 + Vector2(-18, 5), Vector2(36, 3), al.hp / al.max_hp, UI.BLU)
 
+	for n in get_tree().get_nodes_in_group("npc"):
+		if n.dead: continue
+		var p3: Vector3 = n.global_position + Vector3.UP * 2.0; var q3 := p3.distance_to(pl.global_position); if q3 > (16.0 if not n.hostile() else 0.0) or pl.cam.is_position_behind(p3): continue
+		T(pl.cam.unproject_position(p3) / S, n.d.name, 13, Color(.7, .9, .75, clampf((16 - q3) / 5, 0, .9)), 1)
+
 func _left() -> void:
 	var x: float = sf[0] + 26; var y: float = sf[1] + 32
 	if level.step < level.steps.size():
@@ -131,6 +141,7 @@ func _left() -> void:
 		if s.kind == "hold": y += 22; T(Vector2(x, y), "Залишилось %d с — будь у зоні" % int(ceil(s.t)), 15, UI.AMB)
 	elif level.exit_open: c.draw_rect(Rect2(x - 10, y - 15, 3, 18), UI.GRN); T(Vector2(x, y), "Дістанься точки евакуації", 18, UI.GRN)
 	for b in level.bonus: y += 22; T(Vector2(x, y), "%s  %s" % [b.text, "виконано" if b.n >= b.need else "%d/%d" % [b.n, b.need]], 15, UI.GRN if b.n >= b.need else UI.DIM)
+	for q in Quest.lines(level): y += 22; T(Vector2(x, y), q[0], 15, UI.GRN if q[1] else Color(.55, .82, .95))
 	y += 26; T(Vector2(x, y), "%d кр   %d брухту" % [pl.loot.credits, pl.loot.scrap], 15, UI.AMB); y += 30
 	for a in get_tree().get_nodes_in_group("ally"):
 		T(Vector2(x, y), a.data.name, 16, UI.RED.lightened(.2) if a.dead else UI.INK); T(Vector2(x + 82, y), ("ВТРАЧЕНО" if a.lost else "ПОРАНЕНИЙ" if a.dead else "ПЕРЕЗАРЯДКА" if a.reload_t > 0 else {follow="за мною", hold="тримає", attack="штурм"}[a.order]), 12, UI.DIM); B(Vector2(x, y + 6), Vector2(150, 4), a.hp / a.max_hp, UI.BLU if a.hp > a.max_hp * .35 else UI.RED); if a.armor > 0: B(Vector2(x, y + 11), Vector2(150, 2), a.armor / 120.0, UI.INK)
@@ -240,18 +251,18 @@ func _joy(p: Vector2) -> void:
 ## Допомога прицілу: легке притягування до найближчої цілі біля перехрестя.
 func _touch(dt: float) -> void:
 	aim_red = false; var o := pl.cam.global_position; var f := -pl.cam.global_basis.z; var best := .055; var bp := Vector3.ZERO
-	for z: Zombie in get_tree().get_nodes_in_group("enemy"):
+	for z in get_tree().get_nodes_in_group("enemy"):
 		if z.cloaked: continue
-		var p := z.bpos("Chest"); var d := o.distance_to(p); if d > 45: continue
+		var p: Vector3 = z.bpos("Chest"); var d := o.distance_to(p); if d > 45: continue
 		var a := f.angle_to(p - o); if a < best + .25 / d: best = a; bp = p
 	if bp == Vector3.ZERO or not pl.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, bp, 1)).is_empty(): return
 	aim_red = true
 	if Cfg.d.aim_assist and (pl.t_fire or pl.gun.ads > .5): var l := pl.cam.global_basis.inverse() * (bp - o).normalized(); pl.yaw -= rad_to_deg(l.x) * dt * 2.6; pl.pitch += rad_to_deg(l.y) * dt * 1.6
 
 # --- пауза ---
-func _notification(w: int) -> void: if w in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and pl and not paused and not level.over and not "--bot" in OS.get_cmdline_user_args(): toggle_pause()
+func _notification(w: int) -> void: if w in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and pl and not paused and not level.over and not level.busy and not "--bot" in OS.get_cmdline_user_args(): toggle_pause()
 func toggle_pause() -> void:
-	if level.over or pl.dead: return
+	if level.over or pl.dead or level.busy: return
 	paused = not paused; get_tree().paused = paused; _release(); c.visible = not paused
 	if not paused:
 		pause.queue_free(); pause = null; if not Cfg.touch: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -269,6 +280,7 @@ func _pause_main(sub := "") -> void:
 	else:
 		var i := UI.vbox(8); h.add_child(UI.grow(i)); i.add_child(UI.gap(60)); i.add_child(UI.label("ЗАВДАННЯ", 20, UI.DIM, UI.headm)); for k in level.steps.size(): var s: Dictionary = level.steps[k]; i.add_child(UI.label("%s   %d/%d" % [s.text, s.n, s.need], 19, UI.GRN if s.n >= s.need else UI.INK if k == level.step else UI.DIM, null, true))
 		for b in level.bonus: i.add_child(UI.label("Додатково: %s   %d/%d" % [b.text, b.n, b.need], 17, UI.GRN if b.n >= b.need else UI.DIM, null, true))
+		for q in Quest.lines(level): i.add_child(UI.label(q[0], 17, UI.GRN if q[1] else Color(.55, .82, .95), null, true))
 		i.add_child(UI.gap(12)); i.add_child(UI.label("Знищено %d · Зібрано %s" % [level.stat.kills, UI.money(pl.loot.credits, pl.loot.scrap, pl.loot.intel)], 17, UI.AMB, null, true))
 func _quit(sub: String) -> void:
 	if sub != "quit": _pause_main("quit"); return

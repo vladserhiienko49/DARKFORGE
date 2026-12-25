@@ -79,7 +79,7 @@ func atmosphere(o: Dictionary) -> void:
 	env.ssao_enabled = fp and q > 0; env.ssao_radius = .9; env.ssao_intensity = 2.2; env.adjustment_enabled = true; env.adjustment_contrast = 1.08; env.adjustment_saturation = o.get("sat", .88)
 	if fp and q == 2: env.volumetric_fog_enabled = true; env.volumetric_fog_density = o.get("vol", .018); env.volumetric_fog_albedo = o.fog.lightened(.4); env.volumetric_fog_length = 55; env.fog_density *= .6
 	if get("open") == true: env.fog_density *= o.get("open", 1.0); env.fog_sky_affect = .12; env.fog_aerial_perspective = .55
-	if o.has("sun"): sun = DirectionalLight3D.new(); sun.light_color = o.sun; sun.light_energy = o.get("sune", 1.0); sun.rotation_degrees = o.get("sunr", Vector3(-28, 40, 0)); sun.shadow_enabled = Cfg.d.shadows > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q > 0 else DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = maxf(Cfg.shadow_dist(), 10); sun.shadow_blur = 1.4; sun.light_angular_distance = .5 if q == 2 else 0.0; add_child(sun)
+	if o.has("sun"): sun = DirectionalLight3D.new(); sun.light_color = o.sun; sun.light_energy = o.get("sune", 1.0); sun.rotation_degrees = o.get("sunr", Vector3(-28, 40, 0)); sun.shadow_enabled = Cfg.d.shadows > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q > 0 else DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = maxf(Cfg.shadow_dist(), 10); sun.shadow_blur = 1.4; sun.shadow_normal_bias = 3.0; sun.shadow_bias = .06; sun.light_angular_distance = .5 if q == 2 else 0.0; add_child(sun)
 ## Фінал: батчі -> MultiMesh, плитки -> меші, навігація -> bake.
 func finalize() -> void:
 	var vd := Cfg.view_dist(); var fr: float = FAR_FIR[Cfg.d.quality] * Cfg.d.view
@@ -114,6 +114,9 @@ func _nav_step(par: int) -> void:
 func _nav_ok(nm: NavigationMesh) -> void:
 	nav_busy -= 1; nav_done += 1
 	if nm.get_polygon_count() > 0 and is_inside_tree(): var r := NavigationRegion3D.new(); r.navigation_mesh = nm; add_child(r)
+func nav_step() -> void: if nav_geo and (nav_busy > 0 or not nav_todo.is_empty()): _nav_step(1)
+## Те саме, але якщо плитка навігації ще не готова — лишає точку на місці.
+func nav_at(p: Vector3, m := 5.0) -> Vector3: var q := nav_near(p); return q if q.distance_to(p) < m else p
 func nav_near(p: Vector3) -> Vector3: return NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, p)
 func update_lamps(dt: float) -> void:
 	flick += dt

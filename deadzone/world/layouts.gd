@@ -55,7 +55,7 @@ static func city(L: Level) -> void:
 	var pts := []; for q in [[-15, .15, 25.5, 30], [-26, .15, 33, 80], [25, .15, -38, 10]]:
 		if L.open and q[2] < 0: continue   # цей контейнер лежить на АЗС за містом
 		pts.append(use_step(L, 0, "supply", Vector3(q[0], q[1], q[2]), q[3], "ЗАБРАТИ МЕДВАНТАЖ", 1.6))
-	L.add_step("Знайди контейнери з медвантажем", pts); L.add_step("Запусти радіовежу та виклич гелікоптер", [use_step(L, 1, "terminal", Vector3(4.6, 0, -47.5), 0, "ПЕРЕДАТИ СИГНАЛ", 4.0, func(_m): L.horde(10, "СИГНАЛ ПОЧУЛИ ВСІ. ТРИМАЙСЯ!"))])
+	L.add_step("Знайди контейнери з медвантажем", pts); L.add_step("Запусти радіовежу та виклич гелікоптер", [use_step(L, 1, "terminal", Vector3(4.6, 0, -47.5), 180, "ПЕРЕДАТИ СИГНАЛ", 4.0, func(_m): L.horde(10, "СИГНАЛ ПОЧУЛИ ВСІ. ТРИМАЙСЯ!"))])
 	for q in [["supply", -17, 15.6, 90], ["ammo", -11.6, 15.2, 0], ["supply", 13.5, -41, 40], ["med", 15.4, -37, 0], ["supply", -34, 26, 10], ["supply", 34, -30, 70], ["ammo", -4, -43, 0], ["med", 3, -43, 20], ["supply", 41, 9, 0], ["ammo", -38, 6, 40]]: L.crate(q[0], Vector3(q[1], .95 if q[0] == "ammo" and q[2] > 15 else .14 if absf(q[1]) > 9 else 0.0, q[2]), q[3])
 	L.crate("stash", Vector3(-55, .14, 32), 90)
 
@@ -91,7 +91,7 @@ static func industrial(L: Level) -> void:
 	L.crate("stash", Vector3(52, 0, -52.5), 0)
 
 static func metro(L: Level) -> void:
-	var r := RandomNumberGenerator.new(); r.seed = 33; L.start = Vector3(0, .1, 40); L.exit_p = Vector3(0, 0, -66); L.exit_kind = "door"; L.dark = true
+	var r := RandomNumberGenerator.new(); r.seed = 33; L.start = Vector3(0, .1, 172); L.exit_p = Vector3(0, 0, -66); L.exit_kind = "door"; L.dark = true
 	L.atmosphere({amb=Color(.36,.46,.48), ambe=.95, fog=Color(.050,.066,.068), fogd=.022, exp=1.5, sat=.82}); Sfx.ambience("amb_metro", -2); L.air(Vector3(14, 3, 40), Color(.7,.8,.8,.3), 70, [.015, .04])
 	# зала: платформа x -7..7, колії x ±7..±12 нижче на .9
 	L.box(Vector3(0, -.5, 0), Vector3(14, 1, 92), "labfloor", .35, true, 8); for s in [-1, 1]:
@@ -99,9 +99,9 @@ static func metro(L: Level) -> void:
 		for x in [-.72, .72]: L.box(Vector3(s * 9.8 + x, -.83, -8), Vector3(.08, .13, 124), "wpn_steel" if false else "rust", 1, false)
 		for i in 62: L.box(Vector3(s * 9.8, -.88, -69 + i * 2), Vector3(2.4, .08, .26), "wood", 1, false, 63)
 		L.wall(Vector3(s * 12.6, -.9, -70), Vector3(s * 12.6, -.9, 54), 6.2, "tiles", [[30.0, 2.4, 3.1], [92.0, 2.4, 3.1]] if s == 1 else [[56.0, 2.4, 3.1]], .4, .3)
-		for z in [-36, -8, 16, 40]: L.box(Vector3(s * 7.85, -.75, z), Vector3(1.7, .3, 3.4), "concrete", .5); L.box(Vector3(s * 7.4, -.6, z), Vector3(.8, .6, 1.9), "concrete", .5)
+		for z in [-36, -8, 16, 40]: L.box(Vector3(s * 7.85, -.75, z), Vector3(1.7, .3, 3.4), "concrete", .5); L.box(Vector3(s * 7.4, -.6, z), Vector3(.8, .6, 3.3), "concrete", .5)
 		for z in range(-40, 46, 8): L.put("column", Vector3(s * 4.6, 0, z), 0)
-	L.box(Vector3(0, 5.5, -8), Vector3(26, .4, 124), "panel", .3, false, 4); L.box(Vector3(0, 2.2, 46.2), Vector3(26, 6.4, .5), "tiles", .3); L.box(Vector3(0, 2.2, -70.3), Vector3(26, 6.4, .5), "concrete", .3)
+	L.box(Vector3(0, 5.5, -8), Vector3(26, .4, 124), "panel", .3, false, 4); L.box(Vector3(0, 2.2, 46.2), Vector3(14, 6.4, .5), "tiles", .3); L.box(Vector3(0, 2.2, -70.3), Vector3(26, 6.4, .5), "concrete", .3)
 	L.box(Vector3(0, -.5, -58), Vector3(14, 1, 24), "concrete", .35, true, 8); for s in [-1, 1]: L.wall(Vector3(s * 7, 0, -46), Vector3(s * 7, 0, -70), 5.3, "concrete", [[14.0, 3.0, 2.8]], .4)
 	L.wall(Vector3(-7, 0, -46), Vector3(7, 0, -46), 5.3, "tiles", [[7.0, 4.0, 3.2]], .4)
 	# технічні приміщення збоку
@@ -120,15 +120,41 @@ static func metro(L: Level) -> void:
 	L.lamp(Vector3(0, 3, -60), Color(.95, .55, .10), -3.4, 12, true); L.lamp(Vector3(0, 3.4, -69), Color(.3, 1, .5), -2.4, 9)
 	for q in [[-10, 50], [10, 50], [-10, -66], [10, -66], [20, -40], [-20, -14], [20, 22], [0, -58], [-10, 4], [10, -20]]: L.spawns.append(Vector3(q[0], -.7, q[1]))
 	L.power = false; L.sm["no_power"] = true; var pw := func(me): L.power = L.steps[0].n >= 1 or L.power; Sfx.play("power_on"); L.noise(me.global_position, 40); L.heat = minf(1, L.heat + .35); if L.power: L.sm["no_power"] = false; L.hud.msg("ЖИВЛЕННЯ СТАНЦІЇ ВІДНОВЛЕНО", Color(.5, 1, .6))
-	L.add_step("Увімкни щити живлення", [use_step(L, 0, "terminal", Vector3(25.4, -.9, -37), -90, "УВІМКНУТИ ЩИТ", 2.5, pw), use_step(L, 0, "terminal", Vector3(25.4, -.9, 25), -90, "УВІМКНУТИ ЩИТ", 2.5, pw)])
+	L.add_step("Увімкни щити живлення", [use_step(L, 0, "terminal", Vector3(25.4, -.9, -37), 90, "УВІМКНУТИ ЩИТ", 2.5, pw), use_step(L, 0, "terminal", Vector3(25.4, -.9, 25), 90, "УВІМКНУТИ ЩИТ", 2.5, pw)])
 	var np := []; for q in [[-10, -52, .0], [0, -62, 0], [10, -62, 0]]: np.append(use_step(L, 1, "bomb", Vector3(q[0], 0 if q[0] == 0 else -.9, q[1]), 0, "ПІДІРВАТИ ГНІЗДО", 1.8, func(me): var p: Vector3 = me.global_position; L.spawn("stalker", L.nav_near(p + Vector3(5, 0, 6)), true); L.create_tween().tween_callback(func(): L.explode(p, 6, 260, L.player); me.queue_free()).set_delay(4.0)))
 	L.add_step("Знищ гнізда сталкерів у тунелях", np); L.sm["on1"] = func(): L.spawn("stalker", L.nav_near(Vector3(0, 0, -55))); L.horde(5, "ВОНИ ВИЛАЗЯТЬ ІЗ ТУНЕЛІВ")
 	L.put("bunker", Vector3(0, -.2, -74.5), 0, "none"); L.crate("med", Vector3(-2, 0, 28)); L.crate("supply", Vector3(3, 0, -10), 20); L.crate("med", Vector3(2, 0, -49)); L.crate("stash", Vector3(-10, -.9, 50.5), 0)
-	L.wall(Vector3(-12.6, -.9, 54), Vector3(12.6, -.9, 54), 6.2, "tiles", [], .4)
+	_metro_south(L)
+
+## Другий перегін і станція-притулок: два тунелі, депо, ринок виживших на платформі.
+static func _metro_south(L: Level) -> void:
+	var r := RandomNumberGenerator.new(); r.seed = 71; L.bounds = Rect2(-30, -76, 60, 262); L.box(Vector3(0, 5.5, 117), Vector3(26, .4, 126), "panel", .3, false, 4); L.wall(Vector3(-12.8, -.9, 180), Vector3(12.8, -.9, 180), 6.2, "tiles", [], .4)
+	for s in [-1, 1]:
+		L.box(Vector3(s * 9.8, -1.4, 117), Vector3(5.6, 1, 126), "rubble", .4, true, 8); L.wall(Vector3(s * 12.6, -.9, 54), Vector3(s * 12.6, -.9, 180), 6.2, "concrete", [[24.0, 2.6, 3.1]] if s == 1 else [[14.0, 2.6, 3.1]], .4, .3)
+		L.wall(Vector3(s * 7, -.9, 46.4), Vector3(s * 7, -.9, 100), 6.2, "concrete", [[27.0, 3.0, 3.0]], .4, .3); for x in [-.72, .72]: L.box(Vector3(s * 9.8 + x, -.83, 117), Vector3(.08, .13, 126), "rust", 1, false)
+		for i in 63: L.box(Vector3(s * 9.8, -.88, 55 + i * 2), Vector3(2.4, .08, .26), "wood", 1, false, 63)
+		L.box(Vector3(s * 6.95, -.45, 140), Vector3(.12, .9, 80), "tiles", .5, false); L.box(Vector3(s * 6.75, .008, 140), Vector3(.35, .012, 80), "gen_yellow", .5, false, 8)
+		for z in [106, 120, 156, 172]: L.box(Vector3(s * 7.85, -.75, z), Vector3(1.7, .3, 3.4), "concrete", .5); L.box(Vector3(s * 7.4, -.6, z), Vector3(.8, .6, 3.3), "concrete", .5)
+		for z in range(108, 178, 8): L.put("column", Vector3(s * 4.6, 0, z), 0)
+		for z in range(56, 104, 12): L.lamp(Vector3(s * 11.8, 2.8, z), Color(1, .42, .18), -2.6, 10, z % 24 == 8); L.put("pipes", Vector3(s * 12.2, -.9, z + 6), 90, "none")
+		var zr := 78.0 if s == 1 else 68.0; L.box(Vector3(s * 20, -1.4, zr), Vector3(14.4, 1, 14), "labfloor", .4, true, 8); L.box(Vector3(s * 20, 2.9, zr), Vector3(14.4, .3, 14), "concrete", .4, false, 4); L.wall(Vector3(s * 27, -.9, zr - 7), Vector3(s * 27, -.9, zr + 7), 3.8, "concrete")
+		for e in [-7, 7]: L.wall(Vector3(13 if s > 0 else -27, -.9, zr + e), Vector3(27 if s > 0 else -13, -.9, zr + e), 3.8, "concrete")
+		for q in [["shelf", 25.8, -3, 90], ["locker", 25.9, 2.4, -90 * s], ["crate", 22, 5, 20], ["barrel", 16, -5, 0], ["generator", 19, -5.4, 0], ["supply", 24, 5.4, 10]]: L.put(q[0], Vector3(s * q[1], -.9, zr + q[2]), q[3])
+		L.crate(["ammo", "med"][int(s > 0)], Vector3(s * 24, -.9, zr), 90); L.crate("supply", Vector3(s * 17.5, -.9, zr + 5.6), 180); L.lamp(Vector3(s * 20, 2.4, zr), Color(1, .55, .30), -3.2, 11, true)
+	L.box(Vector3(0, -.5, 140), Vector3(14, 1, 80), "labfloor", .35, true, 8); L.box(Vector3(0, 2.2, 100), Vector3(14, 6.4, .4), "tiles", .3); L.box(Vector3(0, -1.4, 73), Vector3(14, 1, 53), "rubble", .4, true, 8)
+	for q in [["metrocar", 9.8, 63, 2], ["metrocar", -9.8, 88, 0], ["metrocar", -9.8, 128, 0], ["metrocar", 9.8, 146, 0], ["rubble_a", -8.4, 60, 40], ["rubble_a", 8.8, 96, 140], ["growth", 11, 84, 30], ["growth", -11, 74, 200], ["growth", 0, 60, 90], ["barrier", 1.5, 71, 20], ["pallet", -3, 78, 10], ["cablespool", 3, 86, 0]]: if q[0] != "cablespool": L.put(q[0], Vector3(q[1], -.9 if q[0] != "metrocar" else -1.0, q[2]), q[3], "tri" if q[0] == "metrocar" else "none")
+	# станція «Притулок»
+	var C := Vector3(0, 0, 140); L.safe.append([C, 21.0]); L.sm["camp_at"] = Transform3D(Basis.from_scale(Vector3(.47, 1, 1)), C); L.put("campfire", C, 0, "none"); L.fire(C + Vector3.UP * .2, .7)
+	for q in [["log", 1.1, .6, 80], ["log", -1.05, 1, -70], ["stall", -5.2, -6, 90], ["tent", -5, 8, -110], ["tent", 5, -14, 60], ["tent", -4.8, -14, 20], ["bed", 5.4, -7, 0], ["bed", 5.4, -10, 0], ["medcase", 4.4, -5.6, 0], ["table", 4.6, 7, 90], ["stove", -5.6, 3, 0], ["shelf", -6.2, -2.6, 90], ["generator", 5.6, 12, 90], ["crate", -6, 13, 10], ["supply", 5.8, 2, 90], ["barrel", 6, 9.6, 0]]: L.put(q[0], C + Vector3(q[1], 0, q[2]), q[3], "none" if q[0] in ["log", "tent", "medcase"] else "box", Color(0,0,0,0), .8 if q[0] == "log" else 1.0)
+	for q in [[-4, 19.5], [4, 19.5], [-4, -19.5], [4, -19.5]]: L.put("sandbags", C + Vector3(q[0], 0, q[1]), 0)
+	for q in [[0, 4.4, 15], [-4.4, 3, -6], [4.4, 3, -7], [0, 4.4, -16], [0, 4.4, 32]]: L.lamp(C + Vector3(q[0], q[1], q[2]), Color(1, .74, .45), -3.0, 13)
+	L.crate("med", C + Vector3(5.6, 0, -4)); L.crate("ammo", C + Vector3(-5.8, 0, -8.6)); L.crate("supply", Vector3(0, -.9, 92), 0)
+	for q in [[-10, 60], [10, 78], [0, 64], [0, 90], [-10, 100], [20, 78], [-20, 68], [10, 58]]: L.spawns.append(Vector3(q[0], -.8, q[1]))
+	var f := AudioStreamPlayer3D.new(); f.stream = Sfx.looped("campfire"); f.bus = "SFX"; f.unit_size = 4; f.max_distance = 26; f.position = C; f.autoplay = true; L.add_child(f)
 
 ## Фасад бункера в скелі: назовні гори й ліс, усередині — стара лабораторія.
 static func lab_gate(L: Level) -> void:
-	L.box(Vector3(0, -.5, 51), Vector3(48, 1, 9), "concrete", .3, true, 8); L.wall(Vector3(-25, 0, 47), Vector3(25, 0, 47), 11.5, "concrete", [[25.0, 3.4, 3.2]], 1.2, .3); L.box(Vector3(0, 3.9, 48.2), Vector3(7, .5, 3), "metal_dark", .5); for s in [-1, 1]: L.box(Vector3(s * 3.1, 1.9, 48.2), Vector3(1.2, 3.8, 3), "panel", .5); L.box(Vector3(s * 12, 5.5, 47.9), Vector3(1.4, 11, 1.4), "concrete", .4); L.lamp(Vector3(s * 2.2, 3.4, 50.2), Color(1, .25, .15), -3, 9, true)
+	L.box(Vector3(0, -.5, 50.75), Vector3(48, 1, 9.5), "concrete", .3, true, 8); L.wall(Vector3(-25, 0, 47), Vector3(25, 0, 47), 11.5, "concrete", [[25.0, 3.4, 3.2]], 1.2, .3); L.box(Vector3(0, 3.9, 48.2), Vector3(7, .5, 3), "metal_dark", .5); for s in [-1, 1]: L.box(Vector3(s * 3.1, 1.9, 48.2), Vector3(1.2, 3.8, 3), "panel", .5); L.box(Vector3(s * 12, 5.5, 47.9), Vector3(1.4, 11, 1.4), "concrete", .4); L.lamp(Vector3(s * 2.2, 3.4, 50.2), Color(1, .25, .15), -3, 9, true)
 	L.box(Vector3(0, 11.6, 46), Vector3(50, .4, 4), "concrete", .3); L.lamp(Vector3(0, 6.5, 50.5), Color(.85, .93, 1), 8, 20, false, false, Vector3(0, -1, .5))
 	for q in [[-7, 54, 10], [7, 55, -12]]: L.put("sandbags", Vector3(q[0], 0, q[1]), q[2])
 	for q in [[-15, 53, 80], [13, 51.5, 20]]: L.put("truck" if q[0] < 0 else "tent", Vector3(q[0], 0, q[1]), q[2], "convex" if q[0] < 0 else "none")
@@ -168,9 +194,9 @@ static func lab(L: Level) -> void:
 	for q in [[0, -20], [-11, 36], [11, 36], [-11, -20], [11, -2], [-11, 17], [11, -22], [0, 8], [0, 44], [-14, -1]]: L.spawns.append(Vector3(q[0], .2, q[1]))
 	var sp := []; for q in [[-15, 40, .78], [15.3, 12.1, .78], [-15.4, -20, .78]]: var u := use_step(L, 0, "sample", Vector3(q[0] + .4, q[2], q[1]), 0, "ЗРАЗОК СИРОВАТКИ", 1.2, func(me): me.visible = false; L.gain("intel", 1); L.heat = minf(1, L.heat + .3); L.spawn("runner", L.nav_near(Vector3(0, 0, me.global_position.z - 14)), true)); L.lamp(u.position + Vector3.UP * .4, Color(.3, 1, .6), -1.2, 4); sp.append(u)
 	L.add_step("Забери зразки сироватки", sp)
-	var term := use_step(L, 1, "terminal", Vector3(2.3, 0, -28.6), 0, "ВИВАНТАЖИТИ ДАНІ", 5.0, func(_m): L.horde(8, "ТРИВОГА! ОБ'ЄКТ ЗАБЛОКОВАНО")); L.add_step("Вивантаж дані з термінала біля гермодверей", [term])
+	var term := use_step(L, 1, "terminal", Vector3(2.3, 0, -28.6), 180, "ВИВАНТАЖИТИ ДАНІ", 5.0, func(_m): L.horde(8, "ТРИВОГА! ОБ'ЄКТ ЗАБЛОКОВАНО")); L.add_step("Вивантаж дані з термінала біля гермодверей", [term])
 	# секретний бос
-	var open := L.usable("terminal", Vector3(-2.3, 0, -28.6), 0, "ВІДКРИТИ КАМЕРУ SUBJECT X (НЕБЕЗПЕЧНО)", func(_p, _u): Sfx.play("door"); Sfx.play("alarm", -10); L.create_tween().tween_property(gb, "position:y", 3.0, 1.6); L.hud.title("SUBJECT X", "ЗРАЗОК ВИРВАВСЯ"); L.spawn("subject_x", Vector3(0, .1, -52), true); L.get_tree().create_timer(2.0).timeout.connect(func(): NavigationServer3D.map_force_update(L.get_world_3d().navigation_map)), 2.5, .9)
+	var open := L.usable("terminal", Vector3(-2.3, 0, -28.6), 180, "ВІДКРИТИ КАМЕРУ SUBJECT X (НЕБЕЗПЕЧНО)", func(_p, _u): Sfx.play("door"); Sfx.play("alarm", -10); L.create_tween().tween_property(gb, "position:y", 3.0, 1.6); await L.story("subject_x", Scenes.subject); L.hud.title("SUBJECT X", "ЗРАЗОК ВИРВАВСЯ"); L.spawn("subject_x", Vector3(0, .1, -52), true); L.get_tree().create_timer(2.0).timeout.connect(func(): NavigationServer3D.map_force_update(L.get_world_3d().navigation_map)), 2.5, .9)
 	open.gate = (func(_q): return Game.mode != "horde"); L.sm["gate"] = gb
 	for q in [["ammo", 8, 38, 0], ["med", 16, 41, 0], ["supply", -17, 23, 90], ["supply", 17.6, 24, 90], ["ammo", 0, -34, 0], ["med", 2, -34, 0], ["supply", 6, -8, 0], ["ammo", -6, -14, 0], ["supply", -5, 25, 0]]: L.crate(q[0], Vector3(q[1], 0, q[2]), q[3])
 	L.crate("stash", Vector3(17.2, 0, -28.6), 0)
@@ -194,6 +220,6 @@ static func epicenter(L: Level) -> void:
 	var np := []; for q in [[-30, 20], [32, 2], [-4, -40]]:
 		L.put("growth", Vector3(q[0], 0, q[1]), 0, "none", Color(0,0,0,0), 2.6); np.append(use_step(L, 0, "bomb", Vector3(q[0] + 2.8, 0, q[1] + 1), 30, "ЗАКЛАСТИ ЗАРЯД", 3.0, func(me): var p: Vector3 = me.global_position; L.hud.msg("ЗАРЯД ВСТАНОВЛЕНО — ВІДХОДЬ! 6 с", Color(1, .5, .2)); L.horde(5); L.create_tween().tween_callback(func(): L.explode(p, 9, 500, L.player); me.queue_free()).set_delay(6.0)))
 	L.add_step("Заклади заряди в гнізда", np); var arena := Node3D.new(); arena.position = Vector3(0, 0, -6); L.add_child(arena); L.add_step("Знищ TITAN", [arena], "boss")
-	L.sm["on1"] = (func(): L.hud.title("TITAN", "ЯДРО ЕПІДЕМІЇ"); L.player.shake(1); Sfx.play("titan_alert", 4); L.spawn("titan", Vector3(0, .1, -10), true)); L.sm["boss"] = func(): L.progress(arena)
+	L.sm["on1"] = (func(): await L.story("titan", Scenes.titan); L.hud.title("TITAN", "ЯДРО ЕПІДЕМІЇ"); L.player.shake(1); Sfx.play("titan_alert", 4); L.spawn("titan", Vector3(0, .1, -10), true)); L.sm["boss"] = func(): L.progress(arena)
 	for q in [["ammo", -5, 44, 0], ["med", 5, 47, 0], ["supply", -20, 39, 0], ["supply", 21, 35, 90], ["ammo", -13, 14, 0], ["med", 14, 10, 0], ["ammo", 10, -20, 0], ["supply", -34, 15, 0], ["supply", 37, 9, 0], ["med", -12, -20, 0], ["supply", -37, -25, 0], ["ammo", 38, -26, 0]]: L.crate(q[0], Vector3(q[1], 0, q[2]), q[3])
 	L.crate("stash", Vector3(0, 0, -50), 0)

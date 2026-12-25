@@ -112,7 +112,7 @@ func _dismember(k: String, dir: Vector3) -> void:
 func die(dir: Vector3, _src, hs := false) -> void:
 	st = "dead"; remove_from_group("enemy"); add_to_group("corpse"); collision_layer = 0; collision_mask = 1; col.set_deferred("disabled", true); cloaked = false; _cloak(1.0); special = ""
 	var fwd := global_basis.z.dot(dir) < 0; if not crawl: _anim("death1" if fwd else "death2", .08)
-	Sfx.at(cfg.voice + "_die", global_position, 0 if cfg.has("boss") else -3, randf_range(.9, 1.1), 90 if cfg.has("boss") else 40); velocity = dir * 1.5; tm = 0; level.on_kill(self, hs); killed.emit(self)
+	Sfx.at(cfg.voice + "_die", global_position, 0 if cfg.has("boss") else -3, randf_range(.9, 1.1), 90 if cfg.has("boss") else 40); velocity = dir * 1.5; tm = 0; level.on_kill(self, hs, _src); killed.emit(self)
 	var tw := create_tween(); tw.tween_interval(.9); tw.tween_callback(func(): FX.decal("blood%d" % (randi() % 3), global_position + Vector3.UP * .1, Vector3.UP, randf_range(1.1, 1.8) * cfg.scale, .5))
 func hear(p: Vector3, loud: bool) -> void:
 	if st in ["idle", "wander", "search"]: goal = p + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3)); st = "search"; alert = 14 if loud else 7; path = []; repath = 0; if randf() < .25: say("alert")
@@ -127,9 +127,9 @@ func sees(n: Node3D) -> bool:
 	var a := global_position + Vector3.UP * 1.5 * minf(cfg.scale, 1.5); return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, n.global_position + Vector3.UP * 1.2, 1)).is_empty()
 func _think() -> void:
 	var best: Node3D = null; var bd := 1e9
-	for n in get_tree().get_nodes_in_group("friend"):
-		if n.dead: continue
-		var d := global_position.distance_to(n.global_position) * (1.0 if n is Player else 1.25) * (.7 if n == target else 1.0); if d < bd and (sees(n) or (alert > 0 and n == target) or cfg.has("boss") or level.frenzy): bd = d; best = n
+	for n in get_tree().get_nodes_in_group("prey"):
+		if n.dead or n is Npc and n != target and (global_position.distance_to(n.global_position) > cfg.sight or cfg.has("boss")): continue
+		var d := global_position.distance_to(n.global_position) * (1.0 if n is Player else 1.25) * (.7 if n == target else 1.0); if d < bd and (sees(n) or (alert > 0 and n == target) or cfg.has("boss") or level.frenzy and not n is Npc): bd = d; best = n
 	if best:
 		if st in ["idle", "wander", "search"]: st = "chase"; say("alert"); if kind != "stalker": level.noise(global_position, 11, true); if kind in ["runner", "brute"] and bd > 8 and not crawl and randf() < .6: _anim("roar", .15); st = "stun"; tm = 1.2
 		target = best; if sees(best): alert = 9
@@ -211,7 +211,7 @@ func _attack(to: Vector3, d: float) -> void:
 		else: st = "stun"; tm = cfg.cd * (.5 if phase == 3 else 1.0); _anim("idle" if not crawl else "crawl", .2, 1.0 if not crawl else .1)
 func _slam(r: float, dmg: float) -> void:
 	var p = global_position + global_basis.z * cfg.reach * .6; FX.burst("ring", p + Vector3.UP * .15, Vector3.FORWARD, r / 7); FX.burst("debris", p, Vector3.FORWARD, .7); FX.burst("dust", p, Vector3.UP, 2.5); Sfx.rnd("step_heavy", 4, p, 8, 80); Sfx.at("hit_stone0", p, 4)
-	for n in get_tree().get_nodes_in_group("friend"): var q: Vector3 = n.global_position - p; if q.length() < r and absf(q.y) < 1.4: n.damage(dmg * level.dmg_k * (1 - q.length() / r * .5), global_position, self); n.push(q.normalized() * 8 + Vector3.UP * 4)
+	for n in get_tree().get_nodes_in_group("prey"): var q: Vector3 = n.global_position - p; if q.length() < r and absf(q.y) < 1.4: n.damage(dmg * level.dmg_k * (1 - q.length() / r * .5), global_position, self); n.push(q.normalized() * 8 + Vector3.UP * 4)
 	level.player.shake(clampf(1.3 - level.player.global_position.distance_to(p) / 18, 0, .9))
 func _set_special(n: String, t: float, cdn: float, anim := "", sp := 1.0) -> bool:
 	special = n; st = "special"; tm = t; scd = cdn; did = false; if anim != "": _anim(anim, .12, sp)
@@ -243,7 +243,7 @@ func _special(dt: float, d: float, to: Vector3) -> Vector3:
 		"charge":
 			if tm > (2.1 if kind == "brute" else 2.3): svec = to.normalized(); rotation.y = lerp_angle(rotation.y, atan2(svec.x, svec.z), .15); return Vector3.ZERO
 			_anim("run", .1, 1.7); var s := 10.5 if kind == "brute" else 11.5; strafe += dt * s; if strafe > 2.4: strafe = 0; Sfx.rnd("step_heavy", 4, global_position, 5, 70); level.player.shake(.15)
-			for n in get_tree().get_nodes_in_group("friend"): if not did and not n.dead and n.global_position.distance_to(global_position) < cfg.radius + 1.3: did = true; n.damage(cfg.dmg * 1.1 * level.dmg_k, global_position, self); n.push(svec * 13 + Vector3.UP * 4.5)
+			for n in get_tree().get_nodes_in_group("prey"): if not did and not n.dead and n.global_position.distance_to(global_position) < cfg.radius + 1.3: did = true; n.damage(cfg.dmg * 1.1 * level.dmg_k, global_position, self); n.push(svec * 13 + Vector3.UP * 4.5)
 			if is_on_wall() and tm < (1.8 if kind == "brute" else 2.0): st = "stun"; tm = 2.2; _anim("stagger", .1, .55); FX.burst("dust", global_position + svec + Vector3.UP * 1.5, -svec, 3); Sfx.rnd("step_heavy", 4, global_position, 8, 80); level.player.shake(.35); return Vector3.ZERO
 			if tm <= 0 or did and tm < 1.2: st = "chase"
 			return svec * s
