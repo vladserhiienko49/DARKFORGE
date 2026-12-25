@@ -18,7 +18,7 @@ def ridge(f, s, o=4): return 1 - np.abs(2 * fbm(f, s, o) - 1)
 def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def mix(a, b, t): t = t[..., None] if np.ndim(t) == 2 else t; return np.asarray(a) * (1 - t) + np.asarray(b) * t
 def cracks(s, w=.012, f=5, th=.0): 
-    a = fbm(f, s, 5); return sm(w * 2.2, 0, np.abs(a - .5)) * sm(.45, .6, fbm(3, s + 9, 3))
+    a = fbm(f, s, 5); return sm(w * 1.0, 0, np.abs(a - .5)) * sm(.50, .66, fbm(3, s + 9, 3))
 def save(n, col, h, rough, metal=0, st=6, ao=None):
     col = np.broadcast_to(np.asarray(col, float) if np.ndim(col) == 3 else np.asarray(col, float)[None, None], (S, S, 3)); bl = ndimage.gaussian_filter(h, 12, mode='wrap'); a = np.clip(1 - np.maximum(bl - h, 0) * 1.2, .35, 1) if ao is None else ao
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .5; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .5; v = np.stack([-gx * st, gy * st, np.ones_like(h) * .35], -1); v /= np.linalg.norm(v, axis=-1, keepdims=True)
@@ -27,7 +27,7 @@ G = lambda v: v[..., None] * np.ones(3)
 def asphalt():
     g = ns(400, 1); g2 = ns(256, 2); st = sm(.62, .8, g); m = fbm(4, 3); c = np.maximum(cracks(5), cracks(17, .009, 7)); wet = sm(.52, .62, fbm(3, 30, 4)); col = G(.13 + .10 * m + .13 * st * g2) * [1, .99, .96]; col = mix(col, [.03, .03, .03], c * .9); col = mix(col, col * .55, wet); dirt = sm(.55, .75, fbm(6, 40)); col = mix(col, [.17, .145, .11], dirt * .5); save('asphalt', col, g * .35 + st * .25 + m * .4 - c * .9, .88 - .62 * wet, st=5)
 def concrete():
-    m = fbm(4, 50, 6); f = fbm(64, 51, 3); c = cracks(52); pit = sm(.74, .82, ns(150, 53)); stn = sm(.5, .75, fbm(5, 54, 4, fy=2)); col = mix(G(.36 + .16 * m + .06 * f) * [1, .98, .94], [.22, .19, .15], stn * .55); col = mix(col, [.08, .08, .075], c * .85); save('concrete', col, m * .5 + f * .3 - pit * .5 - c * .9, .86 - .1 * m, st=5)
+    m = fbm(4, 50, 6); f = fbm(64, 51, 3); c = cracks(52); pit = sm(.90, .96, ns(210, 53)); stn = sm(.5, .75, fbm(5, 54, 4, fy=2)); col = mix(G(.36 + .16 * m + .06 * f) * [1, .98, .94], [.22, .19, .15], stn * .55); big = sm(.35, .7, fbm(2, 57, 5)); col = col * (.80 + .32 * big)[..., None]; col = mix(col, [.13, .125, .115], c * .75); save('concrete', col, m * .5 + f * .16 - pit * .25 - c * .6, .86 - .1 * m, st=5)
 def panel():
     m = fbm(4, 60, 6); u, v = (X * 2) % 1, (Y * 2) % 1; j = np.maximum(sm(.012, .004, np.minimum(u, 1 - u)), sm(.012, .004, np.minimum(v, 1 - v))); drip = sm(.5, .8, fbm(28, 61, 3, fy=2)) * sm(1, .1, v); col = mix(G(.40 + .14 * m) * [1, .97, .9], [.17, .14, .11], drip * .65); col = mix(col, [.07, .07, .07], j); h = sum(sm(.018, .008, np.hypot(u - a, v - b)) for a in (.1, .9) for b in (.1, .9)); save('panel', mix(col, [.1, .09, .08], h), m * .5 + fbm(64, 62, 3) * .25 - j * 1.2 - h, .85, st=5)
 def brick():
@@ -38,9 +38,9 @@ def plaster():
 def rust():
     m = fbm(5, 90, 6); r = sm(.40, .62, m); f = fbm(60, 91, 4); fl = sm(.5, .55, fbm(12, 92, 5)); col = mix(G(.30 + .12 * f) * [.95, 1, 1.02], mix([.30, .13, .055], [.17, .075, .04], f), r); save('rust', col, r * (.4 + .5 * f) + fl * .2 + f * .15, .45 + .45 * r, .75 * (1 - r), st=5)
 def paint():
-    m = fbm(4, 100, 5); ch = sm(.63, .66, fbm(9, 101, 6)); ed = sm(.59, .63, fbm(9, 101, 6)) * (1 - ch); sc = sm(.985, .995, ridge(3, 102, 3)) ; dr = sm(.45, .8, fbm(30, 103, 3, fy=2)); f = fbm(100, 104, 3); col = mix(G(.62 + .12 * m), [.30, .22, .15], dr * .45); col = mix(col, mix([.28, .12, .05], [.14, .07, .04], f), np.clip(ch + ed * .4, 0, 1)); save('paint', mix(col, [.45, .45, .45], sc * .5), (1 - ch) * .6 + f * .12, .5 + .35 * ch + .15 * dr, .0, st=5)
+    m = fbm(4, 100, 5); q = fbm(14, 101, 7) + .10 * (fbm(3, 106, 3) - .5); ch = sm(.69, .73, q); ed = sm(.60, .70, q) * (1 - ch); sc = sm(.985, .995, ridge(3, 102, 3)) ; dr = sm(.45, .8, fbm(30, 103, 3, fy=2)); f = fbm(100, 104, 3); col = mix(G(.62 + .12 * m), [.30, .22, .15], dr * .45); col = mix(col, mix([.42, .23, .12], [.27, .15, .09], f), np.clip(ch * .9 + ed * .35, 0, 1)); save('paint', mix(col, [.45, .45, .45], sc * .1), (1 - ch) * .6 + f * .12, .5 + .35 * ch + .15 * dr, .0, st=5)
 def corrug():
-    w = .5 + .5 * np.sin(X * 2 * np.pi * 16); m = fbm(5, 110, 5); r = sm(.5, .7, m + .12 * (1 - w)); f = fbm(60, 111, 3); dr = sm(.5, .8, fbm(26, 112, 3, fy=2)); col = mix(G(.55 + .1 * f), [.27, .12, .055] * (.6 + .8 * f)[..., None], np.clip(r + dr * .35, 0, 1)); save('corrug', col * (.72 + .28 * w)[..., None], w * 3 + f * .1, .5 + .4 * r, .25 * (1 - r), st=6)
+    w = .5 + .5 * np.sin(X * 2 * np.pi * 16); m = fbm(5, 110, 5); r = sm(.52, .82, m + .12 * (1 - w) + .10 * (fbm(40, 113, 3) - .5)); f = fbm(60, 111, 3); dr = sm(.5, .8, fbm(26, 112, 3, fy=2)); col = mix(G(.55 + .1 * f), [.36, .20, .11] * (.6 + .8 * f)[..., None], np.clip(r + dr * .35, 0, 1)); save('corrug', col * (.72 + .28 * w)[..., None], w * 3 + f * .1, .5 + .4 * r, .25 * (1 - r), st=6)
 def tiles():
     k = 8; u, v = (X * k) % 1, (Y * k) % 1; e = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)); b = sm(.02, .05, e); i, j = (X * k).astype(int), (Y * k).astype(int); r = np.random.default_rng(7).random((k, k))[j, i]; br = (r > .93); c = cracks(120, .01, 6); g = sm(.4, .8, fbm(4, 121)); col = mix([.13, .12, .10], G(.58 + .10 * r) * [.94, 1, .95], b); col = mix(col, G(.25 + .1 * fbm(50, 122, 3)), br * b * .9); col = mix(col, col * [.52, .44, .32], g * .8); save('tiles', mix(col, [.06] * 3, c), b * (1 - .7 * br) + (r - .5) * .15 - c * .6, mix(G(np.full((S, S), .9)), G(.22 + .5 * g), b)[..., 0], st=7)
 def labwall():

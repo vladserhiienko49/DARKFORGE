@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="DEAD ZONE: LAST SURVIVORS"
+config/icon="res://assets/ui/icon_1024.png"
 run/flush_stdout_on_print=true
 run/main_scene="res://ui/menu.tscn"
 boot_splash/bg_color=Color(0.02, 0.02, 0.025, 1)

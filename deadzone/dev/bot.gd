@@ -16,7 +16,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): var q: PackedStringArray = a.split("="); o[q[0]] = q[1] if q.size() > 1 else "1"
 	L = get_parent()
 	if L is Level:
-		P = L.player; P.god = o.has("god"); P.use_touch = true; if o.has("tour"): _tour()
+		P = L.player; if o.has("touch"): o.tour = "1"; P.god = true; _touch(); return
+		P.god = o.has("god"); P.use_touch = true; if o.has("tour"): _tour()
 	else: _menu()
 func shot(nm := "") -> void:
 	if not o.has("shots") or DisplayServer.get_name() == "headless": return
@@ -47,6 +48,10 @@ func _tour() -> void:
 	P.god = true; var cams := Camera3D.new(); L.add_child(cams); cams.fov = 70; cams.far = 400; await _w(1.0); await shot(L.info.id + "_start"); L.hud.visible = o.has("hud"); P.visible = false; cams.current = true; var i := 0
 	for v in o.get("cams", "0,30,0,0,-20,0").split(";"):
 		var c := Array(v.split(",")).map(func(x): return float(x)); cams.position = Vector3(c[0], c[1], c[2]); cams.look_at(Vector3(c[3], c[4], c[5])); await _w(.8); await shot("%s_t%d" % [L.info.id, i]); i += 1
+	if o.has("spawn"):   # стрій ворогів на огляд: spawn=x,z,yaw(куди дивиться камера)
+		cams.current = false; P.cam.current = true; P.visible = true; L.hud.visible = true; var c := Array(o.spawn.split(",")).map(func(x): return float(x)); P.global_position = Vector3(c[0], .1, c[1]); P.yaw = c[2]; P.pitch = 0; var f := Basis(Vector3.UP, deg_to_rad(c[2])); var k := 0
+		for q in [["runner", -1.6, 7], ["infected", .6, 6], ["brute", 3.4, 9], ["stalker", -3.6, 8], ["infected", 1.9, 5.5], ["subject_x", -5.4, 11], ["titan", 1.0, 16]]: L.spawn(q[0], P.global_position + f * Vector3(q[1], 0, -q[2]), true)
+		for j in 7: P.t_fire = j in [1, 2, 3]; P.t_ads = j > 3; await _w(.5); await shot("fight_%d" % j)
 	print("TOUR OK draw=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " tris=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); get_tree().quit()
 func _process(dt: float) -> void:
 	if not L is Level or o.has("tour") or P == null or not is_instance_valid(P): return
@@ -79,3 +84,20 @@ func _process(dt: float) -> void:
 	if look != Vector3.INF:
 		var v := look - e; var ty := rad_to_deg(atan2(-v.x, -v.z)); var tp := rad_to_deg(atan2(v.y, Vector2(v.x, v.z).length())); P.yaw += wrapf(ty - P.yaw, -180, 180) * minf(1, dt * 12); P.pitch = lerpf(P.pitch, tp, minf(1, dt * 12)); if best and absf(wrapf(ty - P.yaw, -180, 180)) < 3: P.t_fire = P.gun.w().def.auto or fmod(t, .25) < .12
 	P.set_meta("t_use", P.focus != null and best == null or P.focus != null and bd > 8); if P.hp < P.max_hp * .5: P.heal()
+
+## Перевірка сенсорного керування справжніми подіями дотику.
+func _ev(i: int, p: Vector2, on: bool) -> void: var e := InputEventScreenTouch.new(); e.index = i; e.position = p * L.hud.S; e.pressed = on; L.get_viewport().push_input(e, true)
+func _drag(i: int, p: Vector2, r: Vector2) -> void: var e := InputEventScreenDrag.new(); e.index = i; e.position = p * L.hud.S; e.relative = r * L.hud.S; L.get_viewport().push_input(e, true)
+func _ok(n: String, v: bool) -> void: print("TOUCH ", "OK   " if v else "FAIL ", n)
+func _touch() -> void:
+	await _w(1.0); var h = L.hud; var b: Dictionary = h.btn; var a: Vector3 = P.global_position; var yaw: float = P.yaw; var g = P.gun.w(); var mag: int = g.mag
+	_ev(0, Vector2(180, h.H - 150), true); _drag(0, Vector2(180, h.H - 230), Vector2(0, -80)); await _w(1.0); _ok("джойстик веде вперед", P.global_position.distance_to(a) > 1)
+	_ev(1, b.fire[0], true); _drag(1, b.fire[0] + Vector2(40, 0), Vector2(40, 0)); a = P.global_position; await _w(.6)
+	_ok("вогонь одночасно з рухом", g.mag < mag and P.global_position.distance_to(a) > .3); _ok("огляд пальцем на кнопці вогню", absf(P.yaw - yaw) > 1); _ev(1, b.fire[0], false); await _w(.2); mag = g.mag; await _w(.4); _ok("відпустив - не стріляє", g.mag == mag); _ev(0, Vector2(180, h.H - 230), false)
+	_ev(2, b.ads[0], true); _ev(2, b.ads[0], false); await _w(.6); _ok("приціл", P.gun.ads > .8); _ev(2, b.ads[0], true); _ev(2, b.ads[0], false); await _w(.5); _ok("приціл вимкнено", P.gun.ads < .2)
+	_ev(2, b.reload[0], true); _ev(2, b.reload[0], false); await _w(.3); _ok("перезарядка почалась", P.gun.state == "reload"); await _w(4.0); _ok("магазин повний", g.mag >= g.def.mag)
+	_ev(2, b.crouch[0], true); _ev(2, b.crouch[0], false); await _w(.5); _ok("присів", P.t_crouch); _ev(2, b.jump[0], true); _ev(2, b.jump[0], false); await _w(.8); _ev(2, b.jump[0], true); var top := 0.0; var y0: float = P.global_position.y
+	for i in 20: await get_tree().physics_frame; top = maxf(top, P.global_position.y - y0)
+	_ev(2, b.jump[0], false); _ok("стрибок", top > .2); var n0: int = P.grenades; _ev(2, b.grenade[0], true); _ev(2, b.grenade[0], false); await _w(1.5); _ok("граната", P.grenades == n0 - 1)
+	var cur: int = P.gun.cur; _ev(2, b.swap[0], true); _ev(2, b.swap[0], false); await _w(1.2); _ok("зміна зброї", P.gun.cur != cur)
+	_ev(2, b.light[0], true); _ev(2, b.light[0], false); await _w(.2); _ok("ліхтар", P.torch.visible != L.dark); _ev(2, b.pause[0], true); await _w(.3); _ok("пауза", h.paused and get_tree().paused); h.toggle_pause(); await _w(.3); _ok("продовжити", not get_tree().paused); print("TOUCH END"); get_tree().quit()

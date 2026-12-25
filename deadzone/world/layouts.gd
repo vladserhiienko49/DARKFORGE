@@ -155,7 +155,7 @@ static func lab(L: Level) -> void:
 
 static func epicenter(L: Level) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 55; L.start = Vector3(0, .1, 54); L.exit_p = Vector3(0, 0, 44); L.dark = true
-	L.atmosphere({top=Color(.05,.012,.012), horizon=Color(.42,.12,.05), ground=Color(.05,.015,.01), cloud=Color(.20,.055,.035), glow=Color(1,.30,.08), cover=.7, amb=Color(.50,.30,.26), ambe=.50, fog=Color(.24,.075,.04), fogd=.015, sun=Color(1,.42,.22), sune=1.3, sunr=Vector3(-24, 25, 0), exp=1.2, sat=.95})
+	L.atmosphere({top=Color(.05,.012,.012), horizon=Color(.42,.12,.05), ground=Color(.05,.015,.01), cloud=Color(.20,.055,.035), glow=Color(1,.30,.08), cover=.7, amb=Color(.58,.42,.38), ambe=1.0, fog=Color(.24,.075,.04), fogd=.015, sun=Color(1,.42,.22), sune=1.3, sunr=Vector3(-24, 25, 0), exp=1.2, sat=.95})
 	Sfx.ambience("amb_epicenter", -1); L.air(Vector3(26, 9, 26), Color(1, .38, .10), 130, [.02, .06], .25, [.3, 1.4])
 	L.box(Vector3(0, -.5, 0), Vector3(124, 1, 124), "dirt", .22, true, 8); L.box(Vector3(0, .01, 30), Vector3(10, .02, 60), "asphalt", .22, false, 8)
 	for q in [["ruin", -20, 38, 90], ["ruin", 20, 36, -90], ["ruin", -34, 14, 40], ["ruin", 36, 10, -30], ["ruin", -36, -26, 120], ["ruin", 38, -24, 200], ["ruin", 0, -50, 180]]: L.put(q[0], Vector3(q[1], 0, q[2]), q[3], "tri")
