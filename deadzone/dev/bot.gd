@@ -49,7 +49,7 @@ func _press(t: String) -> void:
 	print("!! немає кнопки ", t)
 func _w(s: float) -> void: await get_tree().create_timer(s).timeout
 func _tour() -> void:
-	P.god = true; var cams := Camera3D.new(); L.add_child(cams); cams.fov = 70; cams.far = 400; await _w(1.0); await shot(L.info.id + "_start"); L.hud.visible = o.has("hud"); P.visible = false; cams.current = true; var i := 0
+	P.god = true; var cams := Camera3D.new(); L.add_child(cams); cams.fov = 70; cams.far = 1500; await _w(1.0); await shot(L.info.id + "_start"); L.hud.visible = o.has("hud"); P.visible = false; cams.current = true; var i := 0
 	for v in o.get("cams", "0,30,0,0,-20,0").split(";"):
 		var c := Array(v.split(",")).map(func(x): return float(x)); cams.position = Vector3(c[0], c[1], c[2]); cams.look_at(Vector3(c[3], c[4], c[5])); await _w(.8); await shot("%s_t%d" % [L.info.id, i]); i += 1
 	if o.has("spawn"):   # стрій ворогів на огляд: spawn=x,z,yaw(куди дивиться камера)

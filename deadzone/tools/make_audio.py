@@ -96,6 +96,34 @@ def j_music2():
             f = (55, 55, 58.3, 51.9)[br // 2 % 4] * (1 if s % 8 < 5 else 1.5 if s % 2 else 2); x = flt(signal.sawtooth(2 * np.pi * f * T(b / 4)) + signal.square(2 * np.pi * f / 2 * T(b / 4)), 500 + 500 * abs(np.sin(br * .8 + s * .3))) * env(b / 4, .004, 10); add(y, np.tanh(x * 2) * .42, tt)
         if br % 2 == 0: e = T(b * 8); add(y, flt(sum(signal.sawtooth(2 * np.pi * q * e) for q in ((220, 261.6), (233, 277), (207.6, 246.9), (196, 233))[br // 4 % 4]), 1400) * np.sin(np.pi * e / e[-1]) * .16, br * 4 * b)
     save('music_combat', np.tanh(y * 1.1), .75, True)
+def pad(d, fs, cut, gain=1., det=.004):
+    t = T(d); e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** .7; return np.stack([sum(flt(signal.sawtooth(2 * np.pi * f * (1 + (c - .5) * det) * t + k) + signal.sawtooth(2 * np.pi * f * (1 + det) * t), cut + 70 * k) for k, f in enumerate(fs)) * e * gain for c in (0, 1)])
+def put2(y, x, t0): i = int(t0 * SR); m = min(x.shape[-1], y.shape[1] - i); y[:, i:i + m] += x[..., :m]
+def note(f, d=3.5, k=1.1): return verb(sum(np.sin(2 * np.pi * f * m * T(d)) * np.exp(-T(d) * (k + m * .8)) / m ** 1.2 for m in (1, 2, 3, 4, 5)) * np.minimum(T(d) / .008, 1), 3.6, .55, 2800, int(f))
+def j_cine1():   # тривога: дрон, пульс, низькі струнні
+    d = 43.; y = np.zeros((2, int(d * SR)))
+    for i, fs in enumerate(((36.7, 73.4, 110, 116.5), (34.6, 69.3, 103.8, 138.6), (36.7, 73.4, 87.3, 146.8), (32.7, 65.4, 98, 155.6), (36.7, 73.4, 110, 174.6))): put2(y, pad(10.5, fs, 210 + 40 * i, .8), i * 8)
+    for i in range(27): put2(y, verb(np.sin(2 * np.pi * (44 * T(.5) + 5 * (1 - np.exp(-T(.5) * 20)))) * env(.5, .002, 8) * (1.4 + .05 * i), 1.6, .35, 500, i), i * 1.5)
+    for i, (t0, f) in enumerate(((4, 293.7), (9.5, 277.2), (15, 233.1), (20, 220), (26, 293.7), (31, 311.1), (35, 277.2))): put2(y, note(f) * .55, t0)
+    save('music_cine', loopify(y, 3), .75, True)
+def j_cine2():   # надія/втрата: повільне піаноподібне + теплі педи
+    d = 51.; y = np.zeros((2, int(d * SR)))
+    for i, fs in enumerate(((55, 110, 164.8, 220), (43.65, 87.3, 130.8, 220), (65.4, 98, 130.8, 196), (49, 98, 146.8, 246.9)) * 2): put2(y, pad(8.5, fs, 380, .38, .003), i * 6)
+    M = (440, 523.3, 659.3, 587.3, 523.3, 440, 392, 440, 523.3, 784, 659.3, 587.3, 493.9, 392, 440, 440)
+    for i in range(32): put2(y, note(M[i % 16] * (.5 if i % 4 == 0 else 1), 4, .9) * (.9 if i % 4 == 0 else .6), i * 1.5 + (.04 if i % 3 else 0))
+    save('music_hope', loopify(y, 3), .7, True)
+def j_sting():
+    d = 4.; t = T(d); y = flt(sum(signal.sawtooth(2 * np.pi * f * t * (1 + .002 * np.sin(2 * np.pi * 5 * t))) for f in (73.4, 77.8, 110, 155.6, 233)), 2600) * np.exp(-t * 1.1) * .25 + np.sin(2 * np.pi * np.cumsum(38 + 40 * np.exp(-t * 7)) / SR) * np.exp(-t * 1.5) * 1.3 + flt(nz(d, 1), [200, 2500], 'band') * np.exp(-t * 5); save('sting', verb(np.tanh(y * 1.6), 3, .6, 2200), .95)
+    d = 2.6; t = T(d); save('riser', flt(nz(d, 2), [200, 3800], 'band') * (t / d) ** 3 + flt(signal.sawtooth(2 * np.pi * np.cumsum(50 + 160 * (t / d) ** 2) / SR), 900) * (t / d) ** 2 * .6, .7)
+    d = 1.4; t = T(d); save('whoosh', flt(nz(d, 3), [150, 2200], 'band') * np.exp(-((t - .5) / .2) ** 2) + np.sin(2 * np.pi * 46 * t) * np.exp(-((t - .55) / .25) ** 2) * .5, .55)
+    q = lambda f, k=26: metal((f, f * 1.51, f * 2.76), .35, k, int(f), .05); save('coins', seq(.8, (0, q(3100), .8), (.07, q(3600), .7), (.13, q(2850), .8), (.22, q(3900), .5), (.3, q(3300), .4)), .4)
+    save('organ', seq(1.2, (0, flt(nz(.25, 5), 700) * env(.25, .01, 14), 1.), (.12, flt(nz(.2, 6), [300, 1600], 'band') * env(.2, .02, 18), .7), (.2, note(196, .9, 3)[:int(.9 * SR)], .35), (.32, note(311, .8, 3)[:int(.8 * SR)], .3)), .6)
+def j_amb4():
+    ow = lambda f: np.sin(2 * np.pi * f * T(.5) + 1.5 * np.sin(2 * np.pi * 7 * T(.5))) * np.sin(np.pi * T(.5) / .5) ** 2; cr = lambda s: voice('x', .28, 480 + s * 30, 390, A, 1.2, .5, s, low=6000); y = wind(33, 120, 220, 1300) * .9 + wind(33, 140, 90, 380) * .8
+    amb('amb_forest', y, [(3, cr(1), .16), (3.5, cr(2), .13), (10, ow(420), .10), (10.8, ow(390), .10), (17, flt(nz(.15, 4), [400, 2600], 'band') * env(.15, .002, 40), .35), (21, cr(3), .10), (26, ow(415), .07), (28, voice('x', 2.4, 260, 330, U, .3, .2, 8), .06)])
+    d = 13; x = flt(nz(d, 7), [120, 900], 'band') * (.5 + .5 * slow(d, 3, 60)) * .7; r_ = np.random.default_rng(4)
+    for i in range(130): add(x, flt(nz(.05, i), [1200, 7000], 'band') * env(.05, .0008, 110) * r_.random() ** 2 * 3.5, r_.random() * (d - .1))
+    save('campfire', loopify(x, 1.5), .5, True)
 def r(f): f()
 if __name__ == '__main__':
     J = [v for k, v in list(globals().items()) if k.startswith('j_')]

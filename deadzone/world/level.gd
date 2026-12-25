@@ -34,11 +34,18 @@ var black_t := 0.0
 var sm := {}                   ## довільний стан місії
 var ready_ := false
 var stash_done := false
+var open := false              ## велика відкрита карта
+var land: Outland
+var poi := {}                  ## тип -> {p, r, yaw, seen}
+var safe: Array = []           ## [[центр, радіус]] — безпечні табори
+var poi_t := 0.0
+var in_k := -1.0
+const POI := {village="ПОКИНУТЕ СЕЛО", farm="СТАРА ФЕРМА", depot="ЗАЛІЗНИЧНИЙ СКЛАД", milbase="ВІЙСЬКОВИЙ БЛОКПОСТ", substation="ПІДСТАНЦІЯ", crash="МІСЦЕ АВАРІЇ", ruins="РУЇНИ КВАРТАЛУ", cemetery="ЦВИНТАР", gas="АЗС", bandits="ТАБІР МАРОДЕРІВ", camp="ТАБІР ВИЖИВШИХ"}
 
 func _ready() -> void:
 	idx = Game.mission; info = DB.MISSIONS[idx]; FX.setup(self); Layouts.build(self, info.id); finalize()
 	for i in 2: await get_tree().physics_frame
-	await bake()
+	await bake(start)
 	var k := idx; speed_k = 1.0 + k * .04; dmg_k = 1.0 + k * .10; hp_k = 1.0 + k * .12
 	player = Player.new(); player.level = self; player.position = start; player.yaw = start_yaw; add_child(player); player.died.connect(_lose); player.torch.visible = dark
 	hud = load("res://ui/hud.gd").new(); hud.level = self; add_child(hud)
@@ -71,7 +78,7 @@ func _main_done() -> void: stat.main_done = true; hud.msg("ГОЛОВНЕ ЗАВ
 func _open_exit(called: bool) -> void:
 	exit_open = true
 	if exit_kind == "heli" and exit_node == null:
-		exit_node = Mat.node("heli", Color(0, 0, 0, 0)); add_child(exit_node); exit_node.position = exit_p + Vector3(60, 55, 60); var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); t.tween_property(exit_node, "position", exit_p, 14.0 if called else 9.0); exit_node.rotation.y = .7; var a := AudioStreamPlayer3D.new(); a.stream = Sfx.looped("heli"); a.unit_size = 14; a.max_distance = 140; a.bus = "SFX"; exit_node.add_child(a); a.play()
+		exit_node = Mat.node("heli", Color(0, 0, 0, 0)); add_child(exit_node); exit_node.position = exit_p + Vector3(60, 75, 60); var t := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); t.tween_property(exit_node, "position", exit_p, 14.0 if called else 9.0); exit_node.rotation.y = .7; var a := AudioStreamPlayer3D.new(); a.stream = Sfx.looped("heli"); a.unit_size = 14; a.max_distance = 220; a.bus = "SFX"; exit_node.add_child(a); a.play()
 		var l := SpotLight3D.new(); l.position = Vector3(0, .6, 0); l.rotation_degrees.x = -90; l.spot_range = 45; l.spot_angle = 22; l.light_energy = 9; exit_node.add_child(l)
 	if called: Sfx.play("radio")
 
@@ -92,13 +99,15 @@ func spawn(k: String, p: Vector3, hunt := false) -> Zombie:
 	if DB.ENEMIES[k].has("boss"): boss = z; z.target = player; hud.boss(z); Sfx.play_music("music_combat", -4)
 	return z
 func _spawn_point(mn := 22.0, mx := 60.0) -> Vector3:
-	var pp := player.global_position if player else start; var sp := get_world_3d().direct_space_state; var best := Vector3.INF
+	var pp := player.global_position if player else start; var sp := get_world_3d().direct_space_state; var best := Vector3.INF; var pool := spawns.filter(func(q): return q.distance_to(pp) < mx + 8) if open else spawns
 	for i in 14:
-		var c: Vector3 = spawns[randi() % spawns.size()] if not spawns.is_empty() else pp; var p := nav_near(c + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))); var d := p.distance_to(pp)
-		if d < mn or d > mx or p.y > 1.6: continue
+		var c: Vector3 = pool[randi() % pool.size()] if not pool.is_empty() else pp + Vector3(randf_range(-mx, mx), 0, randf_range(-mx, mx)) * (.7 if open else 0.0); var p := nav_near(c + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))); var d := p.distance_to(pp)
+		if d < mn or d > mx or p.y - ground(p) > 1.6 or in_safe(p, 10): continue
 		if sp.intersect_ray(PhysicsRayQueryParameters3D.create(pp + Vector3.UP * 1.6, p + Vector3.UP * 1.4, 1)).is_empty() and (d < 55 and not dark or d < 30): continue
 		if best == Vector3.INF or d < best.distance_to(pp): best = p
 	return best
+func ground(p: Vector3) -> float: return land.h(p.x, p.z) if land else 0.0
+func in_safe(p: Vector3, m := 0.0) -> bool: return safe.any(func(q): return q[0].distance_to(p) < q[1] + m)
 func summon(_p: Vector3, n: int, kinds: Array) -> void: for i in n: pend.append(kinds[randi() % kinds.size()])
 func horde(n: int, txt := "") -> void:
 	if txt != "": hud.msg(txt, Color(1, .35, .25))

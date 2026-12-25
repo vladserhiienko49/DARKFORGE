@@ -45,7 +45,7 @@ var dark := false
 func _ready() -> void:
 	collision_layer = 2; collision_mask = 1 | 4; add_to_group("player"); add_to_group("friend")
 	col = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = .32; c.height = 1.78; col.shape = c; col.position.y = .89; add_child(col); floor_snap_length = .35; floor_max_angle = deg_to_rad(50)
-	head = Node3D.new(); add_child(head); head.position.y = 1.66; cam = Camera3D.new(); head.add_child(cam); cam.near = .04; cam.far = 400; cam.fov = Cfg.d.fov; cam.current = true
+	head = Node3D.new(); add_child(head); head.position.y = 1.66; cam = Camera3D.new(); head.add_child(cam); cam.near = .04; cam.far = 1500 if level.get("open") == true else 400; cam.fov = Cfg.d.fov; cam.current = true
 	torch = SpotLight3D.new(); cam.add_child(torch); torch.position = Vector3(.12, -.12, -.1); torch.spot_range = 32; torch.spot_angle = 27; torch.spot_attenuation = .7; torch.light_energy = 7; torch.light_color = Color(.93, .96, 1); torch.shadow_enabled = Cfg.d.quality > 0; torch.visible = false; torch.light_cull_mask = 0xFFFFD
 	var fill := OmniLight3D.new(); fill.position = Vector3(-.35, .45, .1); fill.omni_range = 1.8; fill.light_energy = .32; fill.light_cull_mask = 2; fill.light_color = Color(.85, .92, 1); fill.light_specular = .3; cam.add_child(fill)   # м'яке світло лише на зброю
 	max_hp = Game.max_hp(); hp = max_hp; armor = Game.start_armor(); medkits = Game.medkits(); grenades = Game.grenades()

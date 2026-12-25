@@ -2,20 +2,24 @@ class_name Layouts
 ## П'ять локацій. Кожна функція розставляє оточення, точки появи, лут і цілі.
 const CARS := [Color(.42,.10,.09), Color(.16,.22,.28), Color(.55,.55,.52), Color(.10,.12,.11), Color(.35,.33,.22), Color(.50,.42,.30)]
 static func build(L: Level, id: String) -> void:
+	L.open = Outland.has(id)
 	match id:
 		"city": city(L)
 		"industrial": industrial(L)
 		"metro": metro(L)
 		"lab": lab(L)
 		"epicenter": epicenter(L)
+	if L.open: var o := Outland.new(L, id); o.build(); L.start = o.gp(-3.5, 196, .15)
 static func car(L: Level, x: float, z: float, ry: float, r: RandomNumberGenerator, burnt := false) -> void:
 	var n: String = "sedan_burnt" if burnt else ["sedan", "sedan", "sedan", "van"][r.randi() % 4]; L.put(n, Vector3(x, 0, z), ry, "convex", CARS[r.randi() % CARS.size()] if not burnt else Color(0, 0, 0, 0))
 	if burnt and r.randf() < .5: L.fire(Vector3(x, .8, z), .8)
 static func litter(L: Level, r: RandomNumberGenerator, n: int, a: Rect2, props: Array) -> void:
 	for i in n: var p: Array = props[r.randi() % props.size()]; L.put(p[0], Vector3(r.randf_range(a.position.x, a.end.x), 0, r.randf_range(a.position.y, a.end.y)), r.randf() * 360, p[1], CARS[r.randi() % CARS.size()], r.randf_range(.85, 1.15))
 static func border(L: Level, h: float) -> void:
+	if L.open: return
 	for s in [-1, 1]: L.blocker(Vector3(s * h, 6, 0), Vector3(1, 14, h * 2)); L.blocker(Vector3(0, 6, s * h), Vector3(h * 2, 14, 1))
 static func skyline(L: Level, r: RandomNumberGenerator, R: float, props: Array, n := 18) -> void:
+	if L.open: return
 	for i in n: var a := TAU * i / n + r.randf() * .1; var d := R + r.randf_range(0, 14); L.put(props[r.randi() % props.size()], Vector3(cos(a) * d, -.5, sin(a) * d), rad_to_deg(-a) - 90 + r.randf_range(-12, 12), "none")
 static func use_step(L: Level, i: int, prop: String, p: Vector3, ry: float, text: String, time: float, fn := Callable()) -> Usable:
 	var cb := func(_pl, me):
@@ -25,7 +29,7 @@ static func use_step(L: Level, i: int, prop: String, p: Vector3, ry: float, text
 
 static func city(L: Level) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 7; L.start = Vector3(1.5, .1, 53); L.exit_p = Vector3(44, 0, 0)
-	L.atmosphere({top=Color(.10,.13,.17), horizon=Color(.52,.42,.33), ground=Color(.10,.09,.08), cloud=Color(.30,.27,.25), glow=Color(1,.55,.25), cover=.62, amb=Color(.40,.46,.55), ambe=1.35, fog=Color(.40,.35,.30), fogd=.011, sun=Color(1,.74,.48), sune=1.9, sunr=Vector3(-19, 132, 0), exp=1.1})
+	L.atmosphere({top=Color(.10,.13,.17), horizon=Color(.52,.42,.33), ground=Color(.10,.09,.08), cloud=Color(.30,.27,.25), glow=Color(1,.55,.25), cover=.62, amb=Color(.40,.46,.55), ambe=1.35, fog=Color(.40,.35,.30), fogd=.011, open=.36, sun=Color(1,.74,.48), sune=1.9, sunr=Vector3(-19, 132, 0), exp=1.1})
 	Sfx.ambience("amb_city"); L.air(Vector3(26, 8, 26), Color(.9,.75,.55,.35), 90, [.02, .06])
 	L.box(Vector3(0, -.5, 0), Vector3(124, 1, 124), "asphalt", .22, true, 8)
 	for sx in [-1, 1]: for sz in [-1, 1]: L.box(Vector3(sx * 34.5, .06, sz * 34), Vector3(55, .16, 50), "concrete", .35, true, 63)
@@ -44,18 +48,20 @@ static func city(L: Level) -> void:
 	for q in [[-11, 34, .8], [11, -31, 1], [-10.4, 20, .7], [13, 8.6, .8], [-24, 9, 1], [24, -9, .9]]: L.put("rubble_a", Vector3(q[0], .1, q[1]), r.randf() * 360, "none", Color(0,0,0,0), q[2])
 	litter(L, r, 26, Rect2(-9, -50, 18, 100), [["rubble_b", "none"], ["trash", "none"], ["rubble_b", "none"]]); litter(L, r, 14, Rect2(-34, 22, 12, 30), [["dumpster", "box"], ["trash", "none"], ["crate", "box"], ["pallet", "none"], ["barrel", "box"]]); litter(L, r, 12, Rect2(23, -44, 14, 18), [["dumpster", "box"], ["trash", "none"], ["crate", "box"], ["barrel", "box"]])
 	for q in [[-9.6, 40], [9.6, 12], [-9.6, -28], [9.8, -48], [-30, 9.5], [29, 9.4], [-28, -9.4], [30, -40], [-31, 30]]: L.put("tree", Vector3(q[0], .1, q[1]), r.randf() * 360, "none", Color(0,0,0,0), r.randf_range(.8, 1.15))
-	for i in 9: L.put("fence", Vector3(-12 + i * 3, 0, -58), 0)
+	for i in 9: L.put("fence", Vector3(-12 + i * 3, 0, -58), 0) if not (L.open and i in [3, 4, 5]) else null
 	L.put("radiotower", Vector3(2, 0, -51), 30, "none"); L.blocker(Vector3(2, 2, -51), Vector3(2.4, 4, 2.4)); L.put("generator", Vector3(-3, 0, -52), 90); L.put("tent", Vector3(-8, .02, -49), 20, "none"); L.put("tent", Vector3(9, .02, -47), -30, "none")
 	border(L, 60); skyline(L, r, 88, ["bld_panel", "bld_office", "bld_brick"], 20)
 	for q in [[-26, 44], [-26, 24], [26, 40], [28, 26], [-50, 0], [50, 0], [-26, -30], [27, -28], [0, -56], [-50, 28], [50, -28], [0, 57], [-12, -8], [12, 8]]: L.spawns.append(Vector3(q[0], .2, q[1]))
-	var pts := []; for q in [[-15, .15, 25.5, 30], [-26, .15, 33, 80], [25, .15, -38, 10]]: pts.append(use_step(L, 0, "supply", Vector3(q[0], q[1], q[2]), q[3], "ЗАБРАТИ МЕДВАНТАЖ", 1.6))
+	var pts := []; for q in [[-15, .15, 25.5, 30], [-26, .15, 33, 80], [25, .15, -38, 10]]:
+		if L.open and q[2] < 0: continue   # цей контейнер лежить на АЗС за містом
+		pts.append(use_step(L, 0, "supply", Vector3(q[0], q[1], q[2]), q[3], "ЗАБРАТИ МЕДВАНТАЖ", 1.6))
 	L.add_step("Знайди контейнери з медвантажем", pts); L.add_step("Запусти радіовежу та виклич гелікоптер", [use_step(L, 1, "terminal", Vector3(4.6, 0, -47.5), 0, "ПЕРЕДАТИ СИГНАЛ", 4.0, func(_m): L.horde(10, "СИГНАЛ ПОЧУЛИ ВСІ. ТРИМАЙСЯ!"))])
 	for q in [["supply", -17, 15.6, 90], ["ammo", -11.6, 15.2, 0], ["supply", 13.5, -41, 40], ["med", 15.4, -37, 0], ["supply", -34, 26, 10], ["supply", 34, -30, 70], ["ammo", -4, -43, 0], ["med", 3, -43, 20], ["supply", 41, 9, 0], ["ammo", -38, 6, 40]]: L.crate(q[0], Vector3(q[1], .95 if q[0] == "ammo" and q[2] > 15 else .14 if absf(q[1]) > 9 else 0.0, q[2]), q[3])
 	L.crate("stash", Vector3(-55, .14, 32), 90)
 
 static func industrial(L: Level) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 21; L.start = Vector3(0, .1, 52); L.exit_p = Vector3(-44, 0, 40); L.dark = true
-	L.atmosphere({top=Color(.012,.018,.028), horizon=Color(.05,.065,.085), ground=Color(.01,.01,.012), cloud=Color(.05,.06,.075), glow=Color(.10,.13,.18), cover=.75, amb=Color(.34,.42,.54), ambe=1.25, fog=Color(.095,.115,.145), fogd=.017, sun=Color(.50,.62,.85), sune=1.1, sunr=Vector3(-48, -35, 0), exp=1.35, sat=.8})
+	L.atmosphere({top=Color(.012,.018,.028), horizon=Color(.05,.065,.085), ground=Color(.01,.01,.012), cloud=Color(.05,.06,.075), glow=Color(.10,.13,.18), cover=.75, amb=Color(.34,.42,.54), ambe=1.25, fog=Color(.095,.115,.145), fogd=.017, open=.40, sun=Color(.50,.62,.85), sune=1.1, sunr=Vector3(-48, -35, 0), exp=1.35, sat=.8})
 	Sfx.ambience("amb_industrial"); var rain := FX.particles({n=700, life=.8, v=[16, 20], s=[.7, 1.2], g=-12, dir=Vector3.DOWN, spread=2, once=false, exp=0.0, stretch=true, size=Vector2(.012, .42), box=Vector3(16, 1, 16), mat=FX.pmat("spark", Color(.55,.65,.8,.32))}); rain.name = "Rain"; rain.set_script(load("res://world/follow.gd")); rain.offset = Vector3(0, 10, 0); L.add_child(rain); rain.emitting = true
 	L.box(Vector3(0, -.5, 0), Vector3(124, 1, 124), "concrete", .22, true, 8); for x in [-24, 24]: L.box(Vector3(x, .01, 0), Vector3(9, .02, 110), "asphalt", .22, false, 8)
 	L.put("warehouse", Vector3(0, 0, 18), 0, "tri"); L.put("warehouse", Vector3(0, 0, -30), 0, "tri")
@@ -69,13 +75,17 @@ static func industrial(L: Level) -> void:
 	L.put("truck", Vector3(24, 0, 20), 178, "convex"); L.put("truck", Vector3(-25, 0, -48), 20, "convex"); L.put("watchtower", Vector3(-50, 0, 52), 0, "none"); L.put("watchtower", Vector3(50, 0, -50), 0, "none"); L.put("bunker", Vector3(48, 0, 8), 90)
 	for q in [[25, -2, 5], [-23, 4, 170], [28, 44, 90]]: car(L, q[0], q[1], q[2], r, true)
 	litter(L, r, 40, Rect2(-54, -54, 108, 108), [["barrel", "none"], ["pallet", "none"], ["rubble_b", "none"], ["trash", "none"], ["barrel", "none"]]); L.fire(Vector3(-20, .5, 20), .6); L.fire(Vector3(30, .5, -34), .6)
-	for i in 38: L.put("fence", Vector3(-56 + i * 3, 0, -58), 0, "none"); L.put("fence", Vector3(-56 + i * 3, 0, 58), 0, "none"); L.put("fence", Vector3(-58, 0, -56 + i * 3), 90, "none"); L.put("fence", Vector3(58, 0, -56 + i * 3), 90, "none")
+	for i in 38:
+		if L.open and absf(-56 + i * 3) < 7: continue   # чотири в'їзди на завод
+		var fk := "box" if L.open else "none"; L.put("fence", Vector3(-56 + i * 3, 0, -58), 0, fk); L.put("fence", Vector3(-56 + i * 3, 0, 58), 0, fk); L.put("fence", Vector3(-58, 0, -56 + i * 3), 90, fk); L.put("fence", Vector3(58, 0, -56 + i * 3), 90, fk)
 	border(L, 57.5); skyline(L, r, 86, ["warehouse", "silo", "bld_office", "silo"], 22)
 	for q in [[-10, 44, 0], [28, 30, 180], [-28, -6, 0], [28, -16, 180], [-28, 40, 0], [10, -46, 0], [-28, -30, 0]]: L.put("streetlight", Vector3(q[0], 0, q[1]), q[2], "none"); L.lamp(Vector3(q[0], 7.1, q[1]) + Basis(Vector3.UP, deg_to_rad(q[2])) * Vector3(0, 0, -1.9), Color(1, .74, .42), 20, 24, r.randf() < .3, q[0] == -10, Vector3.DOWN)
 	for z in [24, 12, -24, -36]: L.lamp(Vector3(0, 5.6, z), Color(.80, .92, 1), 12, 15, z == 12 or z == -36, z == 12, Vector3.DOWN)
 	L.lamp(Vector3(-44, 4, 40), Color(1, .25, .15), 2, 14, true)
 	for q in [[-50, 0], [50, 20], [50, -34], [-46, -44], [0, -52], [44, 50], [-50, 28], [-22, 50], [30, 0], [-28, -20], [10, 2], [-10, -8]]: L.spawns.append(Vector3(q[0], .2, q[1]))
-	var gp := []; for q in [[5.5, 19, 90], [-30, -26, 0], [44, -12, 180]]: gp.append(use_step(L, 0, "generator", Vector3(q[0], 0, q[1]), q[2], "ЗАПУСТИТИ ГЕНЕРАТОР", 3.0, func(me): var a := AudioStreamPlayer3D.new(); a.stream = Sfx.looped("generator"); a.unit_size = 5; a.max_distance = 35; a.bus = "SFX"; me.add_child(a); a.play(); L.noise(me.global_position, 45); L.heat = minf(1, L.heat + .3); L.lamp(me.position + Vector3.UP * 2.4, Color(.4, 1, .5), -1.6, 8)))
+	var gp := []; for q in [[5.5, 19, 90], [-30, -26, 0], [44, -12, 180]]:
+		if L.open and q[0] == 44: continue   # третій генератор — на підстанції
+		gp.append(use_step(L, 0, "generator", Vector3(q[0], 0, q[1]), q[2], "ЗАПУСТИТИ ГЕНЕРАТОР", 3.0, func(me): var a := AudioStreamPlayer3D.new(); a.stream = Sfx.looped("generator"); a.unit_size = 5; a.max_distance = 35; a.bus = "SFX"; me.add_child(a); a.play(); L.noise(me.global_position, 45); L.heat = minf(1, L.heat + .3); L.lamp(me.position + Vector3.UP * 2.4, Color(.4, 1, .5), -1.6, 8)))
 	L.add_step("Запусти генератори", gp); var pump := Node3D.new(); pump.position = Vector3(0, 0, -30); L.add_child(pump); L.add_step("Утримуй цех, поки качається паливо", [pump], "hold", 60.0); L.sm["on1"] = func(): L.horde(16, "ПАЛИВО ПІШЛО. УТРИМУЙ ЦЕХ!")
 	for q in [["supply", 7, 27, 90], ["ammo", 3, 10, 0], ["med", -7.6, 26, 0], ["supply", -7.4, -22, 90], ["ammo", 7, -28, 0], ["supply", 42, 2, 0], ["med", 38, 22, 0], ["supply", -48, -30, 40], ["supply", 30, 50, 0], ["ammo", -30, 44, 0]]: L.crate(q[0], Vector3(q[1], 0, q[2]), q[3])
 	L.crate("stash", Vector3(52, 0, -52.5), 0)
@@ -116,14 +126,26 @@ static func metro(L: Level) -> void:
 	L.put("bunker", Vector3(0, -.2, -74.5), 0, "none"); L.crate("med", Vector3(-2, 0, 28)); L.crate("supply", Vector3(3, 0, -10), 20); L.crate("med", Vector3(2, 0, -49)); L.crate("stash", Vector3(-10, -.9, 50.5), 0)
 	L.wall(Vector3(-12.6, -.9, 54), Vector3(12.6, -.9, 54), 6.2, "tiles", [], .4)
 
+## Фасад бункера в скелі: назовні гори й ліс, усередині — стара лабораторія.
+static func lab_gate(L: Level) -> void:
+	L.box(Vector3(0, -.5, 51), Vector3(48, 1, 9), "concrete", .3, true, 8); L.wall(Vector3(-25, 0, 47), Vector3(25, 0, 47), 11.5, "concrete", [[25.0, 3.4, 3.2]], 1.2, .3); L.box(Vector3(0, 3.9, 48.2), Vector3(7, .5, 3), "metal_dark", .5); for s in [-1, 1]: L.box(Vector3(s * 3.1, 1.9, 48.2), Vector3(1.2, 3.8, 3), "panel", .5); L.box(Vector3(s * 12, 5.5, 47.9), Vector3(1.4, 11, 1.4), "concrete", .4); L.lamp(Vector3(s * 2.2, 3.4, 50.2), Color(1, .25, .15), -3, 9, true)
+	L.box(Vector3(0, 11.6, 46), Vector3(50, .4, 4), "concrete", .3); L.lamp(Vector3(0, 6.5, 50.5), Color(.85, .93, 1), 8, 20, false, false, Vector3(0, -1, .5))
+	for q in [[-7, 54, 10], [7, 55, -12]]: L.put("sandbags", Vector3(q[0], 0, q[1]), q[2])
+	for q in [[-15, 53, 80], [13, 51.5, 20]]: L.put("truck" if q[0] < 0 else "tent", Vector3(q[0], 0, q[1]), q[2], "convex" if q[0] < 0 else "none")
+	L.sm["indoor"] = func(p: Vector3) -> float: return smoothstep(49.0, 44.0, p.z) if absf(p.x) < 24 and p.y < 8 else 0.0
+	L.start = Vector3(-3.5, .1, 196); L.exit_p = Vector3(16, 0, 57); L.exit_kind = "heli"
+	L.atmosphere({top=Color(.16,.21,.27), horizon=Color(.52,.57,.60), ground=Color(.12,.13,.13), cloud=Color(.42,.45,.48), glow=Color(.85,.85,.80), cover=.78, amb=Color(.50,.58,.66), ambe=1.15, fog=Color(.48,.54,.58), fogd=.012, open=.32, sun=Color(.93,.93,.90), sune=1.4, sunr=Vector3(-34, 152, 0), exp=1.08, sat=.86})
+	L.sm["out"] = [L.env.ambient_light_color, L.env.ambient_light_energy, L.env.fog_light_color, L.env.fog_density, L.env.tonemap_exposure, L.sun.light_energy]; L.sm["in"] = [Color(.42,.52,.60), .70 * (1.0 if not Cfg.mobile_renderer() else 1.6), Color(.05,.07,.08), .012, 1.25, 0.0]
 static func lab(L: Level) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 44; L.start = Vector3(0, .1, 42); L.exit_p = Vector3(0, 0, 42); L.exit_kind = "door"; L.dark = false
-	L.atmosphere({amb=Color(.42,.52,.60), ambe=.70, fog=Color(.05,.07,.08), fogd=.014, exp=1.25, sat=.85, vol=.008}); Sfx.ambience("amb_lab", -3); L.air(Vector3(16, 2, 36), Color(.8,.9,1,.25), 50, [.01, .03])
+	if not L.open: L.atmosphere({amb=Color(.42,.52,.60), ambe=.70, fog=Color(.05,.07,.08), fogd=.014, exp=1.25, sat=.85, vol=.008})
+	Sfx.ambience("amb_forest" if L.open else "amb_lab", -3); L.air(Vector3(16, 2, 36), Color(.8,.9,1,.25), 50, [.01, .03])
+	if L.open: lab_gate(L)
 	var H := 3.6; L.box(Vector3(0, -.5, 0), Vector3(40, 1, 92), "labfloor", .4, true, 8); L.box(Vector3(0, H + .15, 8), Vector3(40, .3, 76), "labwall", .3, false, 4)
 	var dz := [36.0 - 28, 36.0 - 12, 36.0 + 4 - 0]; for s in [-1, 1]:
 		L.wall(Vector3(s * 3, 0, 46), Vector3(s * 3, 0, -30), H, "labwall", [[10.0, 2.2, 2.5], [29.0, 2.2, 2.5], [48.0, 2.2, 2.5], [67.0, 2.2, 2.5]], .25); L.wall(Vector3(s * 19, 0, 46), Vector3(s * 19, 0, -30), H, "labwall", [], .3)
 		for z in [46.0, 27.0, 8.0, -11.0, -30.0]: L.wall(Vector3(minf(s * 3, s * 19), 0, z), Vector3(maxf(s * 3, s * 19), 0, z), H, "labwall", [[5.0 if s < 0 else 11.0, 2.0, 2.5]] if z in [27.0, -11.0] else [], .25)
-	L.wall(Vector3(-3, 0, 46), Vector3(3, 0, 46), H, "metal_dark", [], .3); L.wall(Vector3(-3, 0, -30), Vector3(3, 0, -30), H, "labwall", [[3.0, 3.0, 2.8]], .3)
+	L.wall(Vector3(-3, 0, 46), Vector3(3, 0, 46), H, "metal_dark", [[3.0, 2.4, 2.6]] if L.open else [], .3); L.wall(Vector3(-3, 0, -30), Vector3(3, 0, -30), H, "labwall", [[3.0, 3.0, 2.8]], .3)
 	# кімнати
 	for q in [[-15, 40, 0], [-9, 42, 90], [15, 12, 0], [9, 4 + 8, 0], [-15, -20, 0]]: L.put("desk", Vector3(q[0], 0, q[1]), q[2])
 	for q in [[-18, 34], [-18, 31.5], [18, 38], [18, 35.4], [-18, 0], [18, -16], [18, -19]]: L.put("shelf", Vector3(q[0], 0, q[1]), 90)
@@ -155,7 +177,7 @@ static func lab(L: Level) -> void:
 
 static func epicenter(L: Level) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 55; L.start = Vector3(0, .1, 54); L.exit_p = Vector3(0, 0, 44); L.dark = true
-	L.atmosphere({top=Color(.05,.012,.012), horizon=Color(.42,.12,.05), ground=Color(.05,.015,.01), cloud=Color(.20,.055,.035), glow=Color(1,.30,.08), cover=.7, amb=Color(.58,.42,.38), ambe=1.0, fog=Color(.24,.075,.04), fogd=.015, sun=Color(1,.42,.22), sune=1.3, sunr=Vector3(-24, 25, 0), exp=1.2, sat=.95})
+	L.atmosphere({top=Color(.05,.012,.012), horizon=Color(.42,.12,.05), ground=Color(.05,.015,.01), cloud=Color(.20,.055,.035), glow=Color(1,.30,.08), cover=.7, amb=Color(.58,.42,.38), ambe=1.0, fog=Color(.24,.075,.04), fogd=.015, open=.42, sun=Color(1,.42,.22), sune=1.3, sunr=Vector3(-24, 25, 0), exp=1.2, sat=.95})
 	Sfx.ambience("amb_epicenter", -1); L.air(Vector3(26, 9, 26), Color(1, .38, .10), 130, [.02, .06], .25, [.3, 1.4])
 	L.box(Vector3(0, -.5, 0), Vector3(124, 1, 124), "dirt", .22, true, 8); L.box(Vector3(0, .01, 30), Vector3(10, .02, 60), "asphalt", .22, false, 8)
 	for q in [["ruin", -20, 38, 90], ["ruin", 20, 36, -90], ["ruin", -34, 14, 40], ["ruin", 36, 10, -30], ["ruin", -36, -26, 120], ["ruin", 38, -24, 200], ["ruin", 0, -50, 180]]: L.put(q[0], Vector3(q[1], 0, q[2]), q[3], "tri")

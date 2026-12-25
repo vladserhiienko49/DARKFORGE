@@ -1,27 +1,33 @@
 class_name World extends Node3D
 ## Конструктор рівня: батчинг об'єктів у MultiMesh, стіни/підлоги з UV у метрах, світло, навігація.
-var batch := {}            ## [prop, tint, cell] -> [Transform3D]
+var batch := {}            ## [prop, tint, центр клітини] -> [Transform3D]
 var tiles := {}            ## [mat, cell] -> SurfaceTool
-var statics: StaticBody3D
+var bodies := {}           ## клітина -> StaticBody3D
+var geo: Node3D            ## корінь статичної геометрії
+var bounds := Rect2(-66, -76, 132, 142)   ## зона навігації (xz)
+var nav_todo: Array = []; var nav_busy := 0; var nav_geo: NavigationMeshSourceGeometryData3D; var nav_done := 0
 var lamps: Array = []
 var env: Environment
 var sun: DirectionalLight3D
-var nav: NavigationRegion3D
 var dark := false
 var flick := 0.0
 var power := true
 const CELL := 20.0
+const FAR_FIR := [42.0, 62.0, 85.0]
+const NT := 44.0           ## розмір плитки навігації
 
 func _init() -> void:
-	nav = NavigationRegion3D.new(); statics = StaticBody3D.new(); statics.collision_layer = 1; statics.collision_mask = 0; nav.add_child(statics); add_child(nav)
+	geo = Node3D.new(); add_child(geo)
 func xf(p: Vector3, ry := 0.0, s := 1.0, tilt := Vector3.ZERO) -> Transform3D: return Transform3D(Basis.from_euler(Vector3(deg_to_rad(tilt.x), deg_to_rad(ry), deg_to_rad(tilt.z))) * Basis.from_scale(Vector3.ONE * s), p)
 ## Статичний об'єкт. kind: box | tri | convex | none
 func put(n: String, p: Vector3, ry := 0.0, kind := "box", tint := Color(0, 0, 0, 0), s := 1.0, tilt := Vector3.ZERO) -> void:
-	var x := xf(p, ry, s, tilt); var k := [n, tint, Vector2i(floori(p.x / CELL), floori(p.z / CELL))]
+	var x := xf(p, ry, s, tilt); var cs := 40.0 if maxf(absf(p.x), absf(p.z)) > 70 and not n.begins_with("fir") else CELL; var k := [n, tint, Vector2((floorf(p.x / cs) + .5) * cs, (floorf(p.z / cs) + .5) * cs)]
 	if not batch.has(k): batch[k] = []
 	batch[k].append(x)
 	if kind != "none": for q in Mat.shape(n, kind): _col(q[0], x * q[1])
-func _col(s: Shape3D, x: Transform3D) -> void: var c := CollisionShape3D.new(); c.shape = s; c.transform = x; statics.add_child(c)
+func _col(s: Shape3D, x: Transform3D) -> void: 
+	var k := Vector2i(floori(x.origin.x / 40), floori(x.origin.z / 40)); if not bodies.has(k): var b := StaticBody3D.new(); b.collision_layer = 1; b.collision_mask = 0; geo.add_child(b); bodies[k] = b
+	var c := CollisionShape3D.new(); c.shape = s; c.transform = x; bodies[k].add_child(c)
 func blocker(c: Vector3, s: Vector3) -> void: var b := BoxShape3D.new(); b.size = s; _col(b, Transform3D(Basis(), c))
 ## Коробка з правильними UV; ріжеться на плитки, щоб мобільний рендер не впирався у ліміт світел на меш.
 func box(c: Vector3, s: Vector3, m: String, uv := .4, solid := true, faces := 63) -> void:
@@ -72,25 +78,42 @@ func atmosphere(o: Dictionary) -> void:
 	env.glow_enabled = q > 0; env.glow_intensity = .55; env.glow_bloom = .04; env.glow_hdr_threshold = 1.05; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT if false else Environment.GLOW_BLEND_MODE_ADDITIVE
 	env.ssao_enabled = fp and q > 0; env.ssao_radius = .9; env.ssao_intensity = 2.2; env.adjustment_enabled = true; env.adjustment_contrast = 1.08; env.adjustment_saturation = o.get("sat", .88)
 	if fp and q == 2: env.volumetric_fog_enabled = true; env.volumetric_fog_density = o.get("vol", .018); env.volumetric_fog_albedo = o.fog.lightened(.4); env.volumetric_fog_length = 55; env.fog_density *= .6
+	if get("open") == true: env.fog_density *= o.get("open", 1.0); env.fog_sky_affect = .12; env.fog_aerial_perspective = .55
 	if o.has("sun"): sun = DirectionalLight3D.new(); sun.light_color = o.sun; sun.light_energy = o.get("sune", 1.0); sun.rotation_degrees = o.get("sunr", Vector3(-28, 40, 0)); sun.shadow_enabled = Cfg.d.shadows > 0; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if q > 0 else DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = maxf(Cfg.shadow_dist(), 10); sun.shadow_blur = 1.4; sun.light_angular_distance = .5 if q == 2 else 0.0; add_child(sun)
 ## Фінал: батчі -> MultiMesh, плитки -> меші, навігація -> bake.
-func finalize(agent := .42) -> void:
-	var vd := Cfg.view_dist()
+func finalize() -> void:
+	var vd := Cfg.view_dist(); var fr: float = FAR_FIR[Cfg.d.quality] * Cfg.d.view
 	for k in batch:
-		for p in Mat.prop(k[0], k[1]):
-			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = p[0]; mm.instance_count = batch[k].size(); var o := Vector3((k[2].x + .5) * CELL, 0, (k[2].y + .5) * CELL)
+		var n: String = k[0]; var o := Vector3(k[2].x, batch[k][0].origin.y, k[2].y)
+		for p in Mat.prop("fir_far" if n == "fir_farx" else n, k[1]):
+			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = p[0]; mm.instance_count = batch[k].size()
 			for i in mm.instance_count: var t: Transform3D = batch[k][i] * p[1]; t.origin -= o; mm.set_instance_transform(i, t)
-			var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.position = o; var big: float = p[0].get_aabb().size.length(); mi.visibility_range_end = (vd * (1.0 if big > 6 else .7 if big > 2 else .42)) if big < 12 else 0.0; if big < 1.0 or (big > 25 and Cfg.d.quality == 0): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.position = o; var big: float = p[0].get_aabb().size.length(); mi.visibility_range_end = (vd * (1.0 if big > 6 else .7 if big > 2 else .42)) if big < 12 else 0.0
+			if n == "fir_far" or n == "fir_farx": mi.visibility_range_begin = fr if n == "fir_far" else 0.0; mi.visibility_range_end = 0.0; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif n.begins_with("fir"): mi.visibility_range_end = fr
+			elif n == "grass": mi.visibility_range_end = [24.0, 40.0, 58.0][Cfg.d.quality]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif n in ["house", "cabin", "gasstation", "stall", "tent"]: mi.visibility_range_end = maxf(vd * 2.2, 150)
+			if big < 1.0 or (big > 25 and Cfg.d.quality == 0): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
 	for k in tiles: var mi := MeshInstance3D.new(); mi.mesh = tiles[k].commit(); add_child(mi)
-	batch.clear(); tiles.clear(); var nm := NavigationMesh.new(); nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS; nm.geometry_collision_mask = 1; nm.cell_size = .25; nm.cell_height = .1; nm.agent_radius = .5; nm.agent_height = 1.8; nm.agent_max_climb = .5; nm.agent_max_slope = 42; nm.region_min_size = 6; nav.navigation_mesh = nm
-func bake() -> void:
-	nav.bake_navigation_mesh(true); await nav.bake_finished
-	for i in 600:
+	batch.clear(); tiles.clear()
+func _nm() -> NavigationMesh: var nm := NavigationMesh.new(); nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS; nm.geometry_collision_mask = 1; nm.cell_size = .25; nm.cell_height = .1; nm.agent_radius = .5; nm.agent_height = 1.8; nm.agent_max_climb = .5; nm.agent_max_slope = 42; nm.region_min_size = 6; return nm
+## Навігація плитками: спершу все поблизу старту, решта світу допікається у фоні під час гри.
+func bake(at := Vector3.ZERO, first := 75.0) -> void:
+	nav_geo = NavigationMeshSourceGeometryData3D.new(); NavigationServer3D.parse_source_geometry_data(_nm(), nav_geo, geo); var nx := ceili(bounds.size.x / NT); var nz := ceili(bounds.size.y / NT)
+	for i in nx: for j in nz: nav_todo.append(Vector2(bounds.position.x + i * NT, bounds.position.y + j * NT))
+	nav_todo.sort_custom(func(a, b): return (a + Vector2.ONE * NT * .5).distance_to(Vector2(at.x, at.z)) < (b + Vector2.ONE * NT * .5).distance_to(Vector2(at.x, at.z))); var need := nav_todo.filter(func(a): return (a + Vector2.ONE * NT * .5).distance_to(Vector2(at.x, at.z)) < first + NT * .5).size()
+	while nav_done < need: _nav_step(4); await get_tree().process_frame
+	for i in 90:
 		await get_tree().physics_frame
-		if nav_ready(): return
-		if i % 30 == 29: nav.enabled = false; nav.enabled = true
-func nav_ready() -> bool: return NavigationServer3D.region_get_bounds(nav.get_rid()).size.length() > 1
+		if NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at).distance_to(at) < 3: break
+func _nav_step(par: int) -> void:
+	while nav_busy < par and not nav_todo.is_empty():
+		var q: Vector2 = nav_todo.pop_front(); var nm := _nm(); nm.border_size = 1.25; nm.filter_baking_aabb = AABB(Vector3(q.x - 1.25, -12, q.y - 1.25), Vector3(NT + 2.5, 70, NT + 2.5)); nav_busy += 1
+		NavigationServer3D.bake_from_source_geometry_data_async(nm, nav_geo, _nav_ok.bind(nm))
+func _nav_ok(nm: NavigationMesh) -> void:
+	nav_busy -= 1; nav_done += 1
+	if nm.get_polygon_count() > 0 and is_inside_tree(): var r := NavigationRegion3D.new(); r.navigation_mesh = nm; add_child(r)
 func nav_near(p: Vector3) -> Vector3: return NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, p)
 func update_lamps(dt: float) -> void:
 	flick += dt

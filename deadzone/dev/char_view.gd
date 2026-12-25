@@ -16,6 +16,6 @@ func _initialize():
 		var ap = n.find_children("*","AnimationPlayer")[0]
 		if p[1] != "rest": ap.play(p[1]); ap.seek(float(p[2]), true); ap.speed_scale = 0
 	var c = Camera3D.new(); w.add_child(c); c.fov = 30; var d = max(maxh/ .5, x / 1.0) * 1.05; c.position = Vector3(x/2, maxh*.62, d); c.look_at(Vector3(x/2, maxh*.47, 0))
-	if face: c.position = Vector3(x/2, maxh*.9, maxh*1.5+.2); c.look_at(Vector3(x/2, maxh*.83,0))
+	if face: c.fov = 20; c.position = Vector3(x/2, maxh*.9, 7.0); c.look_at(Vector3(x/2, maxh*.83,0))
 	for i in 6: await process_frame
 	root.get_texture().get_image().save_png(a[0]); quit()

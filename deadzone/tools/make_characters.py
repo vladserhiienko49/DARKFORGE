@@ -25,6 +25,17 @@ for i, (n, sh, pn, v) in enumerate((('assault', (.24, .25, .18), (.24, .25, .18)
     C['ally_' + n] = dict(SOL, seed=20 + i, cloth=dict(shirt=sh, pants=pn, boots=(.09, .08, .06), sleeve=2., leg=2.05, tear=0, dirt=.35, camo=1, vest=v), role=n)
 C['ally_medic']['m'] = {'african-male-young': 1, U + 'averagemuscle-averageweight': 1}; C['ally_medic']['skin'] = ((.33, .21, .15), (.27, .16, .11)); C['ally_engineer']['m'] = {'asian-male-young': 1, U + 'maxmuscle-averageweight': 1}
 
+CIV = dict(SOL, set='npc')
+C['ally_assault']['set'] = 'npc'
+F_ = {'caucasian-female-young': 1, 'universal-female-young-averagemuscle-averageweight': 1}; OLD = {'caucasian-male-old': .75, 'caucasian-male-young': .25, 'universal-male-old-averagemuscle-averageweight': .7, 'universal-male-old-averagemuscle-maxweight': .3}
+C['survivor_m'] = dict(CIV, seed=31, role='civ', hair=(.12, .09, .06), cloth=dict(shirt=(.27, .22, .15), pants=(.13, .15, .19), boots=(.10, .08, .06), sleeve=1.95, leg=2.0, tear=0, dirt=.7, plaid=0, vest=(.16, .17, .13)), civ=dict(hat='beanie', hatc=(.16, .17, .20), pack=(.20, .22, .15), scarf=(.30, .12, .09)))
+C['survivor_f'] = dict(CIV, seed=32, m=F_, role='civ', skin=((.70, .52, .43), (.62, .43, .35)), hair=(.16, .08, .04), cloth=dict(shirt=(.17, .25, .26), pants=(.20, .18, .15), boots=(.11, .08, .06), sleeve=1.95, leg=2.0, tear=0, dirt=.55, vest=(.2, .18, .14)), civ=dict(hat='hair', hatc=(.15, .075, .04), pack=(.28, .18, .10), scarf=(.42, .38, .30)))
+C['trader'] = dict(CIV, seed=33, m=OLD, role='civ', skin=((.62, .44, .35), (.52, .34, .27)), hair=(.42, .40, .38), cloth=dict(shirt=(.36, .28, .17), pants=(.15, .15, .13), boots=(.08, .06, .05), sleeve=1.95, leg=2.0, tear=0, dirt=.6, vest=(.30, .20, .11)), civ=dict(hat='cap', hatc=(.13, .15, .12), pack=(.24, .20, .13), scarf=(.20, .21, .23), vest=1, beard=(.40, .38, .36)))
+C['doctor'] = dict(CIV, seed=34, m={'asian-female-young': .6, 'caucasian-female-young': .4, 'universal-female-young-averagemuscle-minweight': 1}, role='civ', skin=((.72, .55, .45), (.64, .46, .37)), hair=(.05, .04, .04), cloth=dict(shirt=(.62, .63, .60), pants=(.36, .38, .38), boots=(.09, .08, .08), sleeve=1.95, leg=2.0, tear=0, dirt=.45, vest=(.62, .63, .60)), civ=dict(hat='hair', hatc=(.045, .035, .035), pack=None, scarf=(.60, .61, .58)))
+C['bandit_a'] = dict(CIV, seed=35, role='civ', cloth=dict(shirt=(.10, .10, .10), pants=(.20, .19, .15), boots=(.06, .05, .05), sleeve=1.95, leg=2.0, tear=0, dirt=.8, vest=(.17, .11, .07)), civ=dict(hat='hood', hatc=(.09, .09, .09), pack=None, scarf=(.10, .09, .09), vest=1, mask=1))
+C['bandit_b'] = dict(CIV, seed=36, role='civ', m={**MALE, U + 'maxmuscle-averageweight': .6, U + 'maxmuscle-maxweight': .4}, cloth=dict(shirt=(.32, .08, .06), pants=(.12, .12, .13), boots=(.07, .06, .05), sleeve=.9, leg=2.0, tear=0, dirt=.8, vest=(.12, .12, .12)), civ=dict(hat='beanie', hatc=(.05, .05, .05), pack=(.13, .12, .10), scarf=(.42, .09, .07), vest=1, wrap=1))
+C['wolf'] = dict(CIV, seed=37, role='civ', cloth=dict(shirt=(.33, .32, .27), pants=(.23, .23, .19), boots=(.09, .08, .06), sleeve=1.95, leg=2.0, tear=0, dirt=.5, camo=1, vest=(.21, .22, .16)), civ=dict(hat='cap', hatc=(.26, .26, .20), pack=(.22, .23, .16), scarf=(.14, .17, .13), vest=1, wrap=1))
+
 C['arms'] = dict(C['ally_assault'], arms=1)
 BASE = Base(); 
 def cone(c, d, L, r, seg=7, rings=5, bend=.25, up=(0, 0, -1)):
@@ -96,7 +107,7 @@ def make(name):
         B = np.clip(B, 0, 1) * (g != 1) * (g != 2); col = col * (1 - B[:, None] * .92) + np.array([.17, .012, .010]) * (B * .92)[:, None]; rough = rough * (1 - B) + .25 * B
         dirt = smooth(1.4, 2.6, lT) * .6 + .3 * smooth(.5, .7, no.fbm(P + 60, 12, 3)); col = col * (1 - .6 * dirt[:, None])
     else:
-        red = np.exp(-(np.linalg.norm((P - mouth) * [1, 1.6, 1], axis=1) / .024) ** 2); col = col * (1 - red[:, None] * np.array([.12, .38, .32])); st = hd * smooth(-.07, -.03, -(P[:, 1] - mouth[1] - .02)) * smooth(-.02, .05, P[:, 2] - J[I['Head'], 2]); col = col * (1 - .32 * st * (fine > .47))[:, None]
+        red = np.exp(-(np.linalg.norm((P - mouth) * [1, 1.6, 1], axis=1) / .024) ** 2); col = col * (1 - red[:, None] * np.array([.12, .38, .32])); st = hd * smooth(-.07, -.03, -(P[:, 1] - mouth[1] - .02)) * smooth(-.02, .05, P[:, 2] - J[I['Head'], 2]); col = col * (1 - ((.32 * st * (fine > .47)) if not c.get('civ') else (.0 if any('female' in q for q in c['m']) else .30) * st * (.6 + .4 * smooth(.35, .65, fine))))[:, None]
         col = np.where((aT > 1.93)[:, None], np.array([.07, .07, .065]) * (.7 + .6 * m2)[:, None], col); rough = np.where(aT > 1.93, .85, rough)
     scalp = hd * smooth(.02, .05, P[:, 1] - eyeL[1] - .025 * smooth(-.02, .06, P[:, 2]) ) * smooth(.0, .02, .055 - (P[:, 2] - eyeL[2] + .06)) * (g == 0)
     if name not in ('stalker', 'titan', 'subject_x', 'brute', 'runner'):
@@ -193,29 +204,57 @@ def make(name):
             for k in range(3): d = norm(np.array([x, .9, 0])); add('bone', cone(q + [x * .02 * k, 0, (k - 1) * .06], d, .09, .013), 'Shoulder' + s, (.22, .20, .18))
     if c.get('solid') and not c.get('arms'):
         v = np.array(cl['vest']); r = c['role']; ch, sp = J[I['Chest']], J[I['Spine']]; fz = lambda y, x=0: surf(np.array([x, y, ch[2]]), (0, 0, 1))[2]; bz = lambda y, x=0: surf(np.array([x, y, ch[2]]), (0, 0, -1))[2]; top = J[I['Neck'], 1]
-        # бронежилет: товста оболонка торса
-        tv2 = tv; sel = (np.abs(Y[CF].mean(1)[:, 0]) < .172) & (Y[CF].mean(1)[:, 1] < top - .035) & (Y[CF].mean(1)[:, 1] > waist + .035) & (arm[tF].mean(1) < .55); vf = CF[sel]; ids = np.unique(vf); rr = np.full(len(Y), -1); rr[ids] = np.arange(len(ids)); VV = Y[ids] + Nt[ids] * .026; f3 = rr[vf]
-        import collections; e = collections.Counter(tuple(sorted((t[i], t[(i + 1) % 3]))) for t in f3 for i in range(3)); rim = [(t[i], t[(i + 1) % 3]) for t in f3 for i in range(3) if e[tuple(sorted((t[i], t[(i + 1) % 3])))] == 1]; base = len(VV); VV = np.concatenate([VV, Y[ids] - Nt[ids] * .004]); f3 = np.concatenate([f3, np.array([[b_, a_, a_ + base] for a_, b_ in rim]), np.array([[b_, a_ + base, b_ + base] for a_, b_ in rim])])
-        ex['gear'].append((VV, f3, W[tv][ids].repeat(1, 0) if False else np.concatenate([W[tv][ids]] * 2), v))
-        y0 = waist + .10
-        for k in (-1, 0, 1): add('gear', rbox((k * .078, y0, fz(y0, k * .07) + .062), (.070, .125, .042)), 'Spine', v * .85); add('gear', rbox((k * .078, y0 + .055, fz(y0, k * .07) + .066), (.074, .03, .046)), 'Spine', v * .7)
-        add('gear', rbox((0, top - .145, fz(top - .14) + .038), (.25, .19, .022)), 'Chest', v * .95); add('gear', rbox((.085, top - .09, fz(top - .09, .08) + .055), (.05, .10, .03)), 'Chest', (.05, .05, .05)); add('gear', cone((.10, top - .05, fz(top - .09, .08) + .055), (0, 1, 0), .16, .004, 5, 3, 0), 'Chest', (.03, .03, .03))
-        bw = {'assault': (.27, .30, .12), 'sniper': (.24, .24, .08), 'medic': (.30, .36, .16), 'engineer': (.32, .38, .18)}[r]; add('gear', rbox((0, top - .20, bz(top - .2) - .035 - bw[2] / 2), bw), 'Chest', v * 1.1); add('gear', rbox((0, top - .24, bz(top - .2) - .045 - bw[2]), (bw[0] * .7, bw[1] * .4, .05)), 'Chest', v * .9)
-        if r == 'medic':
-            for z in (bz(top - .2) - .075 - bw[2], fz(top - .14) + .052): add('gear', rbox((0, top - .16, z), (.10, .032, .008)), 'Chest', (.75, .04, .03)); add('gear', rbox((0, top - .16, z), (.032, .10, .008)), 'Chest', (.75, .04, .03))
-        if r == 'engineer':
-            add('gear', cone((.13, top - .36, bz(top - .2) - .14), (0, 1, 0), .5, .016, 8, 3, 0), 'Chest', (.45, .22, .05)); add('gear', rbox((-.16, top - .25, bz(top - .2) - .1), (.05, .22, .05)), 'Chest', (.10, .10, .11))
-        for s, x in (('L', 1), ('R', -1)):
-            kn = J[I['LowerLeg' + s]]; q = surf(kn, (0, 0, 1)); add('gear', rbox(q + [0, 0, .028], (.105, .14, .035)), 'LowerLeg' + s, v * .8); add('gear', rbox(J[I['UpperLeg' + s]] + [x * .115, -.16, 0], (.045, .15, .11)), 'UpperLeg' + s, v * .9)
-            q = surf(J[I['LowerArm' + s]], (x * .5, .2, -.8)); add('gear', rbox(q, (.075, .08, .06)), 'LowerArm' + s, v * .8)
+        civ = c.get('civ')
+        if not civ or civ.get('vest'):
+            tv2 = tv; sel = (np.abs(Y[CF].mean(1)[:, 0]) < .172) & (Y[CF].mean(1)[:, 1] < top - .035) & (Y[CF].mean(1)[:, 1] > waist + .035) & (arm[tF].mean(1) < .55); vf = CF[sel]; ids = np.unique(vf); rr = np.full(len(Y), -1); rr[ids] = np.arange(len(ids)); VV = Y[ids] + Nt[ids] * .026; f3 = rr[vf]
+            import collections; e = collections.Counter(tuple(sorted((t[i], t[(i + 1) % 3]))) for t in f3 for i in range(3)); rim = [(t[i], t[(i + 1) % 3]) for t in f3 for i in range(3) if e[tuple(sorted((t[i], t[(i + 1) % 3])))] == 1]; base = len(VV); VV = np.concatenate([VV, Y[ids] - Nt[ids] * .004]); f3 = np.concatenate([f3, np.array([[b_, a_, a_ + base] for a_, b_ in rim]), np.array([[b_, a_ + base, b_ + base] for a_, b_ in rim])])
+            ex['gear'].append((VV, f3, W[tv][ids].repeat(1, 0) if False else np.concatenate([W[tv][ids]] * 2), v))
+            y0 = waist + .10
+            for k in (-1, 0, 1): add('gear', rbox((k * .078, y0, fz(y0, k * .07) + .062), (.070, .125, .042)), 'Spine', v * .85); add('gear', rbox((k * .078, y0 + .055, fz(y0, k * .07) + .066), (.074, .03, .046)), 'Spine', v * .7)
+            add('gear', rbox((0, top - .145, fz(top - .14) + .038), (.25, .19, .022)), 'Chest', v * .95); add('gear', rbox((.085, top - .09, fz(top - .09, .08) + .055), (.05, .10, .03)), 'Chest', (.05, .05, .05)); add('gear', cone((.10, top - .05, fz(top - .09, .08) + .055), (0, 1, 0), .16, .004, 5, 3, 0), 'Chest', (.03, .03, .03))
+            bw = {'assault': (.27, .30, .12), 'sniper': (.24, .24, .08), 'medic': (.30, .36, .16), 'engineer': (.32, .38, .18)}.get(r); bw and add('gear', rbox((0, top - .20, bz(top - .2) - .035 - bw[2] / 2), bw), 'Chest', v * 1.1); bw and add('gear', rbox((0, top - .24, bz(top - .2) - .045 - bw[2]), (bw[0] * .7, bw[1] * .4, .05)), 'Chest', v * .9)
+            if r == 'medic':
+                for z in (bz(top - .2) - .075 - bw[2], fz(top - .14) + .052): add('gear', rbox((0, top - .16, z), (.10, .032, .008)), 'Chest', (.75, .04, .03)); add('gear', rbox((0, top - .16, z), (.032, .10, .008)), 'Chest', (.75, .04, .03))
+            if r == 'engineer':
+                add('gear', cone((.13, top - .36, bz(top - .2) - .14), (0, 1, 0), .5, .016, 8, 3, 0), 'Chest', (.45, .22, .05)); add('gear', rbox((-.16, top - .25, bz(top - .2) - .1), (.05, .22, .05)), 'Chest', (.10, .10, .11))
+            for s, x in (('L', 1), ('R', -1)):
+                kn = J[I['LowerLeg' + s]]; q = surf(kn, (0, 0, 1)); add('gear', rbox(q + [0, 0, .028], (.105, .14, .035)), 'LowerLeg' + s, v * .8); add('gear', rbox(J[I['UpperLeg' + s]] + [x * .115, -.16, 0], (.045, .15, .11)), 'UpperLeg' + s, v * .9)
+                q = surf(J[I['LowerArm' + s]], (x * .5, .2, -.8)); add('gear', rbox(q, (.075, .08, .06)), 'LowerArm' + s, v * .8)
         # шолом: купол зі скальпа
         hc = np.array([0, eyeL[1] + .045, J[I['Head'], 2] + .012]); u, w_ = np.meshgrid(np.linspace(0, 2 * np.pi, 25)[:-1], np.linspace(0, 1, 9)); hr = np.abs(V[BASE.F['body'].ravel()][(head[BASE.F['body'].ravel()] > .8) & (V[BASE.F['body'].ravel()][:, 1] > eyeL[1])][:, 0]).max(); zz = V[BASE.F['body'].ravel()][(head[BASE.F['body'].ravel()] > .8) & (V[BASE.F['body'].ravel()][:, 1] > eyeL[1] + .04)]; z0, z1 = zz[:, 2].min(), zz[:, 2].max(); hc[2] = (z0 + z1) / 2; th = w_ * np.pi / 2; low = -.055 * smooth(.2, -.4, np.cos(u - np.pi / 2)) - .03 * np.abs(np.cos(u)) ** 3
-        hv = np.stack([np.cos(u) * np.cos(th) * (hr + .022), np.sin(th) * (H - hc[1] + .02) + low * (1 - w_) * 1.1, np.sin(u) * np.cos(th) * ((z1 - z0) / 2 + .024)], -1).reshape(-1, 3) + hc; hf = [t for a_ in range(8) for b_ in range(24) for t in ([a_ * 24 + b_, (a_ + 1) * 24 + b_, a_ * 24 + (b_ + 1) % 24], [a_ * 24 + (b_ + 1) % 24, (a_ + 1) * 24 + b_, (a_ + 1) * 24 + (b_ + 1) % 24])]; k = len(hv); inner = (hv - hc) * .93 + hc; hf += [t for b_ in range(24) for t in ([b_, (b_ + 1) % 24, b_ + k], [(b_ + 1) % 24, (b_ + 1) % 24 + k, b_ + k])]; add('gear', (np.concatenate([hv, inner]), np.array(hf)), 'Head', np.array(cl['shirt']) * (.7 if r != 'sniper' else .9))
-        add('gear', rbox((0, hc[1] + .055, z1 + .028), (.05, .045, .03)), 'Head', (.05, .05, .05))
-        for x in (-1, 1): add('gear', rbox((x * (hr + .012), hc[1] - .045, hc[2] - .005), (.03, .075, .06)), 'Head', (.07, .07, .065)); add('gear', rbox((x * (hr + .024), hc[1] + .03, hc[2]), (.012, .02, .10)), 'Head', (.05, .05, .05))
-        if r in ('assault', 'engineer'): add('gear', rbox((0, hc[1] + .02 if r == 'assault' else hc[1] - .033, z1 + .022), (.15, .055, .035)), 'Head', (.04, .05, .055))
+        if civ:
+            hat = civ['hat']; tk = {'beanie': .021, 'cap': .019, 'hood': .034, 'hair': .020}[hat]; low = -.055 * smooth(.2, -.4, np.cos(u - np.pi / 2)) - .03 * np.abs(np.cos(u)) ** 3; low = low * {'beanie': .75, 'cap': .35, 'hood': 2.6, 'hair': 2.3}[hat]; hr += tk - .022; z1 += tk - .022; z0 -= tk - .022 + (.022 if hat == 'hair' else 0)
+            if hat in ('hair', 'hood'): low = low * smooth(.75, .2, np.sin(u)) + .012 * (np.sin(u) > .6)
+        hv = np.stack([np.cos(u) * np.cos(th) ** (.72 if civ else 1) * (hr + .022), np.sin(th) * (H - hc[1] + (.02 if not civ else tk)) + low * (1 - w_) * 1.1, np.sin(u) * np.cos(th) ** (.72 if civ else 1) * ((z1 - z0) / 2 + .024)], -1).reshape(-1, 3) + hc; hf = [t for a_ in range(8) for b_ in range(24) for t in ([a_ * 24 + b_, (a_ + 1) * 24 + b_, a_ * 24 + (b_ + 1) % 24], [a_ * 24 + (b_ + 1) % 24, (a_ + 1) * 24 + b_, (a_ + 1) * 24 + (b_ + 1) % 24])]; k = len(hv); inner = (hv - hc) * .93 + hc; hf += [t for b_ in range(24) for t in ([b_, (b_ + 1) % 24, b_ + k], [(b_ + 1) % 24, (b_ + 1) % 24 + k, b_ + k])]; add('gear', (np.concatenate([hv * 1. if not civ else hc + (hv - hc) * (1 + (.018 * np.sin(np.arange(len(hv)) * 2.4) if hat == 'hair' else .012 * np.sin(np.arange(len(hv)) * 1.7))[:, None]), inner]), np.array(hf)), 'Head', np.array(civ['hatc']) if civ else np.array(cl['shirt']) * (.7 if r != 'sniper' else .9))
+        if not civ:
+            add('gear', rbox((0, hc[1] + .055, z1 + .028), (.05, .045, .03)), 'Head', (.05, .05, .05))
+            for x in (-1, 1): add('gear', rbox((x * (hr + .012), hc[1] - .045, hc[2] - .005), (.03, .075, .06)), 'Head', (.07, .07, .065)); add('gear', rbox((x * (hr + .024), hc[1] + .03, hc[2]), (.012, .02, .10)), 'Head', (.05, .05, .05))
+            if r in ('assault', 'engineer'): add('gear', rbox((0, hc[1] + .02 if r == 'assault' else hc[1] - .033, z1 + .022), (.15, .055, .035)), 'Head', (.04, .05, .055))
+        if civ:
+            neck = V[BASE.joints['neck01____head']].mean(0)
+            if hat == 'cap': add('gear', rbox((0, hc[1] + .018, z1 + .055), (.15, .010, .095), euler(x=12)), 'Head', np.array(civ['hatc']) * .8)
+            if hat == 'beanie': uu = np.linspace(0, 2 * np.pi, 25)[:-1]; ring = [(np.array([np.cos(q) * (hr + .026), y, np.sin(q) * ((z1 - z0) / 2 + .029)]) + hc + [0, -.055 * float(smooth(.2, -.4, np.cos(q - np.pi / 2))) * .75, 0]) for y in (-.012, .028) for q in uu]; add('gear', (np.array(ring), np.array([t_ for q in range(24) for t_ in ([q, (q + 1) % 24, q + 24], [(q + 1) % 24, (q + 1) % 24 + 24, q + 24], [q, q + 24, (q + 1) % 24], [(q + 1) % 24, q + 24, (q + 1) % 24 + 24])])), 'Head', np.array(civ['hatc']) * 1.25)
+            if hat == 'hair':
+                for k in range(5): add('gear', cone((0, hc[1] - .01 - k * .035, z0 - .012 - .012 * np.sin(k)), (0, -1, -.25 + k * .1), .075, .034 - k * .004, 9, 4, .1), 'Head', np.array(civ['hatc']) * (.9 + .1 * (k % 2)))
+            if civ.get('beard'):
+                for k in range(15): a_ = (k - 7) / 7.; add('gear', cone(np.array([a_ * .058, mouth[1] - .030 + .028 * a_ * a_, 0]) + [0, 0, surf(np.array([a_ * .052, mouth[1] - .030 + .03 * a_ * a_, mouth[2]]), (0, 0, 1))[2] - .008], (a_ * .5, -1, .35), .055, .015, 6, 4, .2), 'Jaw', np.array(civ['beard']) * (.8 + .3 * (k % 3) / 2))
+            if civ.get('mask'):
+                mz = surf(np.array([0, mouth[1], mouth[2]]), (0, 0, 1))[2]; add('gear', rbox((0, mouth[1] - .002, mz - .002), (.092, .085, .06), None, .35), 'Head', (.05, .055, .05))
+                for x in (-1, 1): add('gear', cone((x * .036, mouth[1] - .018, mz + .010), (x * .8, -.35, .7), .042, .030, 12, 3, 0), 'Head', (.09, .10, .07)); add('gear', rbox((x * .034, eyeL[1], mz + .006), (.054, .042, .016)), 'Head', (.03, .04, .045))
+            if civ.get('wrap'):
+                w0 = V[BASE.F['body'].ravel()]; q = head[BASE.F['body'].ravel()] > .5; w0 = w0[q]; uu = np.linspace(0, 2 * np.pi, 25)[:-1]; ys = (eyeL[1] - .030, mouth[1] + .012, mouth[1] - .025, mouth[1] - .062); rg_ = []
+                for iy, y in enumerate(ys):
+                    s_ = w0[np.abs(w0[:, 1] - y) < .012]; cx, rx = 0, np.abs(s_[:, 0]).max() + .009; zf, zb = s_[:, 2].max() + .009, s_[:, 2].min() - .006; rg_ += [np.array([np.cos(q_) * rx, y, (zf + zb) / 2 + np.sin(q_) * (zf - zb) / 2]) for q_ in uu]
+                add('gear', (np.array(rg_), np.array([t_ for i_ in range(3) for q_ in range(24) for t_ in ([i_ * 24 + q_, i_ * 24 + (q_ + 1) % 24, i_ * 24 + q_ + 24], [i_ * 24 + (q_ + 1) % 24, i_ * 24 + (q_ + 1) % 24 + 24, i_ * 24 + q_ + 24])])), 'Head', np.array(civ['scarf']))
+            if civ.get('pack'):
+                pc = np.array(civ['pack']); zb = bz(top - .22); add('gear', rbox((0, top - .23, zb - .085), (.29, .40, .15), None, .3), 'Chest', pc); add('gear', rbox((0, top - .28, zb - .18), (.21, .20, .05), None, .3), 'Chest', pc * .85); add('gear', rbox((0, top - .05, zb - .09), (.30, .06, .17), None, .3), 'Chest', pc * 1.15); add('gear', rbox((0, top + .012, zb - .09), (.36, .095, .095), None, .42), 'Chest', pc * .7)
+                for x in (-1, 1): [add('gear', rbox((x * .105, top - .06 - k * .055, fz(top - .06 - k * .055, x * .105) + .024 + (.03 if civ.get('vest') else 0)), (.045, .064, .02)), 'Chest', pc * .7) for k in range(5)]
+            if civ.get('coat'):   # поли халата
+                for x in (-1, 1):
+                    for sd in (-1, 1): add('gear', rbox(J[I['UpperLeg' + ('L' if x > 0 else 'R')]] + [x * .02, -.17, sd * .095], (.17, .40, .012)), 'UpperLeg' + ('L' if x > 0 else 'R'), np.array(civ['coat']))
+                    add('gear', rbox(J[I['UpperLeg' + ('L' if x > 0 else 'R')]] + [x * .105, -.17, 0], (.012, .40, .19)), 'UpperLeg' + ('L' if x > 0 else 'R'), np.array(civ['coat']))
         # балаклава/шарф
-        q = V[BASE.joints['neck01____head']].mean(0); u, w_ = np.meshgrid(np.linspace(0, 2 * np.pi, 21)[:-1], np.linspace(0, 1, 5)); rr = .078 + .012 * np.sin(w_ * np.pi) + .006 * np.sin(u * 5 + w_ * 6); add('gear', (np.stack([np.cos(u) * rr, w_ * .075 - .01, np.sin(u) * rr * 1.02 + .012], -1).reshape(-1, 3) + q, np.array([t for a_ in range(4) for b_ in range(20) for t in ([a_ * 20 + b_, (a_ + 1) * 20 + b_, a_ * 20 + (b_ + 1) % 20], [a_ * 20 + (b_ + 1) % 20, (a_ + 1) * 20 + b_, (a_ + 1) * 20 + (b_ + 1) % 20])])), 'Neck', np.array(cl['shirt']) * .8)
+        q = V[BASE.joints['neck01____head']].mean(0); u, w_ = np.meshgrid(np.linspace(0, 2 * np.pi, 21)[:-1], np.linspace(0, 1, 5)); rr = .078 + .012 * np.sin(w_ * np.pi) + .006 * np.sin(u * 5 + w_ * 6); add('gear', (np.stack([np.cos(u) * rr, w_ * .075 - .01, np.sin(u) * rr * 1.02 + .012], -1).reshape(-1, 3) + q, np.array([t for a_ in range(4) for b_ in range(20) for t in ([a_ * 20 + b_, (a_ + 1) * 20 + b_, a_ * 20 + (b_ + 1) % 20], [a_ * 20 + (b_ + 1) % 20, (a_ + 1) * 20 + b_, (a_ + 1) * 20 + (b_ + 1) % 20])])), 'Neck', np.array(civ['scarf']) if civ else np.array(cl['shirt']) * .8)
     for kind, mk in (('bone', dict(rough=.55)), ('gear', dict(rough=.85)), ('glow', dict(rough=.4, emis=c.get('glow', (1, 1, 1))))):
         if not ex[kind]: continue
         vs, ns, fs, ws, cs = [], [], [], [], []; o = 0

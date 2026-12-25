@@ -7,6 +7,7 @@ def claw(k=1): return {'FingersL': (0, 0, -35 * k), 'FingersR': (0, 0, 35 * k), 
 def clips(kind, r):
     H = r.J[0, 1]; out = {}
     if kind == 'soldier': return soldier(r)
+    if kind == 'npc': return npc(r)
     st = r.hold(r.mocap('104_42', 0, 1.), 2, 2.4); lean = dict(infected=18, runner=30, brute=20, stalker=38, titan=22, subject_x=14)[kind]
     crouch = dict(infected=0, runner=-.07, brute=-.03, stalker=-.16, titan=-.05, subject_x=-.02)[kind] * H; cr = -crouch / H * 190
     arms = dict(infected=(D(.18, -1, .25), D(.10, -.75, .7), D(-.25, -1, .1), D(-.05, -.9, .45)), runner=(D(.45, -.8, -.15), D(.15, -.55, .8), D(-.45, -.8, -.15), D(-.15, -.55, .8)), brute=(D(.60, -.85, .1), D(.15, -.95, .35), D(-.60, -.85, .1), D(-.15, -.95, .35)), stalker=(D(.45, -.75, .25), D(.0, -.75, .65), D(-.45, -.75, .25), D(0, -.75, .65)), titan=(D(.75, -.75, .1), D(.15, -.9, .4), D(-.75, -.75, .1), D(-.15, -.9, .4)), subject_x=(D(.25, -1, .1), D(.05, -.8, .5), D(-.5, -.95, .0), D(-.2, -1, .15)))[kind]
@@ -78,6 +79,16 @@ def soldier(r):
     out['reload'] = rifle(cr(r.hold(st, 0, 2.2), 12, -.03), 8, rel)
     out['hit'] = r.overlay(rifle((b[0][:9], b[1][:9], b[2])), [(0, {'Chest': Z}), (.1, {'Chest': (-22, 15, 0), 'Head': (-12, 0, 0)}), (.4, {'Chest': Z})])
     d = r.mocap('90_18', .3, 2.6, inplace=False); g, h, dt = d; p = r.fk(d)[:, :, 1].min(1); h = h.copy(); h[:, 1] += np.maximum(.05 - p, 0); out['death'] = (g, h, dt); out['down'] = r.hold(out['death'], -1, .5) if False else (g[-2:], h[-2:], .3)
+    return out
+def npc(r):
+    """Солдатський набір + мирне життя: розмова, сидіння, помахування, вільна хода."""
+    out = soldier(r); m = lambda *a, **k: r.ground(r.mocap(*a, **k)); arms = {'FingersL': (0, 0, -18), 'FingersR': (0, 0, 18), 'FingerTipsL': (0, 0, -22), 'FingerTipsR': (0, 0, 22)}; f = lambda c, x={}: r.overlay(c, [(0, {**arms, **x}), (99, {**arms, **x})])
+    out['stand'] = f(m('40_10', 2, 14, loop=True, cyc=(4., 9.))); out['talk'] = f(m('18_08', 2, 16, loop=True, cyc=(5., 11.))); out['talk2'] = f(m('19_08', 2, 16, loop=True, cyc=(5., 11.))); out['argue'] = f(m('18_10', 1, 12, loop=True, cyc=(3.5, 8.)))
+    out['wave'] = f(m('111_37', 0, 99)); out['stroll'] = f(m('02_01', loop=True, cyc=(.8, 1.4))); out['jog'] = f(m('16_35', loop=True, cyc=(.5, 1.)))
+    s = r.mocap('13_04', 3, 14, loop=True, cyc=(4., 9.)); out['sit'] = f(r.ground(s))
+    st = r.hold(r.mocap('104_42', 0, 1.), 2, 2.4); k = {'UpperLegL': (-95, 0, 6), 'LowerLegL': (118, 0, 0), 'FootL': (-22, 0, 0), 'UpperLegR': (-8, 0, -8), 'LowerLegR': (98, 0, 0), 'FootR': (30, 0, 0), 'Spine': (12, 0, 0), 'Chest': (14, 0, 0), 'Head': (12, 0, 0), 'UpperArmL': D(.12, -.75, .65), 'LowerArmL': D(-.15, -.55, .85), 'UpperArmR': D(-.12, -.75, .65), 'LowerArmR': D(.15, -.6, .8), **arms}
+    k2 = {**k, 'Spine': (15, 3, 0), 'Head': (16, -8, 0), 'LowerArmR': D(.25, -.45, .85)}; out['kneel'] = r.ground(r.overlay(st, [(0, k), (1.2, k2), (2.4, k)]), 'all')
+    pt = {'UpperArmR': D(-.22, .02, 1), 'LowerArmR': D(-.05, .10, 1), 'HandR': (0, 0, 0), 'Chest': (3, 14, 0)}; out['point'] = r.ground(r.overlay(r.hold(st, 0, 2.), [(0, arms), (.5, {**pt}), (1.5, {**pt}), (2., arms)]))
     return out
 def slerpR_(A, B, t):
     from clips import slerpR
