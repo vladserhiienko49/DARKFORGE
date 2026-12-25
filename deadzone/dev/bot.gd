@@ -56,7 +56,7 @@ func _w(s: float) -> void: await get_tree().create_timer(s).timeout
 func _tour() -> void:
 	P.god = true; var cams := Camera3D.new(); L.add_child(cams); cams.fov = 70; cams.far = 1500; await _w(1.0); await shot(L.info.id + "_start"); L.hud.visible = o.has("hud"); P.visible = false; cams.current = true; var i := 0
 	for v in o.get("cams", "0,30,0,0,-20,0").split(";"):
-		var c := Array(v.split(",")).map(func(x): return float(x)); cams.position = Vector3(c[0], c[1], c[2]); cams.look_at(Vector3(c[3], c[4], c[5])); await _w(.8); await shot("%s_t%d" % [L.info.id, i]); i += 1
+		var c := Array(v.split(",")).map(func(x): return float(x)); var po: Vector3 = L.poi[o.poi].p if o.has("poi") else Vector3.ZERO; cams.position = po + Vector3(c[0], c[1], c[2]); cams.look_at(po + Vector3(c[3], c[4], c[5])); await _w(.8); await shot("%s_t%d" % [L.info.id, i]); i += 1
 	if o.has("spawn"):   # стрій ворогів на огляд: spawn=x,z,yaw(куди дивиться камера)
 		cams.current = false; P.cam.current = true; P.visible = true; L.hud.visible = true; var c := Array(o.spawn.split(",")).map(func(x): return float(x)); P.global_position = Vector3(c[0], .1, c[1]); P.yaw = c[2]; P.pitch = 0; var f := Basis(Vector3.UP, deg_to_rad(c[2])); var k := 0
 		for q in [["runner", -1.6, 7], ["infected", .6, 6], ["brute", 3.4, 9], ["stalker", -3.6, 8], ["infected", 1.9, 5.5], ["subject_x", -5.4, 11], ["titan", 1.0, 16]]: L.spawn(q[0], P.global_position + f * Vector3(q[1], 0, -q[2]), true)

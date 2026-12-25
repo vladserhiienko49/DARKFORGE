@@ -26,7 +26,7 @@ func _ready() -> void:
 func show_(n: Dictionary) -> void:
 	if n.is_empty(): close(); return
 	if n.has("shop"): _shop(n.shop); return
-	cur = n; txt.text = n.t; txt.visible_characters = 0; shown = 0; UI.clear(box); npc.play({captain="talk2", wolf="talk2", boss="argue", captive="kneel"}.get(npc.d.role, "talk"), 1.0, .5); npc.ap.seek(randf_range(2.0, npc.ap.current_animation_length * .7), true); var i := 1
+	cur = n; txt.text = n.t; txt.visible_characters = 0; shown = 0; UI.clear(box); npc.play({boss="argue", captive="kneel"}.get(npc.d.role, "stand"), 1.0, .5); npc.ap.seek(randf_range(2.0, npc.ap.current_animation_length * .7), true); var i := 1
 	for o in n.o: var cb: Callable = o[1]; var b := UI.button("%d   %s" % [i, o[0]], func(): show_(cb.call()), 0, 44); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; box.add_child(b); i += 1
 func _shop(md: String) -> void: root.visible = false; shop = Shop.new(); shop.level = level; shop.mode = md; shop.seller = npc.d.name; shop.closed.connect(func(): shop.queue_free(); shop = null; root.visible = true; show_(Story._root(level, npc, "Щось іще?"))); add_child(shop)
 func close() -> void: if not closing: closing = true; UI.clear(box); create_tween().tween_property(root, "modulate:a", 0.0, .25)
