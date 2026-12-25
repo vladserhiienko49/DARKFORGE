@@ -2,6 +2,8 @@ extends Node3D
 ## Головне меню: одна 3D-сцена з п'ятьма зонами, камера переїжджає між ними; усі екрани робочі.
 const NAV := [["play", "ГРАТИ"], ["base", "БАЗА"], ["arsenal", "АРСЕНАЛ"], ["squad", "ЗАГІН"], ["upgrades", "НАВИЧКИ"], ["database", "БАЗА ДАНИХ"], ["settings", "НАЛАШТУВАННЯ"]]
 const CAMS := {"": [Vector3(1.2, 1.65, 9.5), Vector3(-1.4, 1.55, 0)], "play": [Vector3(3.4, 2.1, 7.5), Vector3(-.4, 1.7, -4)], "base": [Vector3(-7, 11.5, -92), Vector3(4.5, .5, -121)], "arsenal": [Vector3(99.75, 1.52, 1.35), Vector3(99.75, 1.32, 0)], "squad": [Vector3(59.5, 1.45, 4.9), Vector3(59.5, 1.12, 0)], "upgrades": [Vector3(2.6, 1.8, 4.2), Vector3(-1.2, 1.5, -2)], "database": [Vector3(139.2, 1.5, 4.6), Vector3(139.2, 1.15, 0)], "settings": [Vector3(-1.6, 1.7, 8.2), Vector3(2, 1.6, -4)]}
+## Ракурс на обрану будівлю бази (локально до base_n).
+const BCAM := {"armory": [Vector3(-1, 4.6, 3), Vector3(-7.6, .8, -6.5)], "medbay": [Vector3(0, 4.6, 1), Vector3(10.5, .8, -8.5)], "workshop": [Vector3(1, 5, 10), Vector3(-7.6, .8, 2.5)], "barracks": [Vector3(0, 4.6, 9), Vector3(12, .8, 2)], "storage": [Vector3(-1, 6, 1), Vector3(4.6, .8, -11)], "defense": [Vector3(-3, 8, 27), Vector3(2, 1, 9)]}
 var W: World
 var cam: Camera3D
 var ui: Control
@@ -10,6 +12,7 @@ var body: MarginContainer
 var purse: HBoxContainer
 var toast: Label
 var scr := ""
+var base_seen := false
 var ct := Vector3.ZERO
 var stand: Node3D               ## предмет на стенді
 var stand_z := Vector3.ZERO
@@ -57,7 +60,7 @@ func _arm(m: Node3D, id: String) -> void:
 
 func _base() -> void:
 	UI.clear(base_n); base_n.position = Vector3(0, 0, -120); var own: bool = Game.s.base_owned; var put := func(n: String, x: float, z: float, ry := 0.0, tint := Color(0,0,0,0)) -> Node3D: var q := Mat.node(n, tint); base_n.add_child(q); q.position = Vector3(x, 0, z); q.rotation.y = deg_to_rad(ry); return q
-	var lamp := func(p: Vector3, col: Color, e: float, rg: float): var l := OmniLight3D.new(); l.position = p; l.light_color = col; l.light_energy = e; l.omni_range = rg; base_n.add_child(l)
+	var lamp := func(p: Vector3, col: Color, e: float, rg: float): var l := OmniLight3D.new(); l.position = p; l.light_color = col; l.light_energy = e * 3.2; l.omni_range = rg * 1.35; base_n.add_child(l)
 	put.call("bunker", 0, -13); if not own:
 		for q in [["rubble_a", -6, 2, 0], ["rubble_a", 7, -4, 80], ["sedan_burnt", 3, 6, 40], ["rubble_b", -2, -4, 0], ["trash", 4, 1, 0], ["tree", -10, -8, 0], ["barrel", 6, 3, 0], ["ruin", 14, -6, -60]]: put.call(q[0], q[1], q[2], q[3])
 		lamp.call(Vector3(0, 6, 0), Color(.4, .5, .7), 1.2, 22); return
@@ -89,7 +92,9 @@ func _show(n: Node3D, at: Vector3) -> void:
 	stand = n; if n: n.position = at; if n.get_parent() == null: add_child(n)
 
 func _process(dt: float) -> void:
-	t += dt; var tg: Array = CAMS.get(scr, CAMS[""]); var far := cam.position.distance_to(tg[0]) > 30; if far: cam.position = tg[0]; ct = tg[1]
+	t += dt; var tg: Array = CAMS.get(scr, CAMS[""]);
+	if scr == "base" and Game.s.base_owned and base_seen: tg = [BCAM[base_i][0] + Vector3(0, 0, -120), BCAM[base_i][1] + Vector3(0, 0, -120)]
+	 var far := cam.position.distance_to(tg[0]) > 30; if far: cam.position = tg[0]; ct = tg[1]
 	var k := 1 - exp(-3.2 * dt); var shift := Vector3(sin(t * .31) * .05, cos(t * .23) * .03, 0) * (.3 if scr in ["arsenal", "squad", "database"] else 1.0); cam.position = cam.position.lerp(tg[0] + shift, k); ct = ct.lerp(tg[1], k); cam.look_at(ct); W.update_lamps(dt)
 	for w in walkers: w.position.z += dt * w.get_meta("s"); if w.position.z > -6.5: w.position.z = -30 - randf() * 6
 	if is_instance_valid(stand) and not drag and scr in ["arsenal", "database"]: spin += dt * .35
@@ -168,11 +173,13 @@ func _base_scr() -> void:
 		var v := _right(400); v.add_child(UI.label("ЗАНЕДБАНИЙ БУНКЕР", 30, UI.INK, UI.head)); v.add_child(UI.label("Старий укриття-склад цивільної оборони. Розчистити завали, запустити генератор — і це буде твій дім. Тут будуються арсенал, медпункт, казарми та оборона.", 18, UI.DIM, null, true)); v.add_child(UI.spacer()); var P := DB.BASE_PRICE
 		v.add_child(UI.label("Ціна: " + UI.money(P.credits, P.scrap), 20, UI.AMB, UI.bold)); v.add_child(UI.button("ВИКУПИТИ БАЗУ", func(): buy(P.credits, P.scrap, func(): Game.s.base_owned = true, "База твоя. Час відбудовувати."); _base(), 0, 56, true)); return
 	var r := _right(430); r.add_child(UI.label("БАЗА", 30, UI.INK, UI.head)); var gr := GridContainer.new(); gr.columns = 2; gr.add_theme_constant_override("h_separation", 6); gr.add_theme_constant_override("v_separation", 6); r.add_child(gr)
-	for id in DB.BUILDING_ORDER: var l: int = Game.s.buildings[id]; gr.add_child(UI.grow(UI.tog(UI.button("%s  %d/3" % [DB.BUILDINGS[id].name, l], func(): base_i = id; open(), 0, 44), id == base_i)))
+	for id in DB.BUILDING_ORDER: var l: int = Game.s.buildings[id]; gr.add_child(UI.grow(UI.tog(UI.button("%s  %d/3" % [DB.BUILDINGS[id].name, l], func(): base_i = id; base_seen = true; open(), 0, 44), id == base_i)))
 	var B: Dictionary = DB.BUILDINGS[base_i]; var lv: int = Game.s.buildings[base_i]; r.add_child(UI.gap(4)); r.add_child(UI.label(B.name, 24, UI.INK, UI.head)); r.add_child(UI.label(B.desc, 17, UI.DIM, null, true))
 	for i in 3: var q := UI.hbox(10, [UI.label("РІВЕНЬ %d" % (i + 1), 15, UI.AMB if i < lv else UI.DIM, UI.bold), UI.label(B.perk[i], 16, UI.INK if i < lv else UI.DIM, null, true)]); r.add_child(q)
 	r.add_child(UI.spacer()); if lv >= 3: r.add_child(UI.label("Максимальний рівень", 18, UI.GRN)); return
 	var c: Dictionary = B.levels[lv]; r.add_child(UI.label("Ціна: " + UI.money(c.c, c.s), 19, UI.AMB, UI.bold)); r.add_child(UI.button("ЗБУДУВАТИ" if lv == 0 else "ПОКРАЩИТИ ДО РІВНЯ %d" % (lv + 1), func(): buy(c.c, c.s, func(): Game.s.buildings[base_i] += 1, "%s: рівень %d" % [B.name, lv + 1]); _base(), 0, 54, true))
+
+func _grid(cols: int) -> GridContainer: var g := GridContainer.new(); g.columns = cols; g.size_flags_vertical = Control.SIZE_SHRINK_END; g.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; g.mouse_filter = Control.MOUSE_FILTER_IGNORE; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6); body.add_child(g); return g
 
 # --- АРСЕНАЛ ---
 func _arsenal() -> void:
@@ -180,7 +187,7 @@ func _arsenal() -> void:
 	if not is_instance_valid(stand) or stand.name != id:
 		var p := Node3D.new(); var n: Node3D = load("res://assets/weapons/%s.glb" % id).instantiate(); Mat.apply(n); var bb := AABB(); var f := true; for mi in n.find_children("*", "MeshInstance3D", true, false): var a: AABB = mi.transform * mi.get_aabb(); bb = a if f else bb.merge(a); f = false
 		n.position = -bb.get_center(); p.add_child(n); p.scale = Vector3.ONE * minf(.82 / bb.size.z, 1.9); add_child(p); _show(p, Vector3(99.72, 1.36, 0)); spin = PI * .5; p.name = id
-	var row := UI.hbox(6); row.size_flags_vertical = Control.SIZE_SHRINK_END; row.mouse_filter = Control.MOUSE_FILTER_IGNORE; body.add_child(row); var ls := UI.vbox(4); row.add_child(UI.grow(ls)); var fl := GridContainer.new(); fl.columns = 4; fl.add_theme_constant_override("h_separation", 6); fl.add_theme_constant_override("v_separation", 6); ls.add_child(fl); row.add_child(UI.gap(402))
+	var fl := _grid(4)
 	for i in DB.WEAPON_ORDER.size():
 		var w: String = DB.WEAPON_ORDER[i]; var b := UI.tog(UI.button(DB.WEAPONS[w].name, func(): gun_i = i; open(), 122, 42), i == gun_i); if not Game.s.weapons.has(w): b.modulate.a = .6
 		fl.add_child(b)
@@ -198,9 +205,9 @@ func _arsenal() -> void:
 func _squad() -> void:
 	var S: Array = Game.s.squad; sq_i = clampi(sq_i, 0, S.size()); var hire := sq_i == S.size(); if is_instance_valid(stand): stand.queue_free()
 	stand = Node3D.new(); add_child(stand); var show_ := DB.ALLIES.keys() if hire else [S[sq_i].role]
-	for i in show_.size(): var c := _char("ally_" + show_[i], "aim" if not hire else "idle", Vector3((58.05 + i * .98) if hire else 59.3, 0, 0), stand); c.rotation.y = .18; _arm(c, DB.ALLIES[show_[i]].weapon)
-	var row := UI.hbox(6); row.size_flags_vertical = Control.SIZE_SHRINK_END; row.mouse_filter = Control.MOUSE_FILTER_IGNORE; body.add_child(row); for i in S.size(): row.add_child(UI.tog(UI.button(S[i].name, func(): sq_i = i; open(), 104, 44), i == sq_i))
-	if S.size() < 6: row.add_child(UI.tog(UI.button("НАЙНЯТИ", func(): sq_i = S.size(); open(), 112, 44), hire))
+	for i in show_.size(): var c := _char("ally_" + show_[i], "aim" if not hire else "idle", Vector3((57.75 + i * .86) if hire else 59.3, 0, 0), stand); c.rotation.y = .18; _arm(c, DB.ALLIES[show_[i]].weapon)
+	var row := _grid(4); for i in S.size(): row.add_child(UI.tog(UI.button(S[i].name, func(): sq_i = i; open(), 122, 42), i == sq_i))
+	if S.size() < 6: row.add_child(UI.tog(UI.button("НАЙНЯТИ", func(): sq_i = S.size(); open(), 122, 42), hire))
 	var v := _right(400); if hire: v.add_child(UI.label("НАЙМ БІЙЦІВ", 30, UI.INK, UI.head)); v.add_child(UI.label("Місць у вилазці: %d. Більше місць дають КАЗАРМИ." % Game.squad_slots(), 16, UI.DIM, null, true))
 	if hire:
 		for r in DB.ALLIES:
@@ -239,6 +246,6 @@ func _database() -> void:
 	if not is_instance_valid(stand) or stand.name != id:
 		var p := Node3D.new(); add_child(p); var c := _char(E.models[0], "idle", Vector3.ZERO, p); c.scale = Vector3.ONE * minf(E.scale, 1.32) * (.95 if E.scale > 1.2 else 1.0); _show(p, Vector3(139.0, 0, 0)); p.name = id; spin = .25
 		if not known: for mi in c.find_children("*", "MeshInstance3D", true, false): var bl := StandardMaterial3D.new(); bl.albedo_color = Color(.012, .013, .014); bl.roughness = .7; mi.material_override = bl
-	var row := UI.hbox(6); row.size_flags_vertical = Control.SIZE_SHRINK_END; row.mouse_filter = Control.MOUSE_FILTER_IGNORE; body.add_child(row); for i in ks.size(): row.add_child(UI.tog(UI.button(DB.ENEMIES[ks[i]].name, func(): db_i = i; open(), 100, 44), i == db_i))
+	var row := _grid(3); for i in ks.size(): row.add_child(UI.tog(UI.button(DB.ENEMIES[ks[i]].name, func(): db_i = i; open(), 150, 42), i == db_i))
 	var v := _right(390); v.add_child(UI.label("Знищено: %d" % n, 15, UI.AMB)); v.add_child(UI.label(E.name, 34, UI.INK, UI.head)); if not known: v.add_child(UI.label("Немає даних. Знищ принаймні одного, щоб скласти досьє.", 18, UI.DIM, null, true)); return
 	v.add_child(UI.label(E.desc, 18, UI.INK, null, true)); v.add_child(UI.gap(6)); v.add_child(UI.label("СЛАБКЕ МІСЦЕ", 15, UI.RED.lightened(.25), UI.bold)); v.add_child(UI.label(E.weak, 17, UI.INK, null, true)); v.add_child(UI.gap(6)); _stat(v, "Здоров'я", minf(1, E.hp / 7500 + .05), "%d" % E.hp); _stat(v, "Швидкість", E.speed[1] / 7.0, "%.1f м/с" % E.speed[1]); _stat(v, "Шкода", E.dmg / 55, "%d" % E.dmg); _stat(v, "Слух", E.hear / 3, "×%.1f" % E.hear); _stat(v, "Нагорода", E.reward / 1200.0, "%d" % E.reward)

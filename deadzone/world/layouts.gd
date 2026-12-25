@@ -25,7 +25,7 @@ static func use_step(L: Level, i: int, prop: String, p: Vector3, ry: float, text
 
 static func city(L: Level) -> void:
 	var r := RandomNumberGenerator.new(); r.seed = 7; L.start = Vector3(1.5, .1, 53); L.exit_p = Vector3(44, 0, 0)
-	L.atmosphere({top=Color(.10,.13,.17), horizon=Color(.52,.42,.33), ground=Color(.10,.09,.08), cloud=Color(.30,.27,.25), glow=Color(1,.55,.25), cover=.62, amb=Color(.40,.46,.55), ambe=.85, fog=Color(.40,.35,.30), fogd=.011, sun=Color(1,.74,.48), sune=1.9, sunr=Vector3(-19, 132, 0), exp=1.1})
+	L.atmosphere({top=Color(.10,.13,.17), horizon=Color(.52,.42,.33), ground=Color(.10,.09,.08), cloud=Color(.30,.27,.25), glow=Color(1,.55,.25), cover=.62, amb=Color(.40,.46,.55), ambe=1.35, fog=Color(.40,.35,.30), fogd=.011, sun=Color(1,.74,.48), sune=1.9, sunr=Vector3(-19, 132, 0), exp=1.1})
 	Sfx.ambience("amb_city"); L.air(Vector3(26, 8, 26), Color(.9,.75,.55,.35), 90, [.02, .06])
 	L.box(Vector3(0, -.5, 0), Vector3(124, 1, 124), "asphalt", .22, true, 8)
 	for sx in [-1, 1]: for sz in [-1, 1]: L.box(Vector3(sx * 34.5, .06, sz * 34), Vector3(55, .16, 50), "concrete", .35, true, 63)

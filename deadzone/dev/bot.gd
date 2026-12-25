@@ -28,12 +28,16 @@ func _menu() -> void:
 	if o.has("rich"): Game.s = Game.fresh(); Game.s.merge({credits=60000, scrap=5000, intel=9, unlocked=5}, true)
 	for s in only: s = "" if s == "main" else s; L.go(s); await _w(2.2); await shot("menu_" + (s if s != "" else "main"))
 	if o.has("rich"):
-		_press("ВИКУПИТИ БАЗУ"); assert(Game.s.base_owned); await _w(.6); await shot("menu_base1")
+		L.go("base"); await _w(1.5); _press("ВИКУПИТИ БАЗУ"); assert(Game.s.base_owned); await _w(.6); await shot("menu_base1")
 		for id in DB.BUILDING_ORDER:
-			L.base_i = id; L.open()
+			L.base_i = id; L.base_seen = true; L.open()
 			for k in 3: _press("ЗБУДУВАТИ" if k == 0 else "ПОКРАЩИТИ ДО РІВНЯ %d" % (k + 1))
 			print("BUILD ", id, " ", Game.b(id))
-		await _w(1); await shot("menu_base3"); L.go("squad"); await _w(2); await shot("menu_hire")
+		await _w(1); await shot("menu_base3")
+		if o.has("bases"):
+			for id in DB.BUILDING_ORDER: L.base_i = id; L.open(); await _w(2.6); await shot("menu_b_" + id)
+			L.base_seen = false; await _w(3); await shot("menu_b_all"); get_tree().quit(); return
+		L.go("squad"); await _w(2); await shot("menu_hire")
 		for r in 4: L.sq_i = 99; L.open(); var bs: Array = L.body.find_children("*", "Button", true, false).filter(func(b): return " кр" in b.text); bs[r].pressed.emit()
 		print("SQUAD ", Game.s.squad.map(func(a): return [a.name, a.role, a.active])); L.sq_i = 1; L.open(); for b in L.body.find_children("*", "Button", true, false).filter(func(b): return " кр" in b.text): b.pressed.emit(); break
 		await _w(1.5); await shot("menu_squad"); print("LVL ", Game.s.squad[1])

@@ -35,7 +35,7 @@ func setup(p: Player, ids: Array) -> void:
 		for mi in n.find_children("*", "MeshInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.custom_aabb = AABB(Vector3.ONE * -2, Vector3.ONE * 4); mi.layers = 2
 		var rest := {}; for k in P: rest[k] = P[k].position
 		slots.append({def=d, mag=d.mag, reserve=d.reserve, node=n, parts=P, rest=rest})
-	flash = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(.34, .34); var m := FX.pmat("muzzle", Color(1, .85, .6), true, 3.0); m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED; m.use_z_clip_scale = true; m.z_clip_scale = .25; m.use_fov_override = true; m.fov_override = 58; q.material = m; flash.mesh = q; flash.visible = false; flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(flash)
+	flash = MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(.25, .25); var m := FX.pmat("muzzle", Color(1, .85, .6), true, 3.0); m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED; m.use_z_clip_scale = true; m.z_clip_scale = .25; m.use_fov_override = true; m.fov_override = 58; q.material = m; flash.mesh = q; flash.visible = false; flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(flash)
 	dot = flash.duplicate(); q = QuadMesh.new(); q.size = Vector2(.0042, .0042); m = m.duplicate(); m.albedo_texture = FX.pt("glow"); m.albedo_color = Color(4, .35, .2); q.material = m; dot.mesh = q; add_child(dot)
 	for i in 2:
 		var h: Node3D = load("res://assets/weapons/%s.glb" % ["grenade", "syringe"][i]).instantiate(); Mat.apply(h, 58.0); h.visible = false; add_child(h); held_item.append(h)
