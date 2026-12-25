@@ -67,7 +67,7 @@ func _process(dt: float) -> void:
 	t += dt; next -= dt; if next <= 0: next = float(o.get("every", "6")); shot(); print("t=%d step=%d n=%s hp=%d en=%d kills=%d pos=%s fps=%d heat=%.2f mag=%d" % [t, L.step, L.steps[L.step].n if L.step < L.steps.size() else -1, P.hp, get_tree().get_nodes_in_group("enemy").size(), L.stat.kills, str(P.global_position.round()), Engine.get_frames_per_second(), L.heat, P.gun.w().mag])
 	if o.has("who") and next == float(o.get("every", "6")): for z in get_tree().get_nodes_in_group("enemy"): print("    ", z.name, " ", z.kind, " ", z.st, " ", z.global_position.round(), " ", z.get_meta("stuck", -1), " hp=", int(z.hp))
 	if t > float(o.get("dur", "60")) or L.over:
-		print("BOT END over=", L.over, " result=", Game.last_result, " steps=", L.step, " by=", L.stat.by_type); set_process(false); if L.over: await _w(4.5); get_tree().quit()
+		print("BOT END over=", L.over, " result=", Game.last_result, " steps=", L.step, " by=", L.stat.by_type); set_process(false); if L.over: get_tree().create_timer(4.5).timeout.connect(get_tree().quit)
 		else: get_tree().quit()
 		return
 	# ціль стрільби

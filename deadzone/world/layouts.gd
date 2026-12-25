@@ -109,6 +109,8 @@ static func metro(L: Level) -> void:
 		var s: int = q[0]; var z: float = q[1]; L.box(Vector3(s * 20, -1.4, z), Vector3(14.4, 1, q[2]), "labfloor", .4, true, 8); L.box(Vector3(s * 20, 2.9, z), Vector3(14.4, .3, q[2]), "concrete", .4, false, 4); L.wall(Vector3(s * 27, -.9, z - 7), Vector3(s * 27, -.9, z + 7), 3.8, "concrete"); for e in [-7, 7]: L.wall(Vector3(s * 13 if s > 0 else -27, -.9, z + e), Vector3(27 if s > 0 else -13, -.9, z + e), 3.8, "concrete")
 		L.put("shelf", Vector3(s * 25.9, -.9, z - 3.5), 90); L.put("locker", Vector3(s * 25.9, -.9, z + 3), -90 * s); L.put("serverrack", Vector3(s * 16, -.9, z - 6.2), 0); L.put("serverrack", Vector3(s * 17, -.9, z - 6.2), 0); L.lamp(Vector3(s * 20, 2.4, z), Color(1, .55, .30), -3.2, 11, true); L.put("pipes", Vector3(s * 21, -.9, z + 5.8), 0, "none"); L.crate("supply", Vector3(s * 23.5, -.9, z + 5), 180); L.crate("ammo", Vector3(s * 15, -.9, z + 5.6), 0)
 	L.put("metrocar", Vector3(9.8, -1.0, 4), 0, "tri"); L.put("metrocar", Vector3(9.8, -1.0, -12.6), 0, "tri"); L.put("metrocar", Vector3(-9.8, -1.0, -24), 0, "tri"); L.put("metrocar", Vector3(-9.6, -1.0, 30), 2, "tri")
+	for q in [[1, 4.0], [1, -12.6], [-1, -24.0], [-1, 30.0]]:   # підніжки: з колій у вагон і з вагона на платформу
+		L.box(Vector3(q[0] * 11.75, -.79, q[1]), Vector3(.6, .24, 15), "rust", .5); L.box(Vector3(q[0] * 7.55, -.55, q[1]), Vector3(1.1, .7, 15), "concrete", .5)
 	for z in range(-36, 44, 16): L.put("bench", Vector3(0, 0, z), 90); L.put("trash", Vector3(1.6, 0, z + 5), z, "none")
 	for i in 5: L.put("turnstile", Vector3(-3.6 + i * 1.8, 0, 32), 0)
 	for q in [[-3, 8, 20], [3, -20, -14], [-4, -34, 5]]: L.put("rubble_a", Vector3(q[0], 0, q[1]), q[2] * 7, "none")
