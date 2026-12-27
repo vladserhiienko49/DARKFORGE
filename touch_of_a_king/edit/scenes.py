@@ -258,9 +258,9 @@ def s06(t, u):
         f_ = ease_out((tm - fly_t) / .5, 3)
         fl_ = ease_io((tm - B(13)) / (fly_t - B(13)))
         rot_ = -105 * fl_ * (1 - f_)
-        s_ = .9 - .14 * fl_ + .1 * f_
-        x_ = 540 - 60 * fl_ * (1 - f_)
-        y_ = 760 + 320 * fl_ - 330 * f_ - max(0, tm - 9.3) * 900
+        s_ = .9 - .2 * fl_ + .16 * f_
+        x_ = 540 + 110 * fl_ * (1 - f_)
+        y_ = 760 + 110 * fl_ - 180 * f_ - max(0, tm - 9.3) * 900
         c = 330 * s_  # крутимо навколо центра тіла, а не шиї
         r = np.radians(rot_)
         return x_ + np.sin(r) * c, y_ + c - np.cos(r) * c, s_, rot_

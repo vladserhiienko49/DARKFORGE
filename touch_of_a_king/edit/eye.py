@@ -144,7 +144,7 @@ def macro_eye(openness=1.0, gaze=(0.0, 0.0), pupil=1.0, gold=0.0, reflect='king'
         over(img, hexc('#ffffff'), np.clip((1.15 - dd) * 3, 0, 1) * om * al)
     # повіки
     lid_up = up_s.copy()
-    _line(img, lid_up + [0, -8], 34, '#24101a', .96)
+    _line(img, lid_up + [0, -6], 21, '#3f2023', .9)
     _line(img, lo_s[6:-4] + [0, 6], 13, '#7a3a40', .7)
     _line(img, lo_s[20:-16] + [0, -6], 7, '#f4c5b0', .8 * o)
     cr = _sp(crease) + [0, -30 - (openness - 1) * 60 + (1 - o) * 46]
@@ -158,12 +158,12 @@ def macro_eye(openness=1.0, gaze=(0.0, 0.0), pupil=1.0, gold=0.0, reflect='king'
             side = (p[0] - 540) / 400
             sgn = -1 if k == 0 else 1
             sag = sgn * (1 - 1.9 * (1 - o)) if k == 0 else sgn
-            L = rng.uniform(34, 80) * ln
+            L = rng.uniform(22, 52) * ln
             if k == 1:
                 p = p + [0, 8]
                 al = .4
             pts = np.array([p, p + [side * L * .5, sag * L * .55], p + [side * L * 1.05 + 8, sag * L * .72]], np.float32)
-            _line(img, _sp(pts, 6), rng.uniform(4, 7) * (1 if k == 0 else .45), '#160a10' if k == 0 else '#43222a', al)
+            _line(img, _sp(pts, 6), rng.uniform(3, 5) * (1 if k == 0 else .6), '#160a10' if k == 0 else '#43222a', al)
     # прозора оправа окулярів
     frame = np.zeros((H, W), np.uint8)
     th = np.linspace(0, 2 * np.pi, 160)
