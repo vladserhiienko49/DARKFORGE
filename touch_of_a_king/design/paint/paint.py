@@ -162,7 +162,121 @@ def soft_posterize(L, mask, levels, sigma, mix):
     return out * mix + L * (1 - mix)
 
 
-def main(photo, parse, landmarks, out):
+def draw_eyes(img, lm, gaze=(0.0, 0.0), blink=0.0, wide=0.0, lid_col=None):
+    """Очі поверх малюнка. gaze у радіусах райдужки, blink 0..1, wide -1..1."""
+    H, W = img.shape[:2]
+    local_rng = np.random.default_rng(11)
+    for eye, up, lo_, crease, iris_i in ((EYE_L, UP_L, LO_L, CREASE_L, 468), (EYE_R, UP_R, LO_R, CREASE_R, 473)):
+        c0 = lm[iris_i]
+        r = np.mean(np.linalg.norm(lm[iris_i + 1:iris_i + 5] - c0, axis=1)) * 1.06
+        x0, y0 = np.floor(lm[crease + eye].min(0) - [40, 50]).astype(int)
+        x1, y1 = np.ceil(lm[crease + eye].max(0) + [40, 40]).astype(int)
+        roi = img[y0:y1, x0:x1]
+        off = np.array([x0, y0], np.float32)
+        top, bot, cr = lm[up] - off, lm[lo_] - off, lm[crease] - off
+        c = c0 - off
+        ew = np.ptp(lm[eye][:, 0])
+        hump = np.sin(np.linspace(0, np.pi, len(top)))[:, None]
+        top = top + hump * [0, -wide * r * .42]
+        hump_b = np.sin(np.linspace(0, np.pi, len(bot)))[:, None]
+        bot = bot + hump_b * [0, wide * r * .14]
+        top_s, bot_s = spline(top), spline(bot)
+        if top_s[0, 0] > top_s[-1, 0]:
+            top_s = top_s[::-1]
+        if bot_s[0, 0] > bot_s[-1, 0]:
+            bot_s = bot_s[::-1]
+        opening = np.vstack([top_s, bot_s[::-1]])
+        om = poly_mask(roi.shape, opening)
+        h, w = roi.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        ic = c + np.array(gaze, np.float32) * r
+        sclera = ramp(np.clip(1 - np.abs(xx - c[0]) / ew, 0, 1), [(0, '#7d585c'), (.45, '#ac9593'), (1, '#d0c1bd')])
+        topline = np.interp(xx, top_s[:, 0], top_s[:, 1]).astype(np.float32)
+        sclera *= (1 - .42 * np.clip(1 - (yy - topline) / (r * 1.4), 0, 1))[..., None]
+        over(roi, sclera, om)
+        d = np.hypot(xx - ic[0], yy - ic[1]) / r
+        th_ = np.arctan2(yy - ic[1], xx - ic[0])
+        iris = ramp(np.clip(d, 0, 1), [(0, '#6e6248'), (.42, '#68787a'), (.62, '#5f7886'), (.84, '#435765'), (1, '#161d26')])
+        spokes = .5 + .5 * np.sin(th_ * 34 + np.sin(th_ * 9) * 2)
+        iris *= (1 + .22 * (spokes - .5) * np.clip((d - .4) * 3, 0, 1))[..., None]
+        iris *= (1 + .35 * np.clip(yy - ic[1], 0, r) / r)[..., None]
+        iris *= (1 - .45 * np.clip(1 - (yy - topline) / (r * .9), 0, 1))[..., None]
+        over(roi, np.clip(iris, 0, 1) * .96, np.clip((1.04 - d) * r / 2, 0, 1) * om)
+        pupil = .42 - wide * .08
+        over(roi, hexc('#0b0a10'), np.clip((pupil - d) * r / 1.6, 0, 1) * om)
+        for dx, dy, rr, a in ((-.34, -.36, .16, .95), (.36, .34, .08, .55)):
+            dd = np.hypot(xx - (ic[0] + dx * r), yy - (ic[1] + dy * r))
+            over(roi, hexc('#ffffff'), np.clip(rr * r - dd + .7, 0, 1) * om * a)
+        line_top = top_s
+        if blink > .01:  # повіка їде вниз по очному яблуку
+            by = np.interp(top_s[:, 0], bot_s[:, 0], bot_s[:, 1])
+            line_top = top_s.copy()
+            line_top[:, 1] += (by - top_s[:, 1]) * min(blink, 1)
+            lid = poly_mask(roi.shape, np.vstack([top_s + [0, -3], line_top[::-1] + [0, 1]]))
+            col = lid_col if lid_col is not None else hexc('#a86a58')
+            shade = np.clip((yy - topline) / (r * 1.6), 0, 1)
+            lid_rgb = np.clip(col * (1.14 - .30 * np.abs(shade - .42))[..., None], 0, 1)
+            over(roi, lid_rgb.astype(np.float32), lid)
+            hi_ = np.exp(-(((xx - c[0]) / (ew * .26)) ** 2 + ((yy - c[1] + r * .15) / (r * .5)) ** 2))
+            over(roi, hexc('#e6ab8d'), hi_ * lid * .5)
+        stroke(roi, line_top + [0, -1.5], 9, hexc('#22101a'), .95)
+        stroke(roi, bot_s[18:-6] + [0, 1.5], 3.2, hexc('#5a2a30'), .6)
+        stroke(roi, bot_s[30:-20] + [0, -1], 2, hexc('#f2c3ae'), .7 * (1 - blink))
+        stroke(roi, spline(cr) + [0, -5 - wide * 3], 4.5, hexc('#5e2b2c'), .6)
+        for i in range(16):
+            j = int(local_rng.uniform(.05, .95) * (len(line_top) - 1))
+            side = (line_top[j][0] - c[0]) / ew
+            sag = 1 - 2 * min(blink, 1)
+            stroke(roi, [line_top[j] + [0, -2 * sag], line_top[j] + [side * 9, -7 * sag], line_top[j] + [side * 18, -10 * sag]], 2.2, hexc('#1c0c14'), .75)
+
+
+def draw_glasses(img, skin):
+    H, W = img.shape[:2]
+    src = img
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    fr_out = [spline(LENS_L_OUT, 8, True), spline(LENS_R_OUT, 8, True)]
+    fr_in = [spline(LENS_L_IN, 8, True), spline(LENS_R_IN, 8, True)]
+    frame = np.zeros((H, W), np.float32)
+    lens = np.zeros((H, W), np.float32)
+    for o, i in zip(fr_out, fr_in):
+        frame += poly_mask(src.shape, o) - poly_mask(src.shape, i)
+        lens += poly_mask(src.shape, i)
+    for p in (BRIDGE, TEMPLE_L, TEMPLE_R):
+        frame = np.maximum(frame, poly_mask(src.shape, spline(p, 8, True)))
+    frame = np.clip(frame, 0, 1)
+    shadow = cv2.warpAffine(frame, np.float32([[1, 0, 9], [0, 1, 22]]), (W, H))
+    over(img, img * [.60, .52, .62], blur(shadow, 5) * skin * (1 - frame) * .75)
+    over(img, hexc('#cfe2f2'), lens * .045)
+    for o in (LENS_L_IN, LENS_R_IN):
+        x0, y0 = o.min(0)
+        x1, y1 = o.max(0)
+        for k, wdt, a in ((.16, 34, .11), (.34, 12, .13)):
+            gl = poly_mask(src.shape, [(x0 + (x1 - x0) * k, y1), (x0 + (x1 - x0) * k + wdt, y1),
+                                       (x0 + (x1 - x0) * (k + .42) + wdt, y0), (x0 + (x1 - x0) * (k + .42), y0)])
+            over(img, hexc('#ffffff'), gl * poly_mask(src.shape, o) * a)
+    refr = cv2.warpAffine(img, np.float32([[1, 0, 4], [0, 1, 3]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+    img[:] = img * (1 - frame[..., None]) + refr * frame[..., None]
+    over(img, ramp((yy - 640) / 420, [(0, '#f4ddd2'), (.5, '#e7c4b4'), (1, '#f1dccd')]), frame * .40)
+    for o, i in zip(fr_out, fr_in):
+        stroke(img, np.vstack([o, o[:1]]), 3.2, hexc('#6a3a42'), .55, taper=False)
+        stroke(img, np.vstack([i, i[:1]]), 2.6, hexc('#7a4a50'), .45, taper=False)
+        n = len(o)
+        stroke(img, o[: int(n * .34)] + [1.5, 4], 4.6, hexc('#ffffff'), .95)
+        stroke(img, i[int(n * .5): int(n * .74)] + [0, 2], 3.6, hexc('#ffffff'), .85)
+        stroke(img, o[int(n * .78): int(n * .98)] + [3, 0], 2.6, hexc('#dcefff'), .8)
+    for p in (TEMPLE_L, TEMPLE_R, BRIDGE):
+        s_ = spline(p, 8, True)
+        stroke(img, np.vstack([s_, s_[:1]]), 2.6, hexc('#6a3a42'), .5, taper=False)
+    stroke(img, spline(TEMPLE_L[:5]) + [2, 8], 4, hexc('#ffffff'), .75)
+    stroke(img, spline(BRIDGE[:3]) + [0, 7], 4, hexc('#ffffff'), .8)
+    for h_ in HINGES:
+        over(img, hexc('#d9d3cc'), poly_mask(src.shape, h_) * .9)
+        stroke(img, np.vstack([h_, h_[:1]]), 3, hexc('#2c2228'), .75, taper=False)
+        c = h_.mean(0)
+        stroke(img, [c + [-9, -6], c + [8, -4]], 4, hexc('#ffffff'), 1)
+
+
+def main(photo, parse, landmarks, out, layers=None):
     src = cv2.imread(photo)
     lab_ = np.load(parse)
     lm = np.load(landmarks)[:, :2].astype(np.float32)
@@ -299,38 +413,8 @@ def main(photo, parse, landmarks, out):
     edge = hair * (1 - cv2.erode(hair, np.ones((17, 17), np.uint8)))
     edge *= (blur(person, 6) < .93)
 
-    # --- очі ---
-    for eye, up, lo_, crease, iris_i in ((EYE_L, UP_L, LO_L, CREASE_L, 468), (EYE_R, UP_R, LO_R, CREASE_R, 473)):
-        opening = spline(lm[eye], 6, closed=True)
-        om = poly_mask(src.shape, opening)
-        c = lm[iris_i]
-        r = np.mean(np.linalg.norm(lm[iris_i + 1:iris_i + 5] - c, axis=1)) * 1.06
-        ew = np.ptp(opening[:, 0])
-        sclera = ramp(np.clip(1 - np.abs(xx - c[0]) / ew, 0, 1), [(0, '#7d585c'), (.45, '#ac9593'), (1, '#d0c1bd')])
-        topline = np.interp(xx, lm[up][:, 0], lm[up][:, 1]).astype(np.float32)
-        sclera *= (1 - .42 * np.clip(1 - (yy - topline) / (r * 1.4), 0, 1))[..., None]
-        over(img, sclera, om)
-        d = np.hypot(xx - c[0], yy - c[1]) / r
-        th_ = np.arctan2(yy - c[1], xx - c[0])
-        iris = ramp(np.clip(d, 0, 1), [(0, '#6e6248'), (.42, '#68787a'), (.62, '#5f7886'), (.84, '#435765'), (1, '#161d26')])
-        spokes = .5 + .5 * np.sin(th_ * 34 + np.sin(th_ * 9) * 2)
-        iris *= (1 + .22 * (spokes - .5) * np.clip((d - .4) * 3, 0, 1))[..., None]
-        iris *= (1 + .35 * np.clip(yy - c[1], 0, r) / r)[..., None]
-        iris *= (1 - .45 * np.clip(1 - (yy - topline) / (r * .9), 0, 1))[..., None]
-        over(img, np.clip(iris, 0, 1) * .96, np.clip((1.04 - d) * r / 2, 0, 1) * om)
-        over(img, hexc('#0b0a10'), np.clip((.42 - d) * r / 1.6, 0, 1) * om)
-        for dx, dy, rr, a in ((-.34, -.36, .16, .95), (.36, .34, .08, .55)):
-            dd = np.hypot(xx - (c[0] + dx * r), yy - (c[1] + dy * r))
-            over(img, hexc('#ffffff'), np.clip(rr * r - dd + .7, 0, 1) * om * a)
-        stroke(img, spline(lm[up]) + [0, -1.5], 9, hexc('#22101a'), .95)
-        stroke(img, spline(lm[lo_])[18:-6] + [0, 1.5], 3.2, hexc('#5a2a30'), .6)
-        stroke(img, spline(lm[lo_])[30:-20] + [0, -1], 2, hexc('#f2c3ae'), .7)
-        stroke(img, spline(lm[crease]) + [0, -5], 4.5, hexc('#5e2b2c'), .6)
-        for i in range(16):
-            q = spline(lm[up], 20)
-            j = int(rng.uniform(.05, .95) * (len(q) - 1))
-            side = (q[j][0] - c[0]) / ew
-            stroke(img, [q[j] + [0, -2], q[j] + [side * 9, -7], q[j] + [side * 18, -10]], 2.2, hexc('#1c0c14'), .75)
+    if not layers:
+        draw_eyes(img, lm)
 
     # --- лінії форми ---
     ink = hexc('#451a22')
@@ -366,53 +450,26 @@ def main(photo, parse, landmarks, out):
     contour(cloth, 5, hexc('#0d030a'), .75)
     contour(neck, 3, hexc('#3a141e'), .45, 1100, 1900)
 
-    # --- окуляри: прозора оправа ---
-    fr_out = [spline(LENS_L_OUT, 8, True), spline(LENS_R_OUT, 8, True)]
-    fr_in = [spline(LENS_L_IN, 8, True), spline(LENS_R_IN, 8, True)]
-    frame = np.zeros((H, W), np.float32)
-    lens = np.zeros((H, W), np.float32)
-    for o, i in zip(fr_out, fr_in):
-        frame += poly_mask(src.shape, o) - poly_mask(src.shape, i)
-        lens += poly_mask(src.shape, i)
-    for p in (BRIDGE, TEMPLE_L, TEMPLE_R):
-        frame = np.maximum(frame, poly_mask(src.shape, spline(p, 8, True)))
-    frame = np.clip(frame, 0, 1)
-    shadow = cv2.warpAffine(frame, np.float32([[1, 0, 9], [0, 1, 22]]), (W, H))
-    over(img, img * [.60, .52, .62], blur(shadow, 5) * skin * (1 - frame) * .75)
-    over(img, hexc('#cfe2f2'), lens * .045)
-    for o in (LENS_L_IN, LENS_R_IN):
-        x0, y0 = o.min(0)
-        x1, y1 = o.max(0)
-        for k, wdt, a in ((.16, 34, .11), (.34, 12, .13)):
-            gl = poly_mask(src.shape, [(x0 + (x1 - x0) * k, y1), (x0 + (x1 - x0) * k + wdt, y1),
-                                       (x0 + (x1 - x0) * (k + .42) + wdt, y0), (x0 + (x1 - x0) * (k + .42), y0)])
-            over(img, hexc('#ffffff'), gl * poly_mask(src.shape, o) * a)
-    refr = cv2.warpAffine(img, np.float32([[1, 0, 4], [0, 1, 3]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
-    img = img * (1 - frame[..., None]) + refr * frame[..., None]
-    over(img, ramp((yy - 640) / 420, [(0, '#f4ddd2'), (.5, '#e7c4b4'), (1, '#f1dccd')]), frame * .40)
-    for o, i in zip(fr_out, fr_in):
-        stroke(img, np.vstack([o, o[:1]]), 3.2, hexc('#6a3a42'), .55, taper=False)
-        stroke(img, np.vstack([i, i[:1]]), 2.6, hexc('#7a4a50'), .45, taper=False)
-        n = len(o)
-        stroke(img, o[: int(n * .34)] + [1.5, 4], 4.6, hexc('#ffffff'), .95)
-        stroke(img, i[int(n * .5): int(n * .74)] + [0, 2], 3.6, hexc('#ffffff'), .85)
-        stroke(img, o[int(n * .78): int(n * .98)] + [3, 0], 2.6, hexc('#dcefff'), .8)
-    for p in (TEMPLE_L, TEMPLE_R, BRIDGE):
-        s_ = spline(p, 8, True)
-        stroke(img, np.vstack([s_, s_[:1]]), 2.6, hexc('#6a3a42'), .5, taper=False)
-    stroke(img, spline(TEMPLE_L[:5]) + [2, 8], 4, hexc('#ffffff'), .75)
-    stroke(img, spline(BRIDGE[:3]) + [0, 7], 4, hexc('#ffffff'), .8)
-    for h_ in HINGES:
-        over(img, hexc('#d9d3cc'), poly_mask(src.shape, h_) * .9)
-        stroke(img, np.vstack([h_, h_[:1]]), 3, hexc('#2c2228'), .75, taper=False)
-        c = h_.mean(0)
-        stroke(img, [c + [-9, -6], c + [8, -4]], 4, hexc('#ffffff'), 1)
+    if not layers:
+        draw_glasses(img, skin)
 
     # --- гудзики ---
     for bx, by, br in ((451, 1712, 23), (769, 1918, 25)):
         over(img, hexc('#2b2430'), poly_mask(src.shape, cv2.ellipse2Poly((bx, by), (br, br + 3), 0, 0, 360, 10)))
         stroke(img, spline([(bx - br + 6, by - 3), (bx - 4, by - br + 6), (bx + 10, by - br + 8)]), 4, hexc('#cfc4d8'), .9)
 
+    if layers:
+        black, white = np.zeros_like(img), np.ones_like(img)
+        draw_glasses(black, skin)
+        draw_glasses(white, skin)
+        ga = np.clip(1 - (white - black).mean(axis=2), 0, 1)
+        lid = np.median(img[(skin > .9) & (np.abs(yy - lm[27, 1] + 6) < 6) & (np.abs(xx - lm[27, 0]) < 40)], axis=0)
+        np.savez_compressed(f'{layers}/rig.npz', base=(np.clip(img, 0, 1) * 255).astype(np.uint8),
+                            glass=(np.clip(black, 0, 1) * 255).astype(np.uint8), glass_a=(ga * 255).astype(np.uint8),
+                            person=(person * 255).astype(np.uint8), hair=(hair * 255).astype(np.uint8),
+                            face=(face * 255).astype(np.uint8), neck=(neck * 255).astype(np.uint8),
+                            cloth=(cloth * 255).astype(np.uint8), lm=lm, lm3=np.load(landmarks), lid=lid)
+        return
     compose(img, person, hair, edge, ang_curl, gray, out)
 
 
@@ -517,4 +574,7 @@ def compose(img, person, hair, edge, ang_curl, gray, out):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:5])
+    if len(sys.argv) > 5 and sys.argv[4] == '--layers':
+        main(*sys.argv[1:4], None, layers=sys.argv[5])
+    else:
+        main(*sys.argv[1:5])
