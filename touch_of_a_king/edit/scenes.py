@@ -6,6 +6,7 @@ import numpy as np
 
 import actors
 import levy
+from acting import K, alive, pulse
 from eye import macro_eye
 from fx import (GILT, H, INK, W, XX, YY, Layer, add, affine_frame, blur, chroma, comp, dir_blur, dust, ease_io, ease_out,
                 glow, hexc, lum, lut, noise, over, rays, ring, shards, smooth, text_layer, to_gilt, to_ink, zoom_blur)
@@ -23,9 +24,9 @@ def blank(c='#000000'):
 
 # ---------- персонаж ----------
 def put_levy(img, x, y, s, rot=0.0, mode='color', warm=1.0, cool=1.0, key=1.0, gold=None, warm_col='#ffb452',
-             cool_col='#6f9dff', blur_s=0.0, alpha=1.0, **face):
+             cool_col='#6f9dff', blur_s=0.0, alpha=1.0, t=None, **face):
     """Затверджений образ у кадрі. mode: color | ink. gold: маска кадру, де він уже золотий."""
-    lay = levy.rig().render(**face)
+    lay = levy.rig().render(**(face if t is None else alive(t, face)))
     rgb, a = lay.warp(x, y, s, rot)
     plain = rgb / np.maximum(a, 1e-3)[..., None]
     if mode == 'ink':
@@ -46,8 +47,12 @@ def put_levy(img, x, y, s, rot=0.0, mode='color', warm=1.0, cool=1.0, key=1.0, g
 
 
 def put_body(img, x, y, s, params, mode='ink', rot=0.0, arms=((8, 4), (8, 4)), spread=0, hi=1.0, rim=1.0,
-             rim_col='#f4efe6', outline=0.0, blur_s=0.0, legs=None, alpha=1.0):
-    lay = actors.body(params, arms=arms, spread=spread, hi=hi, legs=legs)
+             rim_col='#f4efe6', outline=0.0, blur_s=0.0, legs=None, alpha=1.0, t=None, shrug=0.0, lean=0.0):
+    if t is not None:
+        params = alive(t, params)
+        shrug += .12 * np.sin(t * 2.5)
+        lean += .5 * np.sin(t * 1.4)
+    lay = actors.body(params, arms=arms, spread=spread, hi=hi, legs=legs, shrug=shrug, lean=lean)
     rgb, a = lay.warp(x, y, s / hi, rot)
     plain = np.clip(rgb / np.maximum(a, 1e-3)[..., None], 0, 1)
     if mode == 'ink':
@@ -112,7 +117,11 @@ def s01(t, u):
     field(img, cam)
     sx, sy, s = project(cam, 0, 6)
     hpx = 3.3 * s
-    put_body(img, sx, sy - hpx * .795, hpx / 2150, dict(blink=1, mouth=.9, smile=.25), mode='ink', rim=1.0)
+    face = dict(blink=1, smile=K(t, (.4, .1), (1.5, .5)), pitch=K(t, (0, 9), (.9, 7), (1.7, -6)),
+                yaw=K(t, (.3, -9), (1.1, 6), (1.8, 0)), brow_l=K(t, (1.0, 0), (1.5, .6)), brow_r=K(t, (1.0, 0), (1.5, .6)))
+    breath = K(t, (.5, 0), (1.3, 1), (1.85, .15))
+    put_body(img, sx, sy - hpx * .795, hpx / 2150, face, mode='ink', rim=1.0, t=t, shrug=breath,
+             arms=((8 + 9 * breath, 4 + 5 * breath), (8 + 9 * breath, 4 + 5 * breath)))
     dust(img, t, 1, 90, vel=(12, -40), size=(1, 3), color='#e9e4da', alpha=.55)
     stand(img, cam, 'pawn', 'black', -1.05, 2.4, 1.0, reflect=0)
     # поява з чорнильного виплеску
@@ -133,8 +142,12 @@ def s02(t, u):
     push = ease_out(uu / .5, 3)
     s = (1.46 + .07 * push) if hard else (.98 + .09 * push)
     a = put_levy(img, 470 if hard else 548, 930 if hard else 890, s, rot=5 - 1.5 * push if hard else -3 + 1.5 * push,
-                 mode='ink', blink=1.0, mouth=.92, smile=.3, furrow=.3 * ease_io(u / 1.1), breathe=np.sin(t * 2.4) * .6,
-                 roll=-1.5 + 2.5 * ease_io(u / 1.1), yaw=-3 + 4.5 * u / 1.2, warm=1.2)
+                 mode='ink', warm=1.2, t=t,
+                 blink=K(t, (2.2, 1.0), (2.32, .72), (2.44, 1.0)),  # повіки ворухнулись
+                 yaw=K(t, (1.9, -12), (2.45, 7), (2.55, 9), (3.1, -5)), pitch=K(t, (1.9, 8), (2.5, -5), (2.75, -8), (3.1, 3)),
+                 roll=K(t, (1.9, -4), (2.5, 3), (3.1, -2)), brow_l=K(t, (2.0, 0), (2.4, .9), (2.75, .1)),
+                 brow_r=K(t, (2.0, 0), (2.4, .9), (2.75, .1)), jaw=K(t, (2.2, 0), (2.45, .12), (2.7, 0)),
+                 furrow=K(t, (2.6, 0), (3.0, .7)), press=K(t, (2.7, 0), (2.95, .8)), smile=K(t, (2.5, .5), (2.8, 0)))
     glint_on(img, a, (t - 2.55) / .4, 930, .6)
     dust(img, t, 3, 14, vel=(-60, 25), size=(4, 11), color='#f4efe6', alpha=.22)
     return img
@@ -184,8 +197,14 @@ def s03(t, u):
     i = 0 if t < B(6) else 1 if t < B(7) else 2
     sc, px, py, rr = ((.66, 545, 840, 0.0), (.86, 455, 900, -4.5), (.71, 610, 860, 3.5))[i]
     s = sc + .025 * ease_out((t - B(5 + i)) / .45)
-    put_levy(img, px, py, s, rot=rr, mode='ink', blink=1.0, mouth=.92, smile=.3, breathe=np.sin(t * 2.6) * .7,
-             roll=np.sin(t * 1.3) * .8, warm=1.3, cool=1.2)
+    peek = K(t, (3.62, 0), (3.74, 1), (4.2, 1), (4.3, 0))  # одним оком за фігурою
+    put_levy(img, px, py, s, rot=rr, mode='ink', warm=1.3, cool=1.2, t=t,
+             blink=(1.0, 1.0 - .75 * peek) if peek > 0 else 1.0,
+             gaze=K(t, (3.7, (.55, .05)), (4.22, (-.6, .1))),
+             yaw=K(t, (3.11, -10), (3.6, 4), (3.72, 11), (4.25, -12), (4.45, -6), (4.89, 8)),
+             pitch=K(t, (3.11, 3), (3.7, -5), (4.3, 6), (4.6, -6)), roll=K(t, (3.11, 3), (3.7, -5), (4.29, 4), (4.89, -3)),
+             brow_r=K(t, (3.6, 0), (3.75, 1.0), (4.25, .7), (4.4, 0)), brow_l=K(t, (4.3, 0), (4.55, .5)),
+             smirk=K(t, (4.3, 0), (4.5, .9)), smile=K(t, (3.11, .15), (4.89, .5)), shrug=pulse(t, B(7), .14, .35))
     _pass_layer(img, tt, 3100, 12, 4, (1.0, 1.45), 151, ('black',), (1250, 2300))
     return img
 
@@ -210,9 +229,12 @@ def s05(t, u):
         img = blur(sky(t, 'mono', 1500, (420, 700), 600, .6), 6)
         design(img, t * 1.5, .7, 600, 820, 1.0, .28, '#e9e4da')
         k = ease_out(uu / .35, 3)
-        a = put_levy(img, 520 + 20 * k, 880, 1.22 - .1 * k, rot=-4 + 2.5 * k, mode='ink', mouth=.9, smile=.35,
-                     smirk=.85, brow_r=1.0, gaze=(.06 * ease_out((t - 7.45) / .12), 0), yaw=-3 + 5 * ease_io(uu / .6),
-                     warm=1.3)
+        a = put_levy(img, 520 + 20 * k, 880, 1.22 - .1 * k, rot=-4 + 2.5 * k, mode='ink', warm=1.3, t=t,
+                     smile=K(t, (7.26, .1), (7.55, .8)), smirk=K(t, (7.26, .4), (7.5, 1.0)),
+                     brow_r=K(t, (7.26, .1), (7.4, 1.3), (7.85, .8)), brow_l=K(t, (7.26, 0), (7.45, -.35)),
+                     gaze=K(t, (7.26, (0, .15)), (7.42, (-.55, 0)), (7.56, (-.55, 0)), (7.68, (0, 0))),
+                     yaw=K(t, (7.26, -12), (7.5, -5), (7.85, 9)), pitch=K(t, (7.26, 7), (7.5, -5), (7.85, 0)),
+                     roll=K(t, (7.26, 0), (7.6, -6)))
         glint_on(img, a, (uu - .08) / .3, 880, .7)
         dust(img, t, 5, 50, vel=(20, -90), size=(2, 6), color='#f4efe6', alpha=.4)
         return img
@@ -222,15 +244,21 @@ def s05(t, u):
     design(img, tt * 1.5, .5, 540, 780, .8, .22, '#e9e4da')
     s = 1.55 - .25 * p
     y = -90 + p * 700  # камера їде від взуття й костюма вгору до обличчя
-    face = dict(mouth=.9, smile=.3, smirk=.7 * ease_out((tt - 6.75) / .2), brow_r=.9 * ease_out((tt - 6.75) / .2),
-                gaze=(0, 0), yaw=-2 + 3 * p)
+    face = dict(smile=K(tt, (6.3, .1), (6.95, .8)), smirk=K(tt, (6.7, 0), (6.9, .9)),
+                brow_r=K(tt, (6.7, 0), (6.87, 1.2)), brow_l=K(tt, (6.3, -.3), (6.8, -.3), (6.95, .5)),
+                gaze=K(tt, (6.1, (.1, .65)), (6.6, (.1, .65)), (6.78, (0, 0))),  # оглядає костюм, тоді на глядача
+                pitch=K(tt, (6.1, 11), (6.6, 10), (6.85, -6), (7.2, -2)), yaw=K(tt, (6.1, 7), (6.6, -5), (6.9, 6)),
+                roll=K(tt, (6.6, 0), (6.9, -6)))
+    tug = pulse(tt, 6.42, .1, .14) + pulse(tt, 6.66, .1, .2)  # поправляє піджак на грудях
+    reach = K(tt, (6.07, 0), (6.4, 1), (6.92, 1), (7.2, .25))
     frozen = frz <= t < frz + .26
     if frozen:
         over(img, hexc('#f4efe6'), .1)
         m = smooth(.02, -.02, np.hypot((XX - 540) / 700, (YY - 800) / 850) - .72 + (noise(17, 0, 0, 2.5, 2.5) - .5) * .8)
         over(img, hexc('#08070b'), m)
-    put_body(img, 540, y, s, face, mode='ink', hi=1.5, rim=.55, outline=1.0 if frozen else 0.0,
-             arms=((10 + 6 * p, 6), (14 + 26 * p, 40 * p)))
+    put_body(img, 540, y, s, face, mode='ink', hi=1.5, rim=.55, outline=1.0 if frozen else 0.0, t=tt,
+             arms=((10 + 8 * p, 6 + 6 * tug), (14 + 24 * reach - 3 * tug, -138 * reach - 9 * tug)),
+             shrug=.8 * pulse(tt, 6.4, .2, .4), lean=K(tt, (6.07, 2), (6.9, -2.5)))
     dust(img, tt, 5, 60, vel=(20, -90), size=(2, 5), color='#f4efe6', alpha=.4)
     return img
 
@@ -265,17 +293,23 @@ def s06(t, u):
         r = np.radians(rot_)
         return x_ + np.sin(r) * c, y_ + c - np.cos(r) * c, s_, rot_
 
-    arms = ((128 - 100 * f, 28 - 20 * f), (112 - 90 * f, 40 - 30 * f))
-    face = dict(mouth=.2 if t < fly_t else .9, wide=.8 * (1 - f), brow_l=.7 * (1 - f), brow_r=.7 * (1 - f),
-                blink=0, smile=.3 * f)
+    flail = 1 - f
+    arms = ((128 - 100 * f + 26 * np.sin(t * 13) * flail, 28 - 20 * f + 34 * np.sin(t * 13 + 1.2) * flail),
+            (112 - 90 * f + 26 * np.sin(t * 11 + 2) * flail, 40 - 30 * f + 34 * np.sin(t * 11 + 3.4) * flail))
+    face = dict(jaw=K(t, (7.9, .15), (8.15, .95), (8.75, .8), (8.95, .25), (9.6, .1)), wide=K(t, (7.9, .3), (8.15, 1.1), (8.75, 1), (8.95, 0)),
+                brow_l=K(t, (7.9, .3), (8.15, 1.3), (8.75, 1.1), (9.0, .2)), brow_r=K(t, (7.9, .3), (8.15, 1.3), (8.75, 1.1), (9.0, .6)),
+                inner=K(t, (8.0, 0), (8.3, .8), (8.8, 0)), smile=K(t, (8.75, 0), (9.0, 1.0)), squint=K(t, (8.8, 0), (9.1, .5)),
+                gaze=K(t, (7.9, (0, 0)), (8.2, (-.4, .55)), (8.6, (.4, .5)), (8.9, (0, -.3)), (9.4, (0, 0))),
+                yaw=K(t, (7.9, 0), (8.2, -12), (8.6, 12), (9.0, 0), (9.6, 8)), pitch=K(t, (8.0, 0), (8.3, 9), (8.8, 6), (9.1, -10)))
     kick = np.sin(t * 7) * 6
     legs = ((34 + kick, 62), (12 - kick, 28)) if t < fly_t else ((6 + 20 * (1 - f), 10 * (1 - f)), (10, 44 * f))
     if B(13) + .15 < t < fly_t + .25:
         for lag, al in ((.13, .14), (.065, .26)):
             gx, gy, gs, gr = pose(t - lag)
-            put_body(img, gx, gy, gs, face, mode='ink', rot=gr, arms=arms, legs=legs, rim=0, alpha=al)
+            put_body(img, gx, gy, gs, face, mode='ink', rot=gr, arms=arms, legs=legs, rim=0, alpha=al, t=t - lag)
     px, py, ps, pr = pose(t)
-    put_body(img, px, py, ps, face, mode='ink', rot=pr, arms=arms, legs=legs, rim=.6)
+    put_body(img, px, py, ps, face, mode='ink', rot=pr, arms=arms, legs=legs, rim=.6, t=t,
+             shrug=1.0 - f, lean=-5 * flail)
     dust(img, t, 6, 70, vel=(0, -1500 if t < fly_t else 2600), size=(1, 4), color='#f4efe6', alpha=.6, swirl=6)
     return img
 
@@ -296,6 +330,14 @@ def s07(t, u):
     stand(img, cam, 'queen', 'white', 2.4, 7, 2.2)
     stand(img, cam, 'pawn', 'white', -1.2, 5.5, 1.1)
     img = blur(img, 4.5)
+    seen = K(th, (10.42, 0), (10.56, 1))
+    put_levy(img, 235, 500, .5 + .03 * ease_io(u / 1.5), rot=4, mode='ink', warm=.5 + seen, cool=.8, blur_s=1.2, t=t,
+             alpha=.94 * float(smooth(0, .25, u)),
+             gaze=K(th, (9.63, (.75, -.25)), (10.0, (.65, .15)), (10.46, (.55, .65))),
+             yaw=K(th, (9.63, 3), (10.46, 12), (10.65, 7)), pitch=K(th, (9.63, -3), (10.46, 8), (10.62, -3), (11.19, 2)),
+             roll=K(th, (9.63, 2), (10.46, -5)), furrow=.6 * (1 - seen), press=.6 * (1 - seen), wide=1.1 * seen,
+             brow_l=K(th, (10.0, -.2), (10.46, 0), (10.58, 1.2)), brow_r=K(th, (10.0, .3), (10.46, .2), (10.58, 1.3)),
+             jaw=K(th, (10.46, 0), (10.6, .7), (11.0, .45)))
     ks = 1.06
     kx, ky = 470, 1700
     top = ky - 1040 * ks
@@ -322,6 +364,12 @@ def s08(t, u):
     img = sky(t * 2, 'gold', 1500, (540, 800), 560, .42)
     img = img * .75
     rays(img, 540, 820, t, 16, '#ffcf6a', .28, .6)
+    put_levy(img, 225, 520, .62, rot=-7, mode='color', warm=1.6, cool=.4, t=t,
+             gaze=K(t, (11.19, (.6, .5)), (11.6, (.5, -.15)), (11.95, (0, 0))),
+             yaw=K(t, (11.19, 10), (11.6, 5), (11.99, -4)), pitch=K(t, (11.19, 8), (11.7, -7)),
+             wide=K(t, (11.19, 1.0), (11.6, .7), (11.95, 0)), brow_l=K(t, (11.19, 1.1), (11.6, .7), (11.95, .2)),
+             brow_r=K(t, (11.19, 1.2), (11.95, .9)), jaw=K(t, (11.19, .65), (11.55, .4), (11.8, .1)),
+             smile=K(t, (11.4, 0), (11.85, 1.0)))
     lay = turning('king', -(.34 + .7 * p), 'black', 2.0, hot=1.3)
     lay.draw(img, 540 + 30 * u, 2720 - 90 * p, 1.15 + .06 * u, rot=-7 + 12 * p)
     shards(img, u, 21, 46, 540, 700, 1100, (5, 22), grav=700, alpha=.95)
@@ -366,9 +414,15 @@ def s10(t, u):
     field(img, cam, level=lambda d: (R - d) / 2.5, haze='#b9872f')
     sx, sy, s = project(cam, 0, 5.2)
     hpx = 3.9 * s
-    put_body(img, sx, sy - hpx * .795, hpx / 2150,
-             dict(mouth=.92, smile=.35, gaze=(0, -.2), brow_l=.4, brow_r=.4), mode=float(g), rim=1.2,
-             rim_col='#ffd27a', arms=((9 + 13 * g, 8 * g), (9 + 13 * g, 8 * g)))
+    up = ease_io((t - B(22) - .1) / .7)
+    face = dict(smile=K(t, (13.3, .1), (14.2, 1.0)), jaw=K(t, (13.3, 0), (13.6, .45), (14.2, .2)),
+                gaze=K(t, (13.2, (0, .5)), (13.45, (-.7, -.4)), (13.9, (.7, -.55)), (14.25, (0, -.1))),
+                brow_l=K(t, (13.2, 0), (13.5, 1.0)), brow_r=K(t, (13.2, 0), (13.5, 1.1)),
+                yaw=K(t, (13.2, 0), (13.45, -13), (13.95, 13), (14.3, 0)), pitch=K(t, (13.2, 8), (13.7, -11), (14.3, -4)),
+                roll=K(t, (13.2, 0), (13.6, -5), (14.0, 5)))
+    wave = 7 * np.sin(t * 5.3)
+    put_body(img, sx, sy - hpx * .795, hpx / 2150, face, mode=float(g), rim=1.2, rim_col='#ffd27a', t=t,
+             arms=((9 + 62 * up + wave, 6 + 48 * up), (9 + 62 * up - wave, 6 + 48 * up)), shrug=.9 * up, lean=-2 * up)
     ring(img, sx, sy, R * 70, 14, '#ffd27a', .7 * (1 - p), .24)
     dust(img, t, 10, 120, vel=(10, -170), size=(1, 4), alpha=.9)
     return img
@@ -386,9 +440,16 @@ def s11(t, u):
     sc, px, py, rr = ((.83, 540, 850, -3.5), (1.34, 470, 930, 4.5), (1.0, 615, 850, -6.0))[i]
     s = sc + .06 * ease_out((t - B(24 + i)) / .5)
     lookup = ease_out((t - 14.74) / .25)
-    put_levy(img, px, py, s, rot=rr + 1.5 * p, mode='color', warm=1.5, cool=.8, mouth=.95, smile=.05,
-             furrow=.75, brow_l=-.3, brow_r=.1 * lookup, gaze=(0, .05), pitch=-3.5 + 1.5 * p, yaw=-3 + 4 * ease_io(p),
-             roll=-2 + 3 * p)
+    put_levy(img, px, py, s, rot=rr + 1.5 * p, mode='color', warm=1.5, cool=.8, t=t,
+             gaze=K(t, (14.4, (-.75, -.15)), (14.7, (-.6, .1)), (14.85, (.1, -.5)), (15.0, (.7, -.1)), (15.4, (.55, .2)),
+                    (15.6, (-.2, 0)), (15.95, (0, 0))),
+             yaw=K(t, (14.37, -13), (14.75, -7), (14.96, 12), (15.45, 6), (15.6, -8), (16.1, 2)),
+             pitch=K(t, (14.37, 4), (14.75, -9), (14.96, 3), (15.55, 8), (15.9, -5)),
+             roll=K(t, (14.37, -3), (14.96, 5), (15.55, -6), (16.1, -1)),
+             furrow=K(t, (14.37, 1.0), (14.75, .2), (14.96, .9), (15.55, 1.0), (15.95, .3)),
+             brow_l=K(t, (14.7, -.4), (14.85, .8), (15.05, -.3), (15.9, .5)), brow_r=K(t, (14.7, -.2), (14.85, 1.1), (15.05, .2), (15.9, .9)),
+             press=K(t, (14.96, 0), (15.2, .8), (15.55, 0)), jaw=K(t, (14.7, 0), (14.85, .35), (15.0, 0), (15.7, .15)),
+             frown=K(t, (15.4, 0), (15.65, .8), (16.0, 0)), squint=K(t, (15.0, 0), (15.2, .6), (15.55, 0)))
     gold_pieces(img, t, [('queen', 40 - 90 * p, 1760, .75, 9, 3), ('king', 1070 + 90 * p, 1900, .8, 9, 6)])
     dust(img, t, 12, 90, vel=(0, -330), size=(2, 7), alpha=.85)
     return img
@@ -398,9 +459,14 @@ def s11(t, u):
 def s12(t, u):
     p = u / (B(29) - B(27))
     img = sky(t, 'gold', 1900, (260, 420), 500, .2) * .42
-    put_levy(img, 780, 620, 1.0, rot=5, mode='color', warm=1.4, cool=.4, blur_s=7, mouth=.3, wide=.5,
-             brow_l=.7, brow_r=.7, gaze=(-.4, .45))
-    img *= .72
+    put_levy(img, 830, 560, 1.0, rot=5, mode='color', warm=1.4, cool=.4, blur_s=2.6, t=t,
+             wide=K(t, (16.15, .1), (16.7, .5), (16.95, 1.2)), inner=K(t, (16.5, 0), (16.95, 1.0)),
+             brow_l=K(t, (16.15, -.2), (16.9, 1.0)), brow_r=K(t, (16.15, .2), (16.9, 1.1)),
+             gaze=K(t, (16.15, (0, 0)), (16.35, (-.6, .65)), (16.95, (-.5, .7)), (17.2, (-.65, .5))),
+             yaw=K(t, (16.15, 5), (16.45, -10), (17.0, -13), (17.34, -7)),
+             pitch=K(t, (16.15, -3), (16.45, 9), (16.95, 10), (17.15, 2)), roll=K(t, (16.15, 0), (17.0, -6)),
+             jaw=K(t, (16.6, .1), (16.95, .6), (17.34, .4)))
+    img *= .76
     lv = .12 + .5 * ease_io(p) + .06 * ease_out((t - 16.89) / .12)
     tremble = np.sin(t * 47) * (2 + 5 * ease_out((t - 16.89) / .2))
     hand = actors.cursed('open', lv, hot=1.25)
@@ -424,9 +490,13 @@ def s13(t, u):
     front = 1900 - 620 * ease_out(u / 1.0, 2)
     gm = smooth(-40, 40, YY - front + (noise(29, 0, -t * 90, 2, 2) - .5) * 300)
     scare = ease_out((t - 17.34) / .14, 3)
-    a = put_levy(img, 540, 880, 1.1 + .12 * ease_io(p), mode='color', gold=gm, warm=1.1, cool=1.0, mouth=.75 - 1.0 * scare,
-                 wide=1.15 * scare, brow_l=1.15 * scare, brow_r=1.15 * scare, furrow=.5, gaze=(0, .1),
-                 roll=np.sin(t * 38) * .7, yaw=np.sin(t * 29) * 1.2)
+    a = put_levy(img, 540, 880, 1.1 + .12 * ease_io(p), mode='color', gold=gm, warm=1.1, cool=1.0, t=t,
+                 wide=1.2 * scare, brow_l=1.2 * scare, brow_r=1.2 * scare, inner=1.0 * scare, furrow=.3,
+                 jaw=K(t, (17.34, 0), (17.48, .75), (17.68, .5), (17.87, .65)),
+                 gaze=K(t, (17.34, (0, -.1)), (17.46, (.1, .75)), (17.68, (-.1, .75)), (17.8, (0, 0))),
+                 pitch=K(t, (17.34, -6), (17.48, 11), (17.68, 9), (17.84, -5)),
+                 yaw=np.sin(t * 29) * 1.2 + K(t, (17.34, 6), (17.55, -8), (17.85, 2)),
+                 roll=np.sin(t * 38) * .9, breathe=np.sin(t * 17) * 1.2, shrug=.9 * scare)
     edge = np.exp(-((YY - front + (noise(29, 0, -t * 90, 2, 2) - .5) * 300) / 16) ** 2) * a
     img += edge[..., None] * hexc('#ffe08a') * .7 + blur(edge, 18)[..., None] * hexc('#ffb840') * .7
     dust(img, t, 14, 70, vel=(0, -260), size=(2, 6), alpha=.9)
@@ -440,8 +510,9 @@ def s14(t, u):
     clock(img, 540, 800, 760, 5.9, 0.02 + .35 * max(0, .14 - u) * 8, .5, '#ffe6b0')
     close = ease_io((u - .1) / .34)
     gm = smooth(-40, 40, YY - 1290 + (noise(29, 0, -frz * 90, 2, 2) - .5) * 300)
-    put_levy(img, 540, 880, .93, mode='color', gold=gm, warm=1.0, cool=.9, mouth=.55 + .4 * close, wide=.6 * (1 - close),
-             blink=close, brow_l=.5 * (1 - close), brow_r=.5 * (1 - close))
+    put_levy(img, 540, 880, .93, mode='color', gold=gm, warm=1.0, cool=.9, wide=.6 * (1 - close), t=t,
+             blink=close, brow_l=.6 * (1 - close), brow_r=.6 * (1 - close), inner=.8 * (1 - close),
+             jaw=.45 * (1 - close), press=.7 * close, pitch=-5 + 16 * close, roll=-6 * close, shrug=.8 * (1 - close))
     dust(img, frz, 14, 70, vel=(0, -260), size=(2, 6), alpha=.7)
     img *= 1 - .9 * ease_io((u - .34) / .25)
     return img
@@ -480,9 +551,20 @@ def s15(t, u):
         s, px, py, rr = 1.24 + .05 * ease_out((t - B(34)) / .5), 500, 900, 4.0
     elif t >= B(35):
         s, px, py, rr = .84 + .03 * ease_out((t - B(35)) / .5), 570, 850, -3.5
-    a = put_levy(img, px, py, s, rot=rr, mode='color', warm=1.5, cool=1.1, blink=1 - open_, mouth=.93, smile=.3 * smirk,
-                 smirk=.95 * smirk, brow_r=1.0 * smirk, brow_l=-.15 * smirk, wide=.25 * open_ * (1 - smirk),
-                 gaze=(0, 0), yaw=-4 + 6 * ease_io(p), roll=2.5 * smirk - 1.5, breathe=np.sin(t * 5) * .7)
+    nod = sum(pulse(t, B(k), .07, .3) for k in (32, 33, 34, 35))  # кивок у кожну долю
+    a = put_levy(img, px, py, s, rot=rr, mode='color', warm=1.5, cool=1.1, t=t, blink=1 - open_,
+                 wide=K(t, (19.2, 1.1), (19.6, .2), (19.8, 0)), furrow=K(t, (19.11, .8), (19.55, .2), (19.75, 0)),
+                 gaze=K(t, (19.18, (0, 0)), (19.3, (-.75, -.1)), (19.55, (-.7, -.1)), (19.68, (0, 0)), (20.29, (0, 0)),
+                        (20.42, (.7, -.15)), (20.75, (.65, -.15)), (20.9, (0, 0))),
+                 yaw=K(t, (19.11, 0), (19.32, -12), (19.56, -11), (19.72, 4), (20.29, -6), (20.45, 11), (20.75, 9),
+                       (20.92, -7), (21.45, 6)),
+                 pitch=K(t, (19.11, 6), (19.3, -6), (19.7, 0), (20.9, -5), (21.45, -2)) + 7 * nod,
+                 roll=K(t, (19.11, 0), (19.75, -5), (20.29, 6), (20.89, -5), (21.45, 3)),
+                 smirk=K(t, (19.68, 0), (19.85, 1.0), (20.5, .6), (20.95, 1.0)), smile=K(t, (19.7, 0), (20.0, .5), (20.9, .5), (21.1, 1.0)),
+                 jaw=K(t, (19.11, .2), (19.4, .35), (19.7, 0), (20.9, 0), (21.1, .4), (21.45, .2)),
+                 brow_r=K(t, (19.11, .9), (19.6, .2), (19.82, 1.35), (20.6, .8), (20.95, 1.3)),
+                 brow_l=K(t, (19.11, .9), (19.6, .1), (19.82, -.35), (20.35, .7), (20.95, -.3), (21.2, .7)),
+                 shrug=.8 * nod)
     glint_on(img, a, (t - B(34)) / .4, 850, .7)
     ribbons(img, t, .9)
     for k in (32, 33, 34, 35):
@@ -567,7 +649,10 @@ def s17(t, u):
     piece('king', 'black', 2.0).draw(img, sx + 190 * ks * fall * 1.0, sy, ks / 2, rot=58 * fall)
     lx, ly, ls = project(cam, 0, 4.6)
     hpx = 3.1 * ls
-    lay = actors.back_view()
+    cheer = ease_out((t - B(43) - .12) / .3, 3)  # король валиться — кулак угору
+    ready = K(t, (B(42) - .02, 0), (B(42) + .2, 1))
+    lay = actors.back_view(arms=((8 + 14 * ready, 4 + 20 * ready), (8 + 14 * ready + 108 * cheer, 4 + 20 * ready + 62 * cheer)),
+                           shrug=.8 * pulse(t, B(42), .2, .6) + cheer)
     rgb, a = lay.warp(lx, ly - hpx * .795, hpx / 2150)
     from fx import rim as rimf
     rgb = rgb * .72
@@ -579,8 +664,16 @@ def s17(t, u):
     if wave_t > 0:
         ring(img, lx, ly, R * 90, 12, '#fff0bd', max(0, 1 - wave_t / .9), .24)
     dust(img, t, 17, 110, vel=(-20, -120), size=(1, 5), alpha=.9)
-    if B(41) <= t < B(42):
-        img = affine_frame(img, 1.55 + .09 * ease_out((t - B(41)) / .5), cx=540, cy=ly - hpx * .66, rot=-3)
+    if B(41) <= t < B(42):  # його обличчя: дивиться вгору на чорного короля
+        uu = t - B(41)
+        img = blur(img, 7) * .55
+        put_levy(img, 540, 900, 1.12 + .1 * ease_out(uu / .55), rot=-3, mode='color', warm=1.7, cool=1.0, t=t,
+                 gaze=K(t, (24.44, (0, .5)), (24.6, (0, -.45)), (24.86, (.05, -.42)), (25.0, (0, 0))),
+                 pitch=K(t, (24.44, 8), (24.66, -11), (24.85, -10), (25.02, 6)), yaw=K(t, (24.44, -10), (25.0, 7)),
+                 roll=K(t, (24.44, 3), (25.0, -4)), furrow=K(t, (24.44, .2), (24.7, 1.0)), press=K(t, (24.55, 0), (24.75, 1.0), (24.9, 0)),
+                 brow_l=K(t, (24.44, .8), (24.75, -.4)), brow_r=K(t, (24.44, .8), (24.75, -.2), (24.95, .9)),
+                 squint=K(t, (24.6, 0), (24.85, .8)), smirk=K(t, (24.82, 0), (25.0, 1.0)), shrug=.6)
+        dust(img, t, 17, 40, vel=(-20, -120), size=(1, 5), alpha=.9)
     elif t >= B(43):
         img = affine_frame(img, 1.22 + .1 * ease_io((t - B(43)) / .6), cx=610, cy=ly - hpx * .6, rot=2)
     return img
@@ -634,6 +727,14 @@ def s18(t, u):
     flat = piece('king', 'black', 2.0)
     if u < .12:
         turning('king', 1.0, 'black', 2.0).draw(img, 620, 1430, .42, rot=58 + 260 * u)
+    rise = ease_out((u - .45) / .75, 3)
+    if u > .45:
+        put_levy(img, 543, 1010 + 260 + 700 * (1 - rise), .60, mode='color', warm=1.6, cool=1.1, t=t,
+                 gaze=K(t, (26.7, (-.6, -.35)), (27.05, (-.55, -.45)), (27.35, (.6, -.45)), (27.7, (.3, -.4)), (28.0, (0, -.35))),
+                 yaw=K(t, (26.7, -10), (27.1, -8), (27.45, 11), (28.0, 2)), pitch=K(t, (26.7, -6), (27.3, -10), (28.0, -6)),
+                 roll=K(t, (26.7, 4), (27.4, -5), (28.0, 0)), wide=K(t, (26.7, 1.0), (27.3, .6), (27.9, .1)),
+                 brow_l=K(t, (26.7, 1.1), (27.6, .6), (28.0, .2)), brow_r=K(t, (26.7, 1.2), (28.0, .9)),
+                 jaw=K(t, (26.7, .6), (27.2, .45), (27.7, 0)), smile=K(t, (27.2, 0), (27.8, 1.0)))
     shards(img, u, 61, 190, 560, 1330, 2100, (8, 62), grav=900)
     shards(img, u - .06, 62, 90, 560, 1300, 1100, (4, 20), color_a='#fff8dd', grav=300)
     ring(img, 560, 1380, 100 + ease_out(u / .7) * 1200, 14, '#fff0bd', max(0, 1 - u / .7), .3)
@@ -647,12 +748,17 @@ def s19(t, u):
     img = portrait_bg(t, .8)
     img *= .82
     arrive = ease_out(u / .7, 3)
-    wink = max(0, 1 - abs(t - 29.2) / .11)
-    a = put_levy(img, 543, 1010 + 260 * (1 - arrive), .60 + .025 * ease_io(u / 2), mode='color', warm=1.6, cool=1.1,
-                 mouth=.93, smile=.35, smirk=.9, brow_r=.85 + .25 * ease_out((t - B(48)) / .2), brow_l=-.1,
-                 gaze=(0, 0), blink=wink, yaw=2 - 3 * ease_io(u / 1.6), roll=1.5 * np.sin(t * 1.4), breathe=np.sin(t * 3) * .6,
-                 alpha=float(smooth(0, .3, u)))
-    glint_on(img, a, (t - B(48)) / .45, 1010, .75)
+    wink = K(t, (29.1, 0.0), (29.18, 1.0), (29.32, 1.0), (29.42, 0.0))
+    a = put_levy(img, 543, 1010 + 260 * (1 - arrive), .60 + .025 * ease_io(u / 2), mode='color', warm=1.6, cool=1.1, t=t,
+                 blink=(0.0, wink) if wink > 0 else 0.0,  # підморгування одним оком
+                 gaze=K(t, (28.0, (0, -.35)), (28.14, (0, -.48)), (28.36, (0, -.45)), (28.52, (0, 0))),
+                 pitch=K(t, (28.0, -6), (28.3, -9), (28.6, 2), (28.75, 8), (28.92, -1), (29.5, 0)),
+                 yaw=K(t, (28.0, 2), (28.3, -8), (28.62, 3), (29.2, 9), (29.7, 3)),
+                 roll=K(t, (28.5, 0), (28.8, -4), (29.2, 7), (29.8, 3)),
+                 smile=K(t, (28.0, 1.0), (28.3, .4), (28.6, .7), (29.1, 1.0)), smirk=K(t, (28.4, .2), (28.62, 1.0)),
+                 brow_r=K(t, (28.0, .9), (28.45, .2), (28.62, 1.3), (29.0, 1.0)), brow_l=K(t, (28.0, .2), (28.6, -.2)),
+                 jaw=K(t, (29.25, 0), (29.45, .16), (29.8, .1)))
+    glint_on(img, a, (t - B(48)) / .45, 1010, .75)  # без появи з прозорості: портрет уже в кадрі з s18
     ribbons(img, t, .9, 1720)
     for lay, y in title_layers():
         lay.draw(img, 540, y, 1.0 + .03 * ease_io(u / 2))

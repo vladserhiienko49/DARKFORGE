@@ -162,11 +162,13 @@ def soft_posterize(L, mask, levels, sigma, mix):
     return out * mix + L * (1 - mix)
 
 
-def draw_eyes(img, lm, gaze=(0.0, 0.0), blink=0.0, wide=0.0, lid_col=None):
-    """Очі поверх малюнка. gaze у радіусах райдужки, blink 0..1, wide -1..1."""
+def draw_eyes(img, lm, gaze=(0.0, 0.0), blink=0.0, wide=0.0, lid_col=None, squint=0.0):
+    """Очі поверх малюнка. gaze у радіусах райдужки, blink 0..1 (або пара для лівого й правого), wide -1..1, squint 0..1."""
+    blinks = blink if isinstance(blink, (tuple, list)) else (blink, blink)
     H, W = img.shape[:2]
     local_rng = np.random.default_rng(11)
-    for eye, up, lo_, crease, iris_i in ((EYE_L, UP_L, LO_L, CREASE_L, 468), (EYE_R, UP_R, LO_R, CREASE_R, 473)):
+    for side_i, (eye, up, lo_, crease, iris_i) in enumerate(((EYE_L, UP_L, LO_L, CREASE_L, 468), (EYE_R, UP_R, LO_R, CREASE_R, 473))):
+        blink = blinks[side_i]
         c0 = lm[iris_i]
         r = np.mean(np.linalg.norm(lm[iris_i + 1:iris_i + 5] - c0, axis=1)) * 1.06
         x0, y0 = np.floor(lm[crease + eye].min(0) - [40, 50]).astype(int)
@@ -179,7 +181,7 @@ def draw_eyes(img, lm, gaze=(0.0, 0.0), blink=0.0, wide=0.0, lid_col=None):
         hump = np.sin(np.linspace(0, np.pi, len(top)))[:, None]
         top = top + hump * [0, -wide * r * .42]
         hump_b = np.sin(np.linspace(0, np.pi, len(bot)))[:, None]
-        bot = bot + hump_b * [0, wide * r * .14]
+        bot = bot + hump_b * [0, wide * r * .14 - squint * r * .42]
         top_s, bot_s = spline(top), spline(bot)
         if top_s[0, 0] > top_s[-1, 0]:
             top_s = top_s[::-1]

@@ -242,14 +242,20 @@ def _head(params):
     return rig().render(**params)
 
 
-def body(params=None, arms=((8, 4), (8, 4)), spread=0, hi=1.0, head_layer=None, legs=None):
-    """Повна фігура спереду. arms: (плече, лікоть) у градусах від тулуба. hi: масштаб полотна (для середніх планів)."""
+def body(params=None, arms=((8, 4), (8, 4)), spread=0, hi=1.0, head_layer=None, legs=None, shrug=0.0, lean=0.0):
+    """Повна фігура спереду. arms: (плече, лікоть) у градусах від тулуба; якщо сума < -40, кисть перед торсом.
+    shrug: плечі вгору 0..1, lean: нахил корпусу в градусах. hi: масштаб полотна (для середніх планів)."""
     pad = 400  # запас, щоб розведені руки не обрізались
     size = (int((1100 + 2 * pad) * hi), int(2300 * hi))
     canvas = np.zeros((size[1], size[0], 3), np.float32)
     alpha = np.zeros((size[1], size[0]), np.float32)
 
-    def put(layer, x, y, s=1.0, rot=0.0):
+    def put(layer, x, y, s=1.0, rot=0.0, upper=False):
+        if upper and lean:  # верх тіла нахиляється навколо таза
+            r = np.radians(lean)
+            dx, dy = x - CX, y - 1150
+            x, y = CX + dx * np.cos(r) - dy * np.sin(r), 1150 + dx * np.sin(r) + dy * np.cos(r)
+            rot += lean
         rgb, a = layer.warp((x + pad) * hi, y * hi, s * hi, rot, size=size)
         canvas[:] = canvas * (1 - a[..., None]) + rgb
         alpha[:] = alpha + a * (1 - alpha)
@@ -263,34 +269,36 @@ def body(params=None, arms=((8, 4), (8, 4)), spread=0, hi=1.0, head_layer=None, 
             ky = hy + np.cos(np.radians(h_)) * 450
             put(_shin(s), kx, ky, 1.0, -s * (h_ - k_))
             put(_thigh(s), hx, hy, 1.0, -s * h_)
+    front = []
     for s, (a1, a2) in zip((-1, 1), arms):
-        sx, sy = CX + s * 236, 520
+        sx, sy = CX + s * 236, 520 - 34 * shrug
         ex = sx + s * np.sin(np.radians(a1)) * 350
         ey = sy + np.cos(np.radians(a1)) * 350
-        put(_forearm(s), ex, ey, 1.0, -s * (a1 + a2))
-        put(_upper_arm(s), sx, sy, 1.06, -s * a1)
+        fore = (_forearm(s), ex, ey, 1.0, -s * (a1 + a2))
+        if a1 + a2 < -40:
+            front.append(fore)
+        else:
+            put(*fore, upper=True)
+        put(_upper_arm(s), sx, sy, 1.06, -s * a1, upper=True)
         if a1 > 40:
-            put(_joint(), sx - s * 10, sy + 6)
+            put(_joint(), sx - s * 10, sy + 6, upper=True)
     head = head_layer if head_layer is not None else _head(params or {})
-    put(head, CX + 4, 205, .25)
-    put(_torso(), CX, 420)
+    put(head, CX + 4, 205 + 6 * shrug, .25, upper=True)
+    put(_torso(), CX, 420 - 10 * shrug, upper=True)
+    for f in front:
+        put(*f, upper=True)
     return Layer(canvas, alpha, ((CX + pad) * hi, 420 * hi))
 
 
 @lru_cache(maxsize=None)
-def back_view():
-    """Леві зі спини: кучері, вуха, шия, піджак."""
+def _back_body():
+    """Леві зі спини: кучері, вуха, шия, піджак (без рук)."""
     c = Canvas(1100, 2300)
     legs = _legs(0)
     c.rgb = legs.rgb / np.maximum(legs.a, 1e-4)[..., None] * (legs.a > 0)[..., None]
     c.a = legs.a.copy()
     for s in (-1, 1):
         x = lambda d: CX + s * d
-        arm = c.mask([(x(180), 440), (x(268), 480), (x(300), 700), (x(322), 900), (x(318), 1140), (x(262), 1145),
-                      (x(240), 900), (x(206), 640)])
-        c.paint(arm, BLAZER, R=55, lo=.12)
-        hand = _capsule((c.h, c.w), [(x(290), 1140), (x(292), 1215), (x(286), 1250)], [28, 32, 16])
-        c.paint(hand, SKIN, R=24, lo=.2, gain=.5)
         ear = c.mask(raw=_capsule((c.h, c.w), [(x(112), 188), (x(106), 236)], [26, 17]))
         c.paint(ear, SKIN, R=18, lo=.34)
     neck = c.mask([(CX - 74, 230), (CX + 74, 230), (CX + 82, 420), (CX - 82, 420)])
@@ -324,6 +332,30 @@ def back_view():
         c.a = np.maximum(c.a, c.mask(raw=_capsule((c.h, c.w), [arc[0], arc[2]], [2, 2])))
         c.stroke(arc, 2.8, hx, .95)
     return c.straight((CX, 420))
+
+
+def back_view(arms=((8, 4), (8, 4)), shrug=0.0):
+    """Вигляд зі спини з рухомими руками."""
+    pad = 400
+    size = (1100 + 2 * pad, 2300)
+    canvas = np.zeros((size[1], size[0], 3), np.float32)
+    alpha = np.zeros((size[1], size[0]), np.float32)
+
+    def put(layer, x, y, s=1.0, rot=0.0):
+        rgb, a = layer.warp(x + pad, y, s, rot, size=size)
+        canvas[:] = canvas * (1 - a[..., None]) + rgb
+        alpha[:] = alpha + a * (1 - alpha)
+
+    for s, (a1, a2) in zip((-1, 1), arms):
+        sx, sy = CX + s * 222, 520 - 34 * shrug
+        ex = sx + s * np.sin(np.radians(a1)) * 350
+        ey = sy + np.cos(np.radians(a1)) * 350
+        put(_forearm(s), ex, ey, 1.0, -s * (a1 + a2))
+        put(_upper_arm(s), sx, sy, 1.06, -s * a1)
+        if a1 > 40:
+            put(_joint(), sx - s * 10, sy + 6)
+    put(_back_body(), CX, 420 - 8 * shrug)
+    return Layer(canvas, alpha, (CX + pad, 420))
 
 
 # ---------- великі руки (макро) ----------
